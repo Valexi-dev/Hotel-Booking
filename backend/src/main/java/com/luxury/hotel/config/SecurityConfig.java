@@ -79,6 +79,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/staff/**").hasRole("ADMIN")
                 .requestMatchers("/api/promotions/**").hasAnyRole("ADMIN", "CUSTOMER")
                 .requestMatchers("/api/notifications/**").hasAnyRole("CUSTOMER", "STAFF", "ADMIN")
+                .requestMatchers("/api/favorites/**").hasAnyRole("CUSTOMER", "STAFF", "ADMIN")
                 
                 // Static resources / Swagger
                 .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()

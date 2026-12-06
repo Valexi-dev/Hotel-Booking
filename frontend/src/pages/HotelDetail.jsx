@@ -20,6 +20,7 @@ const HotelDetail = () => {
   const [activeTab, setActiveTab] = useState('rooms');
   const [loading, setLoading] = useState(true);
   const [isFavorite, setIsFavorite] = useState(false);
+  const [favoriteLoading, setFavoriteLoading] = useState(false);
 
   // Date and guest states for sidebar availability check
   const [checkDates, setCheckDates] = useState({
@@ -35,21 +36,51 @@ const HotelDetail = () => {
   }, [id]);
 
   useEffect(() => {
-    const favorites = JSON.parse(localStorage.getItem('favoriteHotels') || '[]');
-    setIsFavorite(favorites.includes(Number(id)));
-  }, [id]);
+    let cancelled = false;
+    const loadFavorite = async () => {
+      if (!isAuthenticated) {
+        setIsFavorite(false);
+        return;
+      }
+      try {
+        const res = await api.get('/favorites');
+        if (!cancelled) {
+          setIsFavorite(res.data.includes(Number(id)));
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setIsFavorite(false);
+        }
+      }
+    };
+    loadFavorite();
+    return () => {
+      cancelled = true;
+    };
+  }, [id, isAuthenticated]);
 
-  const toggleFavorite = () => {
-    const favorites = JSON.parse(localStorage.getItem('favoriteHotels') || '[]');
-    const hotelId = Number(id);
-    if (favorites.includes(hotelId)) {
-      localStorage.setItem('favoriteHotels', JSON.stringify(favorites.filter(fav => fav !== hotelId)));
-      setIsFavorite(false);
-      showToast(t('detail.favoriteRemoved'), 'info');
-    } else {
-      localStorage.setItem('favoriteHotels', JSON.stringify([...favorites, hotelId]));
-      setIsFavorite(true);
-      showToast(t('detail.favoriteAdded'), 'success');
+  const toggleFavorite = async () => {
+    if (!isAuthenticated) {
+      showToast(t('detail.favoriteLoginRequired'), 'info');
+      navigate('/login');
+      return;
+    }
+    if (favoriteLoading) return;
+    setFavoriteLoading(true);
+    try {
+      if (isFavorite) {
+        await api.delete(`/favorites/${id}`);
+        setIsFavorite(false);
+        showToast(t('detail.favoriteRemoved'), 'info');
+      } else {
+        await api.post(`/favorites/${id}`);
+        setIsFavorite(true);
+        showToast(t('detail.favoriteAdded'), 'success');
+      }
+    } catch (err) {
+      showToast(err.response?.data?.message || t('detail.favoriteFailed'), 'error');
+    } finally {
+      setFavoriteLoading(false);
     }
   };
 
@@ -212,9 +243,10 @@ const HotelDetail = () => {
             <div className="flex gap-3">
               <button
                 onClick={toggleFavorite}
+                disabled={favoriteLoading}
                 aria-label={isFavorite ? t('detail.favoriteRemove') : t('detail.favoriteAdd')}
                 title={isFavorite ? t('detail.favoriteRemove') : t('detail.favoriteAdd')}
-                className="p-3 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full border border-white/10 transition text-white"
+                className="p-3 bg-white/10 hover:bg-white/20 disabled:opacity-50 backdrop-blur-md rounded-full border border-white/10 transition text-white"
               >
                 <Heart className={`w-5 h-5 ${isFavorite ? 'text-red-500 fill-current' : ''}`} />
               </button>
