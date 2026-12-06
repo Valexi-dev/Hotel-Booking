@@ -1,47 +1,51 @@
-# Emerald Resorts & Spa — Hotel Booking & Resort Management System
+# Emerald Resorts & Spa — 酒店预订与度假村管理系统
 
-An enterprise-ready, boutique Hotel Booking & Resort Management System built using **Spring Boot 3 (Java 21)**, **React (Vite + Tailwind CSS)**, and **MySQL**.
+一套面向企业级场景的精品酒店预订与度假村管理系统，基于 **Spring Boot 3（Java 21）**、**React（Vite + Tailwind CSS）** 与 **MySQL** 构建。
 
-This system features a high-end luxury brand aesthetic (Deep Emerald `#0F6E5C` / Warm Terracotta `#C2703D`, Playfair serif typography, glassmorphism, and Framer Motion transitions) suitable for premium hospitality brands.
-
----
-
-## 🌟 Tech Stack & Infrastructure
-
-### Backend
-- **Core Framework:** Spring Boot 3.3.0, Java 21
-- **Database Access:** Spring Data JPA, Hibernate, MySQL 8.0+
-- **Security:** Spring Security (Stateless JWT token authentication, Refresh Tokens, BCrypt password hashing)
-- **Utilities:** Lombok, ModelMapper, Jakarta Validation API
-- **Base Port:** `8080`
-
-### Frontend
-- **Framework:** React.js 18 (Vite SPA)
-- **Styling:** Tailwind CSS (with bespoke brand themes and glassmorphic blur layers)
-- **Animation:** Framer Motion (animated layout transitions and interactive modals)
-- **Visualizations:** Recharts (KPI graphs, monthly revenue plots, occupancy rates)
-- **Networking:** Axios client (with interceptors to auto-inject and refresh JWT headers)
-- **Base Port:** `5173`
+系统采用高端奢华品牌视觉风格（深祖母绿 `#0F6E5C` / 暖陶土 `#C2703D`、Playfair 衬线字体、玻璃拟态与 Framer Motion 过渡动画），适用于高端酒店品牌。
 
 ---
 
-## 📂 Project Directory Structure
+## 🌟 技术栈与基础设施
+
+### 后端
+- **核心框架：** Spring Boot 3.3.0、Java 21
+- **数据访问：** Spring Data JPA、Hibernate、MySQL 8.0+
+- **安全：** Spring Security（无状态 JWT 令牌认证、刷新令牌、BCrypt 密码哈希）
+- **工具库：** Lombok、ModelMapper、Jakarta Validation API
+- **默认端口：** `8080`
+
+### 前端
+- **框架：** React.js 18（Vite 单页应用）
+- **样式：** Tailwind CSS（定制品牌主题与玻璃拟态模糊层）
+- **动画：** Framer Motion（布局过渡动画与交互式弹窗）
+- **图表：** Recharts（KPI 图表、月度营收曲线、入住率）
+- **网络请求：** Axios 客户端（拦截器自动注入并刷新 JWT 请求头）
+- **默认端口：** `5173`
+
+### 国际化
+- 右上角地球图标支持中英文一键切换，语言选择持久化到浏览器 `localStorage`
+- 界面文案、后端返回的酒店/房型/设施/订单状态等动态内容均支持中文显示
+
+---
+
+## 📂 项目目录结构
 
 ```
-Hotel-booking/
+Hotel-Booking/
 ├── backend/
 │   ├── pom.xml
 │   └── src/
 │       └── main/
 │           ├── java/com/luxury/hotel/
-│           │   ├── config/          # CORS, Security, Seeder configurations
-│           │   ├── controller/      # Auth, Hotel, Rooms, Bookings, Analytics
-│           │   ├── dto/             # Request & Response Transfer Mappings
-│           │   ├── entity/          # JPA Entities mapping to MySQL tables
-│           │   ├── exception/       # ResourceNotFound, OverlapBooking Exceptions
-│           │   ├── repository/      # Spring Data Repositories
-│           │   ├── security/        # JWT Utils, Filter, Session Details
-│           │   ├── service/         # Business Logic Layer interfaces
+│           │   ├── config/          # CORS、安全、种子数据配置
+│           │   ├── controller/      # 认证、酒店、房间、预订、统计分析接口
+│           │   ├── dto/             # 请求与响应传输对象映射
+│           │   ├── entity/          # 映射 MySQL 表的 JPA 实体
+│           │   ├── exception/       # 资源不存在、预订冲突异常
+│           │   ├── repository/      # Spring Data 仓储
+│           │   ├── security/        # JWT 工具、过滤器、会话详情
+│           │   ├── service/         # 业务逻辑层接口
 │           │   └── ResortManagementApplication.java
 │           └── resources/
 │               └── application.properties
@@ -49,60 +53,78 @@ Hotel-booking/
 │   ├── package.json
 │   ├── tailwind.config.js
 │   ├── src/
-│   │   ├── components/      # Navbar, Footer, ProtectedRoute guards
-│   │   ├── context/         # AuthContext, NotificationContext
-│   │   ├── pages/           # Home, Details, Checkout Wizard, Dashboards
-│   │   ├── services/        # Axios API client
+│   │   ├── components/      # 导航栏、页脚、受保护路由守卫
+│   │   ├── context/         # AuthContext、LanguageContext、NotificationContext
+│   │   ├── i18n/            # 中英文词典与动态数据翻译
+│   │   ├── pages/           # 首页、详情、预订向导、各类控制台
+│   │   ├── services/        # Axios API 客户端
 │   │   ├── App.jsx
 │   │   ├── index.css
 │   │   └── main.jsx
 │   └── index.html
-├── docs/
-│   ├── database_schema.sql  # Complete MySQL tables schema
-│   └── diagrams.md          # ERD, Use Case, Class, and Sequence Diagrams
+├── tools/                   # 项目内便携工具（Maven、MariaDB，已忽略提交）
+├── start.cmd / start.ps1    # 一键启动脚本
+├── stop.cmd / stop.ps1      # 一键关闭脚本
+├── AGENTS.md                # 项目协作约束
 └── README.md
 ```
 
 ---
 
-## 🔑 Default User Accounts
+## 🔑 默认测试账号
 
-The database is pre-seeded with three roles on startup for instant dashboard review:
+应用启动时会自动初始化三种角色的账号，方便直接体验各控制台：
 
-| Role | Username (Email) | Password | Profile Description |
+| 角色 | 用户名（邮箱） | 密码 | 资料描述 |
 |---|---|---|---|
-| **Administrator** | `admin@luxury.com` | `admin123` | Victoria Sterling (Console Manager) |
-| **Hotel Staff** | `staff@luxury.com` | `staff123` | Julian Mercer (Reception Front Desk) |
-| **Customer** | `customer@luxury.com` | `customer123` | Eleanor Vance (Preferred Club Member) |
+| **管理员** | `admin@luxury.com` | `admin123` | Victoria Sterling（控制台管理员） |
+| **酒店员工** | `staff@luxury.com` | `staff123` | Julian Mercer（前台接待） |
+| **客户** | `customer@luxury.com` | `customer123` | Eleanor Vance（优选俱乐部会员） |
 
 ---
 
-## 🚀 Setup & Launch Instructions
+## 🚀 安装与启动说明
 
-### 1. Database Setup
-1. Create a MySQL database named `luxury_resort_db`.
-2. (Optional) Run the SQL schema in [database_schema.sql](file:///c:/Users/khavi/OneDrive/Desktop/Hotel-booking/docs/database_schema.sql) directly on your MySQL instance. Spring Boot Hibernate will also auto-update and initialize tables on startup.
+### 环境要求
+- Java 21
+- Node.js 与 npm（前端依赖已安装在 `frontend/node_modules`）
+- 项目内已包含便携版 Maven（`tools/apache-maven-3.9.9`）与 MariaDB（`tools/mariadb-11.4.2-winx64`），无需全局安装
 
-### 2. Launching the Backend
-1. Open a terminal in the `backend/` directory.
-2. Build the project using Maven:
-   ```bash
-   mvn clean install
+### 方式一：一键启动（推荐）
+1. 双击项目根目录的 `start.cmd`，或在 PowerShell 中执行：
+   ```powershell
+   .\start.ps1
    ```
-3. Run the Spring Boot application:
-   ```bash
-   mvn spring-boot:run
+   脚本会依次启动数据库、后端和前端，并等待端口就绪。
+2. 浏览器访问 `http://localhost:5173`。
+3. 关闭时双击 `stop.cmd`，或执行：
+   ```powershell
+   .\stop.ps1
    ```
-   *The server starts on `http://localhost:8080` and seeds the database automatically.*
 
-### 3. Launching the Frontend
-1. Open a terminal in the `frontend/` directory.
-2. Install Node packages:
-   ```bash
-   npm install
+运行日志位于 `.tmp\logs`。
+
+### 方式二：手动启动
+需要分别打开三个终端窗口，均在项目根目录执行：
+
+1. **启动数据库**
+   ```powershell
+   .\tools\mariadb-11.4.2-winx64\bin\mariadbd.exe --defaults-file=".\tools\mariadb-data\my.ini" --console
    ```
-3. Launch the Vite development server:
-   ```bash
+2. **启动后端**
+   ```powershell
+   java -jar backend\target\resort-management-0.0.1-SNAPSHOT.jar
+   ```
+   若 JAR 不存在，先打包：
+   ```powershell
+   .\tools\apache-maven-3.9.9\bin\mvn.cmd -s tools\maven-settings.xml -f backend\pom.xml clean package -DskipTests
+   ```
+3. **启动前端**
+   ```powershell
+   cd frontend
    npm run dev
    ```
-   *Open your browser and navigate to `http://localhost:5173`.*
+
+数据库为 `luxury_resort_db`，Spring Boot Hibernate 会在启动时自动建表并写入种子数据。
+
+> 注意：请使用 `localhost` 访问前端，后端 CORS 仅放行 `http://localhost:5173`。
