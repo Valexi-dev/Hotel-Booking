@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
+import { useNotifications } from '../context/NotificationContext';
 import { MapPin, Phone, Mail, Star, Heart, Share2, Compass, Layers, User, Calendar, Shield, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 
@@ -11,12 +12,14 @@ const HotelDetail = () => {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const { t, tData, dateLocale } = useLanguage();
+  const { showToast } = useNotifications();
 
   const [hotel, setHotel] = useState(null);
   const [rooms, setRooms] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [activeTab, setActiveTab] = useState('rooms');
   const [loading, setLoading] = useState(true);
+  const [isFavorite, setIsFavorite] = useState(false);
 
   // Date and guest states for sidebar availability check
   const [checkDates, setCheckDates] = useState({
@@ -30,6 +33,44 @@ const HotelDetail = () => {
   useEffect(() => {
     fetchHotelDetails();
   }, [id]);
+
+  useEffect(() => {
+    const favorites = JSON.parse(localStorage.getItem('favoriteHotels') || '[]');
+    setIsFavorite(favorites.includes(Number(id)));
+  }, [id]);
+
+  const toggleFavorite = () => {
+    const favorites = JSON.parse(localStorage.getItem('favoriteHotels') || '[]');
+    const hotelId = Number(id);
+    if (favorites.includes(hotelId)) {
+      localStorage.setItem('favoriteHotels', JSON.stringify(favorites.filter(fav => fav !== hotelId)));
+      setIsFavorite(false);
+      showToast(t('detail.favoriteRemoved'), 'info');
+    } else {
+      localStorage.setItem('favoriteHotels', JSON.stringify([...favorites, hotelId]));
+      setIsFavorite(true);
+      showToast(t('detail.favoriteAdded'), 'success');
+    }
+  };
+
+  const handleShare = async () => {
+    const shareData = {
+      title: tData(hotel?.hotelName),
+      text: tData(hotel?.description),
+      url: window.location.href,
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(window.location.href);
+        showToast(t('detail.shareCopied'), 'success');
+      }
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+      showToast(t('detail.shareFailed'), 'error');
+    }
+  };
 
   const fetchHotelDetails = async () => {
     setLoading(true);
@@ -169,10 +210,20 @@ const HotelDetail = () => {
             </div>
 
             <div className="flex gap-3">
-              <button className="p-3 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full border border-white/10 transition text-white">
-                <Heart className="w-5 h-5" />
+              <button
+                onClick={toggleFavorite}
+                aria-label={isFavorite ? t('detail.favoriteRemove') : t('detail.favoriteAdd')}
+                title={isFavorite ? t('detail.favoriteRemove') : t('detail.favoriteAdd')}
+                className="p-3 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full border border-white/10 transition text-white"
+              >
+                <Heart className={`w-5 h-5 ${isFavorite ? 'text-red-500 fill-current' : ''}`} />
               </button>
-              <button className="p-3 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full border border-white/10 transition text-white">
+              <button
+                onClick={handleShare}
+                aria-label={t('detail.share')}
+                title={t('detail.share')}
+                className="p-3 bg-white/10 hover:bg-white/20 backdrop-blur-md rounded-full border border-white/10 transition text-white"
+              >
                 <Share2 className="w-5 h-5" />
               </button>
             </div>
