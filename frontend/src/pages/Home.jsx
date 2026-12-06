@@ -225,7 +225,12 @@ const Home = () => {
                   </div>
 
                   <div className="border-t border-gray-100 pt-5 mt-5 flex items-center justify-between">
-                    <span className="text-xs text-gray-400">{t('home.card.from')}</span>
+                    <span className="text-xs text-gray-400">
+                      {t('home.card.from')}
+                      {hotel.minPrice != null && (
+                        <span className="ml-1 text-sm font-bold text-primary">¥{Number(hotel.minPrice).toLocaleString()}</span>
+                      )}
+                    </span>
                     <button
                       onClick={() => navigate(`/hotels/${hotel.hotelId}`)}
                       className="px-5 py-2.5 bg-primary hover:bg-primary-dark text-white rounded-full text-xs font-bold transition flex items-center gap-1.5 shadow-sm group-hover:shadow"
