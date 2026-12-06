@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
@@ -21,5 +22,6 @@ public class HotelDTO {
     private String contactNumber;
     private String email;
     private String image;
+    private BigDecimal minPrice;
     private LocalDateTime createdAt;
 }

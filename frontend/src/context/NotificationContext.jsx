@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import api from '../services/api';
 import { useAuth } from './AuthContext';
-import { useLanguage } from './LanguageContext';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, CheckCircle, AlertTriangle, Info, Bell } from 'lucide-react';
 
@@ -9,7 +8,6 @@ const NotificationContext = createContext(null);
 
 export const NotificationProvider = ({ children }) => {
   const { user } = useAuth();
-  const { t } = useLanguage();
   const [notifications, setNotifications] = useState([]);
   const [toasts, setToasts] = useState([]);
 
@@ -96,8 +94,6 @@ export const NotificationProvider = ({ children }) => {
                 {toast.message}
               </div>
               <button
-                type="button"
-                aria-label={t('Dismiss notification', '关闭提示')}
                 onClick={() => removeToast(toast.id)}
                 className="text-gray-400 hover:text-gray-600 transition"
               >

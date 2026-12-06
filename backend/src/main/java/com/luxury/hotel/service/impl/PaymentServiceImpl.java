@@ -48,12 +48,12 @@ public class PaymentServiceImpl implements PaymentService {
             throw new InvalidBookingException("Payment amount does not match booking total amount of: " + booking.getTotalAmount());
         }
 
-        // Credit card validation simulation
-        if ("Credit Card".equalsIgnoreCase(request.getPaymentMethod())) {
+        // UnionPay card validation simulation
+        if ("UnionPay".equalsIgnoreCase(request.getPaymentMethod())) {
             String card = request.getCardNumber();
             String cvv = request.getCvv();
             if (card == null || card.replaceAll("\\s+", "").length() < 13 || cvv == null || cvv.length() < 3) {
-                throw new InvalidBookingException("Invalid Credit Card details submitted.");
+                throw new InvalidBookingException("Invalid UnionPay card details submitted.");
             }
         }
 
@@ -80,7 +80,7 @@ public class PaymentServiceImpl implements PaymentService {
         Notification notification = Notification.builder()
                 .user(booking.getUser())
                 .title("Booking Payment Confirmed")
-                .message("Your payment of LKR " + request.getAmount() + " for Room " + room.getRoomNumber() + " at " + room.getHotel().getHotelName() + " is successful.")
+                .message("Your payment of ¥" + request.getAmount() + " for Room " + room.getRoomNumber() + " at " + room.getHotel().getHotelName() + " is successful.")
                 .readStatus(false)
                 .build();
         notificationRepository.save(notification);
@@ -132,7 +132,7 @@ public class PaymentServiceImpl implements PaymentService {
         Notification notification = Notification.builder()
                 .user(booking.getUser())
                 .title("Refund Processed")
-                .message("Your refund of $" + payment.getAmount() + " for Booking ID: " + booking.getBookingId() + " has been processed.")
+                .message("Your refund of ¥" + payment.getAmount() + " for Booking ID: " + booking.getBookingId() + " has been processed.")
                 .readStatus(false)
                 .build();
         notificationRepository.save(notification);

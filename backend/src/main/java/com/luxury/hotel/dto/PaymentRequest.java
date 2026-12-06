@@ -19,7 +19,7 @@ public class PaymentRequest {
     private BigDecimal amount;
 
     @NotBlank(message = "Payment method is required")
-    private String paymentMethod; // e.g. Credit Card, PayPal
+    private String paymentMethod; // e.g. WeChat Pay, Alipay, UnionPay
 
     private String cardNumber;
     private String cvv;

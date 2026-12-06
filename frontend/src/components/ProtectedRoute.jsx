@@ -12,7 +12,7 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
     return (
       <div className="min-h-screen flex items-center justify-center bg-luxury-bg">
         <div className="animate-pulse flex flex-col items-center gap-2 text-xs text-primary font-bold">
-          <span>{t('Verifying stay authorization...', '正在验证访问权限…')}</span>
+          <span>{t('protected.verifying')}</span>
         </div>
       </div>
     );

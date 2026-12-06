@@ -1,5 +1,11 @@
-/.local/
-/backend/target/
-/backend/uploads/
-/frontend/node_modules/
-/frontend/dist/
+node_modules/
+dist/
+backend/target/
+tools/
+.m2/
+.maven/
+.cache/
+.npm-cache/
+.pip-cache/
+.tmp/
+*.log
