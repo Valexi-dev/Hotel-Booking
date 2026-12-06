@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Landmark, Mail, Phone, MapPin, Instagram, Facebook, Twitter } from 'lucide-react';
+import { Landmark, Mail, Phone, MapPin } from 'lucide-react';
+import { XiaohongshuIcon, DouyinIcon, BilibiliIcon } from './BrandIcons';
 import { useNotifications } from '../context/NotificationContext';
 import { useLanguage } from '../context/LanguageContext';
 
@@ -32,9 +33,9 @@ const Footer = () => {
             {t('footer.tagline')}
           </p>
           <div className="flex gap-4 mt-2">
-            <a href="#" className="hover:text-primary-light transition"><Instagram className="w-5 h-5" /></a>
-            <a href="#" className="hover:text-primary-light transition"><Facebook className="w-5 h-5" /></a>
-            <a href="#" className="hover:text-primary-light transition"><Twitter className="w-5 h-5" /></a>
+            <a href="#" aria-label="小红书" title="小红书" className="hover:opacity-80 transition"><XiaohongshuIcon className="w-5 h-5" /></a>
+            <a href="#" aria-label="抖音" title="抖音" className="hover:opacity-80 transition"><DouyinIcon className="w-5 h-5" /></a>
+            <a href="#" aria-label="哔哩哔哩" title="哔哩哔哩" className="hover:opacity-80 transition"><BilibiliIcon className="w-5 h-5" /></a>
           </div>
         </div>
 
