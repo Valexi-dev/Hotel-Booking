@@ -11,14 +11,6 @@
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Playfair Display', serif;
   }
-
-  html[lang='zh-CN'] :is(body, .font-sans) {
-    font-family: 'Inter', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
-  }
-
-  html[lang='zh-CN'] :is(h1, h2, h3, h4, h5, h6, .font-serif) {
-    font-family: 'Playfair Display', 'Songti SC', 'Noto Serif CJK SC', 'SimSun', serif;
-  }
 }
 
 @layer utilities {
