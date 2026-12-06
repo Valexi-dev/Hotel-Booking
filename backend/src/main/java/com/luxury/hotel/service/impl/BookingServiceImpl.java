@@ -217,7 +217,7 @@ public class BookingServiceImpl implements BookingService {
                     notificationRepository.save(Notification.builder()
                             .user(booking.getUser())
                             .title("Booking Refund Processed")
-                            .message("Your payment of LKR " + payment.getAmount() + " for Room " + room.getRoomNumber() + " has been successfully refunded to your original payment method.")
+                            .message("Your payment of ¥" + payment.getAmount() + " for Room " + room.getRoomNumber() + " has been successfully refunded to your original payment method.")
                             .readStatus(false)
                             .build());
                 } else if (payment.getPaymentStatus() == PaymentStatus.PENDING) {

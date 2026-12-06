@@ -34,7 +34,7 @@ const AdminDashboard = () => {
 
   // Form states
   const [hotelForm, setHotelForm] = useState({ hotelName: '', description: '', address: '', city: '', country: '', starRating: 5, contactNumber: '', email: '', image: '' });
-  const [roomForm, setRoomForm] = useState({ hotelId: '', categoryId: '', roomNumber: '', floorNumber: 1, capacity: 2, pricePerNight: 12000, roomSize: 300, image: '', roomStatus: 'AVAILABLE' });
+  const [roomForm, setRoomForm] = useState({ hotelId: '', categoryId: '', roomNumber: '', floorNumber: 1, capacity: 2, pricePerNight: 300, roomSize: 300, image: '', roomStatus: 'AVAILABLE' });
   const [staffForm, setStaffForm] = useState({ firstName: '', lastName: '', email: '', role: '', salary: '', assignedHotelId: '' });
   const [promoForm, setPromoForm] = useState({ title: '', discountPercentage: 10, startDate: '', endDate: '', status: 'ACTIVE' });
 
@@ -214,7 +214,7 @@ const AdminDashboard = () => {
     if (room) {
       setRoomForm({ ...room });
     } else {
-      setRoomForm({ hotelId: hotels[0]?.hotelId || '', categoryId: 1, roomNumber: '', floorNumber: 1, capacity: 2, pricePerNight: 12000, roomSize: 300, image: '', roomStatus: 'AVAILABLE' });
+      setRoomForm({ hotelId: hotels[0]?.hotelId || '', categoryId: 1, roomNumber: '', floorNumber: 1, capacity: 2, pricePerNight: 300, roomSize: 300, image: '', roomStatus: 'AVAILABLE' });
     }
     setShowModal('room');
   };
@@ -322,7 +322,7 @@ const AdminDashboard = () => {
                   <div>
                     <span className="block text-[10px] uppercase font-bold text-gray-400">{t('admin.kpi.revenue')}</span>
                     <span className="text-base lg:text-lg font-bold text-gray-900 whitespace-nowrap">
-                      Rs. {analytics.totalRevenue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      ¥{analytics.totalRevenue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </span>
                   </div>
                 </div>
@@ -469,7 +469,7 @@ const AdminDashboard = () => {
                     <td className="p-4 font-bold text-gray-800">{t('admin.rooms.suiteLabel', { room: r.roomNumber })}</td>
                     <td className="p-4 text-gray-500">{tData(r.hotelName)}</td>
                     <td className="p-4 text-gray-500">{tData(r.categoryName)}</td>
-                    <td className="p-4 font-bold text-primary">Rs. {r.pricePerNight}</td>
+                    <td className="p-4 font-bold text-primary">¥{r.pricePerNight}</td>
                     <td className="p-4">
                       <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${r.roomStatus === 'AVAILABLE' ? 'bg-primary/10 text-primary' : 'bg-amber-100 text-amber-600'}`}>
                         {tData(r.roomStatus)}
@@ -525,7 +525,7 @@ const AdminDashboard = () => {
                     <td className="p-4 text-gray-500">{s.email}</td>
                     <td className="p-4 text-gray-500">{tData(s.role)}</td>
                     <td className="p-4 text-gray-500">{tData(s.assignedHotelName)}</td>
-                    <td className="p-4 font-semibold text-gray-700">Rs. {s.salary}</td>
+                    <td className="p-4 font-semibold text-gray-700">¥{s.salary}</td>
                     <td className="p-4 text-right">
                       <div className="flex justify-end gap-2">
                         <button onClick={() => openStaffModal(s)} className="p-2 border border-gray-200 rounded-full hover:bg-gray-100 text-gray-500 transition"><Edit className="w-3.5 h-3.5" /></button>

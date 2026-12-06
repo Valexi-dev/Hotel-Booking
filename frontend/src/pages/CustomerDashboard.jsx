@@ -211,7 +211,7 @@ const CustomerDashboard = () => {
                   {/* Right segment */}
                   <div className="flex flex-col justify-between items-end gap-4 min-w-[150px] text-right self-stretch">
                     <div>
-                      <span className="text-lg font-bold text-primary">Rs. {booking.totalAmount}</span>
+                      <span className="text-lg font-bold text-primary">¥{booking.totalAmount}</span>
                       <span className={`block text-[10px] font-bold uppercase tracking-wider ${booking.bookingStatus === 'CONFIRMED' ? 'text-primary' : booking.bookingStatus === 'COMPLETED' ? 'text-blue-500' : 'text-amber-500'}`}>
                         {tData(booking.bookingStatus)}
                       </span>

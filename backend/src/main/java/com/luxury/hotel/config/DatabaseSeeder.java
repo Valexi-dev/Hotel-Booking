@@ -8,6 +8,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -238,7 +239,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .roomNumber("101")
                 .floorNumber(1)
                 .capacity(2)
-                .pricePerNight(BigDecimal.valueOf(12000.00)) // in LKR
+                .pricePerNight(cny(12000.00)) // 按 40 LKR = 1 CNY 折算为人民币
                 .roomSize(400)
                 .roomStatus(RoomStatus.AVAILABLE)
                 .image("https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=600&h=400&fit=crop")
@@ -252,7 +253,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .roomNumber("201")
                 .floorNumber(2)
                 .capacity(2)
-                .pricePerNight(BigDecimal.valueOf(13500.00))
+                .pricePerNight(cny(13500.00))
                 .roomSize(550)
                 .roomStatus(RoomStatus.AVAILABLE)
                 .image("https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?q=80&w=600&h=400&fit=crop")
@@ -266,7 +267,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .roomNumber("301")
                 .floorNumber(3)
                 .capacity(4)
-                .pricePerNight(BigDecimal.valueOf(14500.00))
+                .pricePerNight(cny(14500.00))
                 .roomSize(850)
                 .roomStatus(RoomStatus.BOOKED)
                 .image("https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=600&h=400&fit=crop")
@@ -280,7 +281,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .roomNumber("PH-1")
                 .floorNumber(5)
                 .capacity(4)
-                .pricePerNight(BigDecimal.valueOf(14900.00))
+                .pricePerNight(cny(14900.00))
                 .roomSize(1500)
                 .roomStatus(RoomStatus.AVAILABLE)
                 .image("https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?q=80&w=600&h=400&fit=crop")
@@ -295,7 +296,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .roomNumber("101")
                 .floorNumber(1)
                 .capacity(2)
-                .pricePerNight(BigDecimal.valueOf(14000.00))
+                .pricePerNight(cny(14000.00))
                 .roomSize(380)
                 .roomStatus(RoomStatus.AVAILABLE)
                 .image("https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=600&h=400&fit=crop")
@@ -309,7 +310,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .roomNumber("205")
                 .floorNumber(2)
                 .capacity(2)
-                .pricePerNight(BigDecimal.valueOf(13800.00))
+                .pricePerNight(cny(13800.00))
                 .roomSize(520)
                 .roomStatus(RoomStatus.AVAILABLE)
                 .image("https://images.unsplash.com/photo-1566665797739-1674de7a421a?q=80&w=600&h=400&fit=crop")
@@ -324,7 +325,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .roomNumber("305")
                 .floorNumber(3)
                 .capacity(2)
-                .pricePerNight(BigDecimal.valueOf(13200.00))
+                .pricePerNight(cny(13200.00))
                 .roomSize(500)
                 .roomStatus(RoomStatus.AVAILABLE)
                 .image("https://images.unsplash.com/photo-1591088398332-8a7791972843?q=80&w=600&h=400&fit=crop")
@@ -339,7 +340,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .roomNumber("K-201")
                 .floorNumber(2)
                 .capacity(2)
-                .pricePerNight(BigDecimal.valueOf(14200.00))
+                .pricePerNight(cny(14200.00))
                 .roomSize(700)
                 .roomStatus(RoomStatus.AVAILABLE)
                 .image("https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=600&h=400&fit=crop")
@@ -354,7 +355,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .roomNumber("W-102")
                 .floorNumber(1)
                 .capacity(2)
-                .pricePerNight(BigDecimal.valueOf(13900.00))
+                .pricePerNight(cny(13900.00))
                 .roomSize(600)
                 .roomStatus(RoomStatus.AVAILABLE)
                 .image("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=600&h=400&fit=crop")
@@ -369,7 +370,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .roomNumber("SIG-101")
                 .floorNumber(1)
                 .capacity(2)
-                .pricePerNight(BigDecimal.valueOf(11000.00))
+                .pricePerNight(cny(11000.00))
                 .roomSize(420)
                 .roomStatus(RoomStatus.AVAILABLE)
                 .image("https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=600&h=400&fit=crop")
@@ -383,7 +384,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .roomNumber("SIG-201")
                 .floorNumber(2)
                 .capacity(2)
-                .pricePerNight(BigDecimal.valueOf(13000.00))
+                .pricePerNight(cny(13000.00))
                 .roomSize(580)
                 .roomStatus(RoomStatus.AVAILABLE)
                 .image("https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=600&h=400&fit=crop")
@@ -397,7 +398,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .roomNumber("SIG-301")
                 .floorNumber(3)
                 .capacity(4)
-                .pricePerNight(BigDecimal.valueOf(14800.00))
+                .pricePerNight(cny(14800.00))
                 .roomSize(900)
                 .roomStatus(RoomStatus.AVAILABLE)
                 .image("https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=600&h=400&fit=crop")
@@ -412,7 +413,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .roomNumber("BEN-101")
                 .floorNumber(1)
                 .capacity(2)
-                .pricePerNight(BigDecimal.valueOf(12800.00))
+                .pricePerNight(cny(12800.00))
                 .roomSize(520)
                 .roomStatus(RoomStatus.AVAILABLE)
                 .image("https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?q=80&w=600&h=400&fit=crop")
@@ -426,7 +427,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .roomNumber("BEN-201")
                 .floorNumber(2)
                 .capacity(4)
-                .pricePerNight(BigDecimal.valueOf(14600.00))
+                .pricePerNight(cny(14600.00))
                 .roomSize(880)
                 .roomStatus(RoomStatus.AVAILABLE)
                 .image("https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?q=80&w=600&h=400&fit=crop")
@@ -441,7 +442,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .roomNumber("NE-101")
                 .floorNumber(1)
                 .capacity(2)
-                .pricePerNight(BigDecimal.valueOf(12400.00))
+                .pricePerNight(cny(12400.00))
                 .roomSize(490)
                 .roomStatus(RoomStatus.AVAILABLE)
                 .image("https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=600&h=400&fit=crop")
@@ -455,7 +456,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .roomNumber("NE-201")
                 .floorNumber(2)
                 .capacity(2)
-                .pricePerNight(BigDecimal.valueOf(14400.00))
+                .pricePerNight(cny(14400.00))
                 .roomSize(750)
                 .roomStatus(RoomStatus.AVAILABLE)
                 .image("https://images.unsplash.com/photo-1566665797739-1674de7a421a?q=80&w=600&h=400&fit=crop")
@@ -494,14 +495,14 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .checkInDate(today.minusMonths(2))
                 .checkOutDate(today.minusMonths(2).plusDays(3))
                 .guestCount(2)
-                .totalAmount(BigDecimal.valueOf(40500.00)) // 13500 * 3
+                .totalAmount(cny(13500.00).multiply(BigDecimal.valueOf(3)))
                 .bookingStatus(BookingStatus.COMPLETED)
                 .build();
         bookingRepository.save(pastBooking1);
 
         Payment payment1 = Payment.builder()
                 .booking(pastBooking1)
-                .amount(BigDecimal.valueOf(40500.00))
+                .amount(pastBooking1.getTotalAmount())
                 .paymentMethod("FriMi")
                 .transactionId("TXN-SEED-SL-01")
                 .paymentStatus(PaymentStatus.COMPLETED)
@@ -515,14 +516,14 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .checkInDate(today.minusMonths(1))
                 .checkOutDate(today.minusMonths(1).plusDays(4))
                 .guestCount(2)
-                .totalAmount(BigDecimal.valueOf(52800.00)) // 13200 * 4
+                .totalAmount(cny(13200.00).multiply(BigDecimal.valueOf(4)))
                 .bookingStatus(BookingStatus.COMPLETED)
                 .build();
         bookingRepository.save(pastBooking2);
 
         Payment payment2 = Payment.builder()
                 .booking(pastBooking2)
-                .amount(BigDecimal.valueOf(52800.00))
+                .amount(pastBooking2.getTotalAmount())
                 .paymentMethod("Dialog ezCash")
                 .transactionId("TXN-SEED-SL-02")
                 .paymentStatus(PaymentStatus.COMPLETED)
@@ -536,14 +537,14 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .checkInDate(today.plusDays(5))
                 .checkOutDate(today.plusDays(10))
                 .guestCount(2)
-                .totalAmount(BigDecimal.valueOf(72500.00)) // 14500 * 5
+                .totalAmount(cny(14500.00).multiply(BigDecimal.valueOf(5)))
                 .bookingStatus(BookingStatus.CONFIRMED)
                 .build();
         bookingRepository.save(activeBooking);
 
         Payment payment3 = Payment.builder()
                 .booking(activeBooking)
-                .amount(BigDecimal.valueOf(72500.00))
+                .amount(activeBooking.getTotalAmount())
                 .paymentMethod("mCash")
                 .transactionId("TXN-SEED-SL-03")
                 .paymentStatus(PaymentStatus.COMPLETED)
@@ -571,6 +572,11 @@ public class DatabaseSeeder implements CommandLineRunner {
                 userRepository.count(), hotelRepository.count(), roomRepository.count());
     }
 
+    // 原始种子数据以斯里兰卡卢比（LKR）计价，按 40 LKR = 1 CNY 折算为人民币，并取整到 10 元
+    private static BigDecimal cny(double lkrAmount) {
+        return BigDecimal.valueOf(Math.round(lkrAmount / 40.0 / 10.0) * 10.0).setScale(2, RoundingMode.HALF_UP);
+    }
+
     private void seedStaff() {
         Hotel galle = hotelRepository.findByHotelName("Lighthouse Heritage Hotel Galle").orElse(null);
         Hotel ella = hotelRepository.findByHotelName("Ella Terracotta Mountain Lodge").orElse(null);
@@ -583,51 +589,51 @@ public class DatabaseSeeder implements CommandLineRunner {
 
         // galle staff
         if (galle != null) {
-            saveStaffAndUser(Staff.builder().firstName("Lydia").lastName("Sterling").email("lydia@resorts.com").role("Receptionist").salary(BigDecimal.valueOf(85000.00)).assignedHotel(galle).build());
-            saveStaffAndUser(Staff.builder().firstName("James").lastName("Alwis").email("james@resorts.com").role("Receptionist").salary(BigDecimal.valueOf(130000.00)).assignedHotel(galle).build());
-            saveStaffAndUser(Staff.builder().firstName("Kamal").lastName("Perera").email("kamal@resorts.com").role("Housekeeper").salary(BigDecimal.valueOf(45000.00)).assignedHotel(galle).build());
+            saveStaffAndUser(Staff.builder().firstName("Lydia").lastName("Sterling").email("lydia@resorts.com").role("Receptionist").salary(cny(85000.00)).assignedHotel(galle).build());
+            saveStaffAndUser(Staff.builder().firstName("James").lastName("Alwis").email("james@resorts.com").role("Receptionist").salary(cny(130000.00)).assignedHotel(galle).build());
+            saveStaffAndUser(Staff.builder().firstName("Kamal").lastName("Perera").email("kamal@resorts.com").role("Housekeeper").salary(cny(45000.00)).assignedHotel(galle).build());
         }
         // ella staff
         if (ella != null) {
-            saveStaffAndUser(Staff.builder().firstName("Markus").lastName("Vance").email("markus@resorts.com").role("Receptionist").salary(BigDecimal.valueOf(125000.00)).assignedHotel(ella).build());
-            saveStaffAndUser(Staff.builder().firstName("Priyantha").lastName("Bandara").email("priyantha@resorts.com").role("Receptionist").salary(BigDecimal.valueOf(80000.00)).assignedHotel(ella).build());
-            saveStaffAndUser(Staff.builder().firstName("Suresh").lastName("Kumara").email("suresh@resorts.com").role("Housekeeper").salary(BigDecimal.valueOf(43000.00)).assignedHotel(ella).build());
+            saveStaffAndUser(Staff.builder().firstName("Markus").lastName("Vance").email("markus@resorts.com").role("Receptionist").salary(cny(125000.00)).assignedHotel(ella).build());
+            saveStaffAndUser(Staff.builder().firstName("Priyantha").lastName("Bandara").email("priyantha@resorts.com").role("Receptionist").salary(cny(80000.00)).assignedHotel(ella).build());
+            saveStaffAndUser(Staff.builder().firstName("Suresh").lastName("Kumara").email("suresh@resorts.com").role("Housekeeper").salary(cny(43000.00)).assignedHotel(ella).build());
         }
         // negombo staff
         if (negombo != null) {
-            saveStaffAndUser(Staff.builder().firstName("Anura").lastName("Fernando").email("anura@resorts.com").role("Receptionist").salary(BigDecimal.valueOf(82000.00)).assignedHotel(negombo).build());
-            saveStaffAndUser(Staff.builder().firstName("Sajith").lastName("Silva").email("sajith@resorts.com").role("Receptionist").salary(BigDecimal.valueOf(120000.00)).assignedHotel(negombo).build());
-            saveStaffAndUser(Staff.builder().firstName("Sunil").lastName("Shantha").email("sunil@resorts.com").role("Housekeeper").salary(BigDecimal.valueOf(44000.00)).assignedHotel(negombo).build());
+            saveStaffAndUser(Staff.builder().firstName("Anura").lastName("Fernando").email("anura@resorts.com").role("Receptionist").salary(cny(82000.00)).assignedHotel(negombo).build());
+            saveStaffAndUser(Staff.builder().firstName("Sajith").lastName("Silva").email("sajith@resorts.com").role("Receptionist").salary(cny(120000.00)).assignedHotel(negombo).build());
+            saveStaffAndUser(Staff.builder().firstName("Sunil").lastName("Shantha").email("sunil@resorts.com").role("Housekeeper").salary(cny(44000.00)).assignedHotel(negombo).build());
         }
         // kandy staff
         if (kandy != null) {
-            saveStaffAndUser(Staff.builder().firstName("Kusal").lastName("Mendis").email("kusal@resorts.com").role("Receptionist").salary(BigDecimal.valueOf(84000.00)).assignedHotel(kandy).build());
-            saveStaffAndUser(Staff.builder().firstName("Ranil").lastName("Jayawardene").email("ranil@resorts.com").role("Receptionist").salary(BigDecimal.valueOf(135000.00)).assignedHotel(kandy).build());
-            saveStaffAndUser(Staff.builder().firstName("Mahela").lastName("Silva").email("mahela@resorts.com").role("Housekeeper").salary(BigDecimal.valueOf(46000.00)).assignedHotel(kandy).build());
+            saveStaffAndUser(Staff.builder().firstName("Kusal").lastName("Mendis").email("kusal@resorts.com").role("Receptionist").salary(cny(84000.00)).assignedHotel(kandy).build());
+            saveStaffAndUser(Staff.builder().firstName("Ranil").lastName("Jayawardene").email("ranil@resorts.com").role("Receptionist").salary(cny(135000.00)).assignedHotel(kandy).build());
+            saveStaffAndUser(Staff.builder().firstName("Mahela").lastName("Silva").email("mahela@resorts.com").role("Housekeeper").salary(cny(46000.00)).assignedHotel(kandy).build());
         }
         // weligama staff
         if (weligama != null) {
-            saveStaffAndUser(Staff.builder().firstName("Suranga").lastName("Lakmal").email("suranga@resorts.com").role("Receptionist").salary(BigDecimal.valueOf(81000.00)).assignedHotel(weligama).build());
-            saveStaffAndUser(Staff.builder().firstName("Dinesh").lastName("Chandimal").email("dinesh@resorts.com").role("Receptionist").salary(BigDecimal.valueOf(128000.00)).assignedHotel(weligama).build());
-            saveStaffAndUser(Staff.builder().firstName("Roshan").lastName("Perera").email("roshan_h@resorts.com").role("Housekeeper").salary(BigDecimal.valueOf(42000.00)).assignedHotel(weligama).build());
+            saveStaffAndUser(Staff.builder().firstName("Suranga").lastName("Lakmal").email("suranga@resorts.com").role("Receptionist").salary(cny(81000.00)).assignedHotel(weligama).build());
+            saveStaffAndUser(Staff.builder().firstName("Dinesh").lastName("Chandimal").email("dinesh@resorts.com").role("Receptionist").salary(cny(128000.00)).assignedHotel(weligama).build());
+            saveStaffAndUser(Staff.builder().firstName("Roshan").lastName("Perera").email("roshan_h@resorts.com").role("Housekeeper").salary(cny(42000.00)).assignedHotel(weligama).build());
         }
         // sigiriya staff
         if (sigiriya != null) {
-            saveStaffAndUser(Staff.builder().firstName("Ruwan").lastName("Silva").email("ruwan@resorts.com").role("Receptionist").salary(BigDecimal.valueOf(95000.00)).assignedHotel(sigiriya).build());
-            saveStaffAndUser(Staff.builder().firstName("Roshan").lastName("Siriwardena").email("roshan_s@resorts.com").role("Receptionist").salary(BigDecimal.valueOf(83000.00)).assignedHotel(sigiriya).build());
-            saveStaffAndUser(Staff.builder().firstName("Asanka").lastName("Gunawardene").email("asanka@resorts.com").role("Housekeeper").salary(BigDecimal.valueOf(45000.00)).assignedHotel(sigiriya).build());
+            saveStaffAndUser(Staff.builder().firstName("Ruwan").lastName("Silva").email("ruwan@resorts.com").role("Receptionist").salary(cny(95000.00)).assignedHotel(sigiriya).build());
+            saveStaffAndUser(Staff.builder().firstName("Roshan").lastName("Siriwardena").email("roshan_s@resorts.com").role("Receptionist").salary(cny(83000.00)).assignedHotel(sigiriya).build());
+            saveStaffAndUser(Staff.builder().firstName("Asanka").lastName("Gunawardene").email("asanka@resorts.com").role("Housekeeper").salary(cny(45000.00)).assignedHotel(sigiriya).build());
         }
         // bentota staff
         if (bentota != null) {
-            saveStaffAndUser(Staff.builder().firstName("Nishantha").lastName("Perera").email("nishantha@resorts.com").role("Receptionist").salary(BigDecimal.valueOf(135000.00)).assignedHotel(bentota).build());
-            saveStaffAndUser(Staff.builder().firstName("Udaya").lastName("Kumara").email("udaya@resorts.com").role("Receptionist").salary(BigDecimal.valueOf(85000.00)).assignedHotel(bentota).build());
-            saveStaffAndUser(Staff.builder().firstName("Nuwan").lastName("Pradeep").email("nuwan@resorts.com").role("Housekeeper").salary(BigDecimal.valueOf(47000.00)).assignedHotel(bentota).build());
+            saveStaffAndUser(Staff.builder().firstName("Nishantha").lastName("Perera").email("nishantha@resorts.com").role("Receptionist").salary(cny(135000.00)).assignedHotel(bentota).build());
+            saveStaffAndUser(Staff.builder().firstName("Udaya").lastName("Kumara").email("udaya@resorts.com").role("Receptionist").salary(cny(85000.00)).assignedHotel(bentota).build());
+            saveStaffAndUser(Staff.builder().firstName("Nuwan").lastName("Pradeep").email("nuwan@resorts.com").role("Housekeeper").salary(cny(47000.00)).assignedHotel(bentota).build());
         }
         // nuwara staff
         if (nuwara != null) {
-            saveStaffAndUser(Staff.builder().firstName("Dilini").lastName("Jayasekara").email("dilini@resorts.com").role("Receptionist").salary(BigDecimal.valueOf(90000.00)).assignedHotel(nuwara).build());
-            saveStaffAndUser(Staff.builder().firstName("Thilan").lastName("Samarasinghe").email("thilan@resorts.com").role("Receptionist").salary(BigDecimal.valueOf(140000.00)).assignedHotel(nuwara).build());
-            saveStaffAndUser(Staff.builder().firstName("Chatura").lastName("de Silva").email("chatura@resorts.com").role("Housekeeper").salary(BigDecimal.valueOf(48000.00)).assignedHotel(nuwara).build());
+            saveStaffAndUser(Staff.builder().firstName("Dilini").lastName("Jayasekara").email("dilini@resorts.com").role("Receptionist").salary(cny(90000.00)).assignedHotel(nuwara).build());
+            saveStaffAndUser(Staff.builder().firstName("Thilan").lastName("Samarasinghe").email("thilan@resorts.com").role("Receptionist").salary(cny(140000.00)).assignedHotel(nuwara).build());
+            saveStaffAndUser(Staff.builder().firstName("Chatura").lastName("de Silva").email("chatura@resorts.com").role("Housekeeper").salary(cny(48000.00)).assignedHotel(nuwara).build());
         }
     }
 
