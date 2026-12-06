@@ -589,6 +589,7 @@ public class DatabaseSeeder implements CommandLineRunner {
 
         // galle staff
         if (galle != null) {
+            saveStaffAndUser(Staff.builder().firstName("Vimalarajan").lastName("Rajini").email("staff@luxury.com").role("Receptionist").salary(cny(90000.00)).assignedHotel(galle).build());
             saveStaffAndUser(Staff.builder().firstName("Lydia").lastName("Sterling").email("lydia@resorts.com").role("Receptionist").salary(cny(85000.00)).assignedHotel(galle).build());
             saveStaffAndUser(Staff.builder().firstName("James").lastName("Alwis").email("james@resorts.com").role("Receptionist").salary(cny(130000.00)).assignedHotel(galle).build());
             saveStaffAndUser(Staff.builder().firstName("Kamal").lastName("Perera").email("kamal@resorts.com").role("Housekeeper").salary(cny(45000.00)).assignedHotel(galle).build());

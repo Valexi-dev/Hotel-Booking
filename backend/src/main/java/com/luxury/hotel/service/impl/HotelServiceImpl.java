@@ -4,12 +4,15 @@ import com.luxury.hotel.dto.HotelDTO;
 import com.luxury.hotel.entity.Hotel;
 import com.luxury.hotel.exception.ResourceNotFoundException;
 import com.luxury.hotel.repository.HotelRepository;
+import com.luxury.hotel.repository.RoomRepository;
 import com.luxury.hotel.service.HotelService;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -17,6 +20,7 @@ import java.util.stream.Collectors;
 public class HotelServiceImpl implements HotelService {
 
     private final HotelRepository hotelRepository;
+    private final RoomRepository roomRepository;
     private final ModelMapper modelMapper;
 
     @Override
@@ -69,7 +73,7 @@ public class HotelServiceImpl implements HotelService {
     public List<HotelDTO> getAllHotels() {
         List<Hotel> hotels = hotelRepository.findAll();
         return hotels.stream()
-                .map(hotel -> modelMapper.map(hotel, HotelDTO.class))
+                .map(this::toDtoWithMinPrice)
                 .collect(Collectors.toList());
     }
 
@@ -83,7 +87,17 @@ public class HotelServiceImpl implements HotelService {
 
         List<Hotel> hotels = hotelRepository.searchHotels(cityParam, countryParam, searchParam);
         return hotels.stream()
-                .map(hotel -> modelMapper.map(hotel, HotelDTO.class))
+                .map(this::toDtoWithMinPrice)
                 .collect(Collectors.toList());
+    }
+
+    private HotelDTO toDtoWithMinPrice(Hotel hotel) {
+        HotelDTO dto = modelMapper.map(hotel, HotelDTO.class);
+        roomRepository.findByHotelHotelId(hotel.getHotelId()).stream()
+                .map(room -> room.getPricePerNight())
+                .filter(Objects::nonNull)
+                .min(BigDecimal::compareTo)
+                .ifPresent(dto::setMinPrice);
+        return dto;
     }
 }
