@@ -229,7 +229,7 @@ const HotelDetail = () => {
                         <div className="flex justify-between items-start gap-4">
                           <h4 className="font-serif text-lg font-bold text-gray-900">{tData(room.categoryName)}</h4>
                           <div className="text-right">
-                            <span className="text-xl font-bold text-primary">Rs. {room.pricePerNight}</span>
+                            <span className="text-xl font-bold text-primary">¥{room.pricePerNight}</span>
                             <span className="block text-[9px] text-gray-400 font-semibold uppercase">{t('detail.perNight')}</span>
                           </div>
                         </div>

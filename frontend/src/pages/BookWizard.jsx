@@ -4,7 +4,8 @@ import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { useLanguage } from '../context/LanguageContext';
-import { Calendar, User, Shield, CreditCard, CheckCircle, ArrowRight, ArrowLeft, Landmark, Tag } from 'lucide-react';
+import { Calendar, User, Shield, CreditCard, CheckCircle, ArrowRight, ArrowLeft, Landmark, Tag, QrCode } from 'lucide-react';
+import { WeChatPayIcon, AlipayIcon, UnionPayIcon } from '../components/PaymentIcons';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const BookWizard = () => {
@@ -19,6 +20,7 @@ const BookWizard = () => {
     t('book.steps.guest'),
     t('book.steps.promo'),
     t('book.steps.payment'),
+    t('book.steps.scan'),
     t('book.steps.confirm'),
   ];
 
@@ -47,8 +49,7 @@ const BookWizard = () => {
   const [days, setDays] = useState(0);
 
   // Payment states
-  const [paymentMethod, setPaymentMethod] = useState('Credit Card');
-  const [slMobileNumber, setSlMobileNumber] = useState(user?.phone || '');
+  const [paymentMethod, setPaymentMethod] = useState('WeChat Pay');
   const [cardInfo, setCardInfo] = useState({
     cardNumber: '',
     cvv: '',
@@ -156,9 +157,9 @@ const BookWizard = () => {
         bookingId: booking.bookingId,
         amount: totalPrice,
         paymentMethod: paymentMethod,
-        cardNumber: paymentMethod === 'Credit Card' ? cardInfo.cardNumber : slMobileNumber,
-        cvv: cardInfo.cvv,
-        expiryDate: cardInfo.expiryDate,
+        cardNumber: paymentMethod === 'UnionPay' ? cardInfo.cardNumber : 'SIMULATED-QR',
+        cvv: paymentMethod === 'UnionPay' ? cardInfo.cvv : '000',
+        expiryDate: paymentMethod === 'UnionPay' ? cardInfo.expiryDate : '',
       });
 
       setConfirmedBooking({
@@ -171,13 +172,35 @@ const BookWizard = () => {
       if (fetchNotifications) {
         fetchNotifications();
       }
-      setActiveStep(4);
+      setActiveStep(5);
     } catch (err) {
       showToast(err.response?.data?.message || t('book.transactionFailed'), 'error');
     } finally {
       setProcessingPayment(false);
     }
   };
+
+  const paymentMethods = [
+    {
+      value: 'WeChat Pay',
+      label: t('book.wechatPay'),
+      className: 'bg-[#07C160] text-white',
+      icon: <WeChatPayIcon className="w-6 h-6" />,
+    },
+    {
+      value: 'Alipay',
+      label: t('book.alipay'),
+      className: 'bg-[#1677FF] text-white',
+      icon: <AlipayIcon className="w-6 h-6" />,
+    },
+    {
+      value: 'UnionPay',
+      label: t('book.unionPay'),
+      className: 'bg-[#E21836] text-white',
+      icon: <UnionPayIcon monochrome className="h-6 w-auto" />,
+    },
+  ];
+  const selectedMethod = paymentMethods.find(m => m.value === paymentMethod) || paymentMethods[0];
 
   if (loadingRoom) {
     return (
@@ -324,27 +347,43 @@ const BookWizard = () => {
                 </div>
               )}
 
-              {/* STEP 3: SECURE PAYMENT CHECKOUT */}
+              {/* STEP 3: PAYMENT METHOD */}
               {activeStep === 3 && (
-                <form onSubmit={handleProcessPaymentSubmit} className="flex flex-col gap-6">
+                <div className="flex flex-col gap-6">
                   <div>
                     <h3 className="font-serif text-2xl font-bold text-gray-900">{t('book.step3Title')}</h3>
                     <p className="text-xs text-gray-500 mt-1">{t('book.step3Desc')}</p>
                   </div>
+                  <div className="flex flex-col gap-3">
+                    {paymentMethods.map((method) => (
+                      <button
+                        key={method.value}
+                        type="button"
+                        onClick={() => setPaymentMethod(method.value)}
+                        className={`w-full px-4 py-3.5 rounded-xl flex items-center justify-center gap-2 font-bold text-sm transition ${method.className} ${paymentMethod === method.value ? 'ring-2 ring-offset-2 ring-primary/40' : 'opacity-80 hover:opacity-100'}`}
+                      >
+                        {method.icon}
+                        <span>{method.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
-                  <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] uppercase font-bold tracking-wider text-gray-400">{t('book.paymentMethod')}</label>
-                    <select
-                      value={paymentMethod}
-                      onChange={(e) => setPaymentMethod(e.target.value)}
-                      className="px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl text-xs font-semibold focus:outline-none text-gray-800"
-                    >
-                      <option value="Credit Card">{t('book.creditCard')}</option>
-                      <option value="Bank Transfer">{t('book.bankTransfer')}</option>
-                    </select>
+              {/* STEP 4: COMPLETE PAYMENT */}
+              {activeStep === 4 && (
+                <form onSubmit={handleProcessPaymentSubmit} className="flex flex-col gap-6">
+                  <div>
+                    <h3 className="font-serif text-2xl font-bold text-gray-900">{t('book.stepPayTitle')}</h3>
+                    <p className="text-xs text-gray-500 mt-1">{t('book.stepPayDesc')}</p>
                   </div>
 
-                  {paymentMethod === 'Credit Card' ? (
+                  <div className={`px-4 py-3 rounded-xl flex items-center justify-center gap-2 font-bold text-sm ${selectedMethod.className}`}>
+                    {selectedMethod.icon}
+                    <span>{selectedMethod.label}</span>
+                  </div>
+
+                  {paymentMethod === 'UnionPay' ? (
                     <div className="flex flex-col gap-4">
                       <div className="flex flex-col gap-1.5">
                         <label className="text-[10px] uppercase font-bold tracking-wider text-gray-400">{t('book.cardholder')}</label>
@@ -358,13 +397,13 @@ const BookWizard = () => {
                       </div>
 
                       <div className="flex flex-col gap-1.5">
-                        <label className="text-[10px] uppercase font-bold tracking-wider text-gray-400">{t('book.cardNumber')}</label>
+                        <label className="text-[10px] uppercase font-bold tracking-wider text-gray-400">{t('book.unionPayCard')}</label>
                         <div className="flex items-center gap-2.5 px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl">
                           <CreditCard className="w-4 h-4 text-gray-400 shrink-0" />
                           <input
                             type="text"
                             required
-                            placeholder="4111 2222 3333 4444"
+                            placeholder="6222 0000 0000 0000"
                             value={cardInfo.cardNumber}
                             onChange={(e) => {
                               let val = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
@@ -412,31 +451,12 @@ const BookWizard = () => {
                         </div>
                       </div>
                     </div>
-                  ) : paymentMethod === 'Bank Transfer' ? (
-                    <div className="p-5 rounded-2xl bg-amber-50/50 border border-amber-100 flex flex-col gap-3 text-xs text-gray-700 leading-relaxed">
-                      <span className="font-bold text-amber-800">{t('book.bankTitle')}</span>
-                      <div>
-                        <span className="block font-bold">{t('book.bankName')}: <span className="font-normal">Commercial Bank of Ceylon PLC</span></span>
-                        <span className="block font-bold">{t('book.accountName')}: <span className="font-normal">Emerald Resorts Sri Lanka (Pvt) Ltd</span></span>
-                        <span className="block font-bold">{t('book.accountNumber')}: <span className="font-normal">1000 2345 6789</span></span>
-                        <span className="block font-bold">{t('book.branch')}: <span className="font-normal">{t('book.branchValue')}</span></span>
-                      </div>
-                      <span className="text-[10px] text-gray-400 font-semibold">{t('book.bankInstructions')}</span>
-                    </div>
                   ) : (
-                    <div className="flex flex-col gap-4">
-                      <div className="flex flex-col gap-1.5">
-                        <label className="text-[10px] uppercase font-bold tracking-wider text-gray-400">{t('book.mobileLabel')}</label>
-                        <input
-                          type="tel"
-                          required
-                          placeholder="e.g. 0771234567"
-                          value={slMobileNumber}
-                          onChange={(e) => setSlMobileNumber(e.target.value)}
-                          className="px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl text-xs focus:outline-none focus:bg-white font-mono"
-                        />
-                      </div>
-                      <span className="text-[10px] text-gray-400 leading-relaxed">{t('book.mobileDesc')}</span>
+                    <div className={`p-6 rounded-2xl border flex flex-col items-center gap-3 text-center ${paymentMethod === 'WeChat Pay' ? 'bg-emerald-50/60 border-emerald-100' : 'bg-blue-50/60 border-blue-100'}`}>
+                      <QrCode className="w-28 h-28 text-gray-800" />
+                      <span className="text-xs font-bold text-gray-800">
+                        {t('book.scanToPay', { wallet: paymentMethod === 'WeChat Pay' ? t('book.wechatPay') : t('book.alipay') })}
+                      </span>
                     </div>
                   )}
 
@@ -450,8 +470,8 @@ const BookWizard = () => {
                 </form>
               )}
 
-              {/* STEP 4: CONFIRMATION INVOICE */}
-              {activeStep === 4 && confirmedBooking && (
+              {/* STEP 5: CONFIRMATION INVOICE */}
+              {activeStep === 5 && confirmedBooking && (
                 <div className="flex flex-col gap-6 items-center text-center">
                   <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center text-primary"><CheckCircle className="w-10 h-10" /></div>
                   <div>
@@ -487,7 +507,7 @@ const BookWizard = () => {
 
                     <div className="border-t border-gray-200 pt-4 flex justify-between items-center text-sm font-bold text-primary">
                       <span>{t('book.totalSettled')}</span>
-                      <span>Rs. {totalPrice.toFixed(2)}</span>
+                      <span>¥{totalPrice.toFixed(2)}</span>
                     </div>
                   </div>
 
@@ -511,7 +531,7 @@ const BookWizard = () => {
           </AnimatePresence>
 
           {/* Wizard Action Back/Next Buttons */}
-          {activeStep < 3 && (
+          {activeStep < 5 && (
             <div className="flex justify-between items-center border-t border-gray-50 pt-6 mt-8">
               <button
                 onClick={handlePrevStep}
@@ -522,13 +542,15 @@ const BookWizard = () => {
                 <span>{t('book.back')}</span>
               </button>
 
-              <button
-                onClick={handleNextStep}
-                className="px-6 py-2.5 bg-primary hover:bg-primary-dark text-white text-xs font-bold rounded-full transition flex items-center gap-1.5 shadow-sm"
-              >
-                <span>{t('book.continue')}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              {activeStep < 4 && (
+                <button
+                  onClick={handleNextStep}
+                  className="px-6 py-2.5 bg-primary hover:bg-primary-dark text-white text-xs font-bold rounded-full transition flex items-center gap-1.5 shadow-sm"
+                >
+                  <span>{t('book.continue')}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -556,7 +578,7 @@ const BookWizard = () => {
           <div className="flex flex-col gap-3 text-xs text-gray-600 border-t border-b border-gray-100 py-4">
             <div className="flex justify-between">
               <span>{t('book.ratePerNight')}</span>
-              <span className="font-bold text-gray-800">Rs. {room.pricePerNight}</span>
+              <span className="font-bold text-gray-800">¥{room.pricePerNight}</span>
             </div>
             <div className="flex justify-between">
               <span>{t('book.stayDuration')}</span>
@@ -577,7 +599,7 @@ const BookWizard = () => {
 
           <div className="flex justify-between items-center text-sm font-bold text-primary">
             <span>{t('book.estimated')}</span>
-            <span className="text-lg">Rs. {totalPrice.toFixed(2)}</span>
+            <span className="text-lg">¥{totalPrice.toFixed(2)}</span>
           </div>
 
           <div className="p-3 bg-gray-50 rounded-2xl text-[9px] text-gray-400 flex items-center gap-2 border border-gray-100">

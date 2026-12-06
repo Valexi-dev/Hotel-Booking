@@ -172,7 +172,7 @@ const StaffDashboard = () => {
 
               <div className="flex items-center gap-4">
                 <div className="text-right">
-                  <span className="block font-bold text-gray-900 text-sm">Rs. {b.totalAmount}</span>
+                  <span className="block font-bold text-gray-900 text-sm">¥{b.totalAmount}</span>
                   <span className="text-[10px] uppercase font-bold tracking-wider text-primary">{tData(b.bookingStatus)}</span>
                 </div>
 
