@@ -1,16 +1,18 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useLanguage } from '../context/LanguageContext';
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user, loading, isAuthenticated } = useAuth();
+  const { t } = useLanguage();
   const location = useLocation();
 
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-luxury-bg">
         <div className="animate-pulse flex flex-col items-center gap-2 text-xs text-primary font-bold">
-          <span>Verifying stay authorization...</span>
+          <span>{t('protected.verifying')}</span>
         </div>
       </div>
     );

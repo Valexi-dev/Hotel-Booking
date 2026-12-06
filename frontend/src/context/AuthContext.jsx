@@ -1,9 +1,11 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
 import api from '../services/api';
+import { useLanguage } from './LanguageContext';
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
+  const { t } = useLanguage();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -24,7 +26,7 @@ export const AuthProvider = ({ children }) => {
       setUser(data);
       return data;
     } catch (error) {
-      throw error.response?.data?.message || 'Login failed. Please check credentials.';
+      throw error.response?.data?.message || t('auth.loginFailed');
     } finally {
       setLoading(false);
     }
@@ -35,7 +37,7 @@ export const AuthProvider = ({ children }) => {
     try {
       await api.post('/auth/register', { firstName, lastName, email, password, phone, role });
     } catch (error) {
-      throw error.response?.data?.message || 'Registration failed. Please try again.';
+      throw error.response?.data?.message || t('auth.registerFailed');
     } finally {
       setLoading(false);
     }
@@ -68,7 +70,7 @@ export const AuthProvider = ({ children }) => {
       setUser(updatedUser);
       return updatedUser;
     } catch (error) {
-      throw error.response?.data?.message || 'Failed to update profile.';
+      throw error.response?.data?.message || t('auth.profileFailed');
     }
   };
 

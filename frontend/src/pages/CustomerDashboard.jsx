@@ -3,18 +3,20 @@ import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
+import { useLanguage } from '../context/LanguageContext';
 import { Calendar, User, Phone, Mail, Award, Clock, Star, X, Download, ShieldCheck, PenTool, Upload } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const CustomerDashboard = () => {
   const { user, updateProfile } = useAuth();
   const { showToast } = useNotifications();
+  const { t, tData } = useLanguage();
   const navigate = useNavigate();
 
   const [bookings, setBookings] = useState([]);
   const [loadingBookings, setLoadingBookings] = useState(true);
   const [activeTab, setActiveTab] = useState('bookings');
-  
+
   // Profile form state
   const [profileForm, setProfileForm] = useState({
     firstName: user?.firstName || '',
@@ -28,10 +30,10 @@ const CustomerDashboard = () => {
   const handleImageUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-    
+
     const formData = new FormData();
     formData.append('file', file);
-    
+
     setUploadingImage(true);
     try {
       const res = await api.post('/users/profile-image', formData, {
@@ -40,9 +42,9 @@ const CustomerDashboard = () => {
         }
       });
       setProfileForm(prev => ({ ...prev, profileImage: res.data.url }));
-      showToast('Image uploaded successfully! Remember to click Save Changes.', 'success');
+      showToast(t('customer.imageUploaded'), 'success');
     } catch (err) {
-      showToast(err.response?.data?.message || 'Failed to upload image.', 'error');
+      showToast(err.response?.data?.message || t('customer.imageUploadFailed'), 'error');
     } finally {
       setUploadingImage(false);
     }
@@ -77,7 +79,7 @@ const CustomerDashboard = () => {
     setUpdatingProfile(true);
     try {
       await updateProfile(profileForm);
-      showToast('Profile updated successfully!', 'success');
+      showToast(t('customer.profileUpdated'), 'success');
     } catch (err) {
       showToast(err, 'error');
     } finally {
@@ -100,23 +102,23 @@ const CustomerDashboard = () => {
         rating: reviewForm.rating,
         comment: reviewForm.comment,
       });
-      showToast('Review submitted successfully!', 'success');
+      showToast(t('customer.reviewSubmitted'), 'success');
       setSelectedBooking(null);
     } catch (err) {
-      showToast(err.response?.data?.message || 'Failed to submit review.', 'error');
+      showToast(err.response?.data?.message || t('customer.reviewFailed'), 'error');
     } finally {
       setSubmittingReview(false);
     }
   };
 
   const handleCancelBooking = async (bookingId) => {
-    if (!window.confirm('Are you sure you want to cancel this luxury reservation?')) return;
+    if (!window.confirm(t('customer.cancelConfirm'))) return;
     try {
       await api.put(`/bookings/${bookingId}/cancel`);
-      showToast('Reservation cancelled successfully.', 'success');
+      showToast(t('customer.cancelSuccess'), 'success');
       fetchMyBookings();
     } catch (err) {
-      showToast(err.response?.data?.message || 'Failed to cancel reservation.', 'error');
+      showToast(err.response?.data?.message || t('customer.cancelFailed'), 'error');
     }
   };
 
@@ -133,23 +135,23 @@ const CustomerDashboard = () => {
             )}
           </div>
           <div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-gray-900">Welcome, {user?.firstName}</h1>
-            <span className="text-xs text-gray-400">Preferred Loyalty Club Member</span>
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-gray-900">{t('customer.welcome', { name: user?.firstName })}</h1>
+            <span className="text-xs text-gray-400">{t('customer.member')}</span>
           </div>
         </div>
 
         <div className="flex gap-4">
-          <button 
+          <button
             onClick={() => setActiveTab('bookings')}
             className={`px-5 py-2.5 rounded-xl text-xs font-bold transition ${activeTab === 'bookings' ? 'bg-primary text-white' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'}`}
           >
-            My Bookings
+            {t('customer.myBookings')}
           </button>
-          <button 
+          <button
             onClick={() => setActiveTab('profile')}
             className={`px-5 py-2.5 rounded-xl text-xs font-bold transition ${activeTab === 'profile' ? 'bg-primary text-white' : 'bg-gray-50 text-gray-600 hover:bg-gray-100'}`}
           >
-            Edit Profile
+            {t('customer.editProfile')}
           </button>
         </div>
       </div>
@@ -158,8 +160,8 @@ const CustomerDashboard = () => {
       {activeTab === 'bookings' && (
         <div className="flex flex-col gap-6">
           <div className="flex justify-between items-center">
-            <h3 className="font-serif text-2xl font-bold text-gray-900">Your Reservations</h3>
-            <span className="text-xs text-gray-400 font-semibold">{bookings.length} total stays</span>
+            <h3 className="font-serif text-2xl font-bold text-gray-900">{t('customer.yourReservations')}</h3>
+            <span className="text-xs text-gray-400 font-semibold">{t('customer.totalStays', { count: bookings.length })}</span>
           </div>
 
           {loadingBookings ? (
@@ -171,19 +173,19 @@ const CustomerDashboard = () => {
           ) : bookings.length === 0 ? (
             <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-gray-100 flex flex-col items-center gap-3">
               <Clock className="w-10 h-10 text-gray-300" />
-              <h4 className="font-serif text-lg text-gray-500">No Reservations Yet</h4>
-              <p className="text-xs text-gray-400">Discover premium hotels and rooms to schedule your getaway.</p>
-              <button 
+              <h4 className="font-serif text-lg text-gray-500">{t('customer.noBookings')}</h4>
+              <p className="text-xs text-gray-400">{t('customer.noBookingsDesc')}</p>
+              <button
                 onClick={() => navigate('/')}
                 className="mt-2 px-5 py-2 bg-primary text-white rounded-full text-xs font-bold"
               >
-                Find Resorts
+                {t('customer.findResorts')}
               </button>
             </div>
           ) : (
             <div className="flex flex-col gap-6">
               {bookings.map((booking) => (
-                <div 
+                <div
                   key={booking.bookingId}
                   className="bg-white rounded-3xl border border-gray-100 hover:shadow-lg transition p-6 flex flex-col md:flex-row justify-between gap-6 shadow-sm"
                 >
@@ -191,11 +193,17 @@ const CustomerDashboard = () => {
                   <div className="flex items-start gap-4">
                     <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary shrink-0"><Calendar className="w-6 h-6" /></div>
                     <div>
-                      <h4 className="font-serif text-lg font-bold text-gray-900">{booking.hotelName}</h4>
-                      <span className="text-xs text-gray-400">Suite {booking.roomNumber} &bull; {booking.guestCount} {booking.guestCount === 1 ? 'Guest' : 'Guests'}</span>
+                      <h4 className="font-serif text-lg font-bold text-gray-900">{tData(booking.hotelName)}</h4>
+                      <span className="text-xs text-gray-400">
+                        {t('customer.suite', {
+                          room: booking.roomNumber,
+                          count: booking.guestCount,
+                          unit: t(booking.guestCount === 1 ? 'unit.guest' : 'unit.guests')
+                        })}
+                      </span>
                       <div className="flex gap-4 text-[11px] font-semibold text-gray-500 mt-2">
-                        <span>Check-In: <span className="text-gray-800">{booking.checkInDate}</span></span>
-                        <span>Check-Out: <span className="text-gray-800">{booking.checkOutDate}</span></span>
+                        <span>{t('customer.checkIn')} <span className="text-gray-800">{booking.checkInDate}</span></span>
+                        <span>{t('customer.checkOut')} <span className="text-gray-800">{booking.checkOutDate}</span></span>
                       </div>
                     </div>
                   </div>
@@ -205,7 +213,7 @@ const CustomerDashboard = () => {
                     <div>
                       <span className="text-lg font-bold text-primary">Rs. {booking.totalAmount}</span>
                       <span className={`block text-[10px] font-bold uppercase tracking-wider ${booking.bookingStatus === 'CONFIRMED' ? 'text-primary' : booking.bookingStatus === 'COMPLETED' ? 'text-blue-500' : 'text-amber-500'}`}>
-                        {booking.bookingStatus}
+                        {tData(booking.bookingStatus)}
                       </span>
                     </div>
 
@@ -216,16 +224,16 @@ const CustomerDashboard = () => {
                           className="px-4 py-2 border border-primary text-primary hover:bg-primary/5 rounded-full text-xs font-bold transition flex items-center gap-1.5"
                         >
                           <PenTool className="w-3.5 h-3.5" />
-                          <span>Review stay</span>
+                          <span>{t('customer.reviewStay')}</span>
                         </button>
                       )}
-                      
+
                       {booking.bookingStatus === 'PENDING' && (
                         <button
                           onClick={() => navigate('/book', { state: { roomId: booking.roomId, hotelId: booking.hotelId, checkIn: booking.checkInDate, checkOut: booking.checkOutDate, guests: booking.guestCount } })}
                           className="px-4 py-2 bg-secondary hover:bg-secondary-dark text-white rounded-full text-xs font-bold transition"
                         >
-                          Pay Now
+                          {t('customer.payNow')}
                         </button>
                       )}
 
@@ -234,16 +242,16 @@ const CustomerDashboard = () => {
                           onClick={() => handleCancelBooking(booking.bookingId)}
                           className="px-4 py-2 border border-red-200 text-red-500 hover:bg-red-50 rounded-full text-xs font-bold transition"
                         >
-                          Cancel Booking
+                          {t('customer.cancelBooking')}
                         </button>
                       )}
 
                       <button
                         onClick={() => {
-                          showToast('Downloading reservation invoice receipt PDF...', 'info');
+                          showToast(t('customer.downloadToast'), 'info');
                         }}
                         className="p-2 border border-gray-200 hover:bg-gray-50 text-gray-500 rounded-full transition"
-                        title="Download Invoice"
+                        title={t('customer.downloadInvoice')}
                       >
                         <Download className="w-4 h-4" />
                       </button>
@@ -259,18 +267,18 @@ const CustomerDashboard = () => {
       {activeTab === 'profile' && (
         <div className="max-w-2xl bg-white p-8 rounded-3xl border border-gray-100 shadow-xl">
           <div className="mb-6">
-            <h3 className="font-serif text-2xl font-bold text-gray-900">Edit Profile Details</h3>
-            <p className="text-xs text-gray-400 mt-1">Keep your customer membership credentials up to date.</p>
+            <h3 className="font-serif text-2xl font-bold text-gray-900">{t('customer.editProfileTitle')}</h3>
+            <p className="text-xs text-gray-400 mt-1">{t('customer.editProfileDesc')}</p>
           </div>
 
           <form onSubmit={handleProfileSubmit} className="flex flex-col gap-5">
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] uppercase font-bold tracking-wider text-gray-400">First Name</label>
+                <label className="text-[10px] uppercase font-bold tracking-wider text-gray-400">{t('register.firstName')}</label>
                 <div className="flex items-center gap-2.5 px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus-within:border-primary focus-within:bg-white transition">
                   <User className="w-4 h-4 text-gray-400 shrink-0" />
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     required
                     value={profileForm.firstName}
                     onChange={(e) => setProfileForm(prev => ({ ...prev, firstName: e.target.value }))}
@@ -279,11 +287,11 @@ const CustomerDashboard = () => {
                 </div>
               </div>
               <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] uppercase font-bold tracking-wider text-gray-400">Last Name</label>
+                <label className="text-[10px] uppercase font-bold tracking-wider text-gray-400">{t('register.lastName')}</label>
                 <div className="flex items-center gap-2.5 px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus-within:border-primary focus-within:bg-white transition">
                   <User className="w-4 h-4 text-gray-400 shrink-0" />
-                  <input 
-                    type="text" 
+                  <input
+                    type="text"
                     required
                     value={profileForm.lastName}
                     onChange={(e) => setProfileForm(prev => ({ ...prev, lastName: e.target.value }))}
@@ -294,11 +302,11 @@ const CustomerDashboard = () => {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] uppercase font-bold tracking-wider text-gray-400">Phone Number</label>
+              <label className="text-[10px] uppercase font-bold tracking-wider text-gray-400">{t('register.phone')}</label>
               <div className="flex items-center gap-2.5 px-4 py-3 bg-gray-50 border border-gray-100 rounded-xl focus-within:border-primary focus-within:bg-white transition">
                 <Phone className="w-4 h-4 text-gray-400 shrink-0" />
-                <input 
-                  type="tel" 
+                <input
+                  type="tel"
                   value={profileForm.phone}
                   onChange={(e) => setProfileForm(prev => ({ ...prev, phone: e.target.value }))}
                   className="w-full bg-transparent border-none text-xs font-semibold focus:outline-none"
@@ -307,7 +315,7 @@ const CustomerDashboard = () => {
             </div>
 
             <div className="flex flex-col gap-3">
-              <label className="text-[10px] uppercase font-bold tracking-wider text-gray-400">Choose Profile Avatar</label>
+              <label className="text-[10px] uppercase font-bold tracking-wider text-gray-400">{t('customer.avatar')}</label>
               <div className="flex flex-wrap gap-4 items-center">
                 {[
                   { id: 'avatar1', url: 'https://api.dicebear.com/7.x/fun-emoji/svg?seed=Felix' },
@@ -328,9 +336,9 @@ const CustomerDashboard = () => {
                 ))}
 
                 {/* Upload Custom Image option */}
-                <label className="relative w-12 h-12 rounded-full border-2 border-dashed border-gray-300 flex flex-col items-center justify-center cursor-pointer hover:border-primary hover:bg-gray-50 transition-all duration-200 text-gray-400 hover:text-primary" title="Upload Custom Photo">
+                <label className="relative w-12 h-12 rounded-full border-2 border-dashed border-gray-300 flex flex-col items-center justify-center cursor-pointer hover:border-primary hover:bg-gray-50 transition-all duration-200 text-gray-400 hover:text-primary" title={t('customer.uploadPhoto')}>
                   <Upload className="w-4 h-4" />
-                  <input 
+                  <input
                     type="file"
                     accept="image/*"
                     onChange={handleImageUpload}
@@ -339,7 +347,7 @@ const CustomerDashboard = () => {
                 </label>
 
                 {uploadingImage && (
-                  <span className="text-[10px] text-gray-400 font-semibold animate-pulse">Uploading...</span>
+                  <span className="text-[10px] text-gray-400 font-semibold animate-pulse">{t('customer.uploading')}</span>
                 )}
               </div>
             </div>
@@ -349,7 +357,7 @@ const CustomerDashboard = () => {
               disabled={updatingProfile}
               className="px-6 py-3.5 bg-primary hover:bg-primary-dark text-white text-xs font-bold rounded-xl transition shadow-md hover:shadow-lg mt-2 self-start"
             >
-              {updatingProfile ? 'Saving Changes...' : 'Save Changes'}
+              {updatingProfile ? t('customer.saving') : t('customer.save')}
             </button>
           </form>
         </div>
@@ -365,20 +373,20 @@ const CustomerDashboard = () => {
               exit={{ opacity: 0, scale: 0.95 }}
               className="w-full max-w-md bg-white p-8 rounded-3xl shadow-2xl relative"
             >
-              <button 
+              <button
                 onClick={() => setSelectedBooking(null)}
                 className="absolute top-6 right-6 text-gray-400 hover:text-gray-600 transition"
               >
                 <X className="w-5 h-5" />
               </button>
 
-              <h3 className="font-serif text-2xl font-bold text-gray-900">Review Stay</h3>
-              <p className="text-xs text-gray-400 mt-1">Rate your stay at {selectedBooking.hotelName}.</p>
+              <h3 className="font-serif text-2xl font-bold text-gray-900">{t('customer.reviewTitle')}</h3>
+              <p className="text-xs text-gray-400 mt-1">{t('customer.reviewDesc', { hotel: tData(selectedBooking.hotelName) })}</p>
 
               <form onSubmit={handleReviewSubmit} className="flex flex-col gap-5 mt-6">
                 {/* Rating selection (stars) */}
                 <div className="flex flex-col gap-2 items-center">
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-gray-400">Rating</span>
+                  <span className="text-[10px] uppercase font-bold tracking-wider text-gray-400">{t('customer.rating')}</span>
                   <div className="flex gap-2">
                     {[1, 2, 3, 4, 5].map((star) => (
                       <button
@@ -394,11 +402,11 @@ const CustomerDashboard = () => {
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] uppercase font-bold tracking-wider text-gray-400">Review Comment</label>
+                  <label className="text-[10px] uppercase font-bold tracking-wider text-gray-400">{t('customer.reviewComment')}</label>
                   <textarea
                     rows="4"
                     required
-                    placeholder="Tell us about your experience..."
+                    placeholder={t('customer.reviewPlaceholder')}
                     value={reviewForm.comment}
                     onChange={(e) => setReviewForm(prev => ({ ...prev, comment: e.target.value }))}
                     className="w-full p-4 bg-gray-50 border border-gray-100 rounded-2xl text-xs focus:outline-none focus:border-primary resize-none"
@@ -410,7 +418,7 @@ const CustomerDashboard = () => {
                   disabled={submittingReview}
                   className="w-full py-3.5 bg-primary hover:bg-primary-dark text-white text-xs font-bold rounded-xl transition"
                 >
-                  {submittingReview ? 'Submitting Review...' : 'Submit Review'}
+                  {submittingReview ? t('customer.submitting') : t('customer.submitReview')}
                 </button>
               </form>
             </motion.div>

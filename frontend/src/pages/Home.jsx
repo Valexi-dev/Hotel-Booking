@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { Search, MapPin, Calendar, Users, Star, ArrowRight, Wifi, Shield, Dumbbell, Coffee } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { useLanguage } from '../context/LanguageContext';
 
 const Home = () => {
   const navigate = useNavigate();
+  const { t, tData } = useLanguage();
   const [hotels, setHotels] = useState([]);
   const [searchParams, setSearchParams] = useState({
     city: '',
@@ -54,43 +56,43 @@ const Home = () => {
       {/* 1. HERO SECTION */}
       <div className="relative h-[85vh] w-full flex items-center justify-center overflow-hidden">
         {/* Full-bleed background */}
-        <div 
+        <div
           className="absolute inset-0 bg-cover bg-center transition-transform duration-[8000ms] scale-105"
-          style={{ 
-            backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.35), rgba(0,0,0,0.55)), url('https://images.unsplash.com/photo-1540541338287-41700207dee6?q=80&w=1800&h=1000&fit=crop')` 
+          style={{
+            backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.35), rgba(0,0,0,0.55)), url('https://images.unsplash.com/photo-1540541338287-41700207dee6?q=80&w=1800&h=1000&fit=crop')`
           }}
         />
-        
+
         {/* Hero Content */}
         <div className="relative z-10 max-w-5xl mx-auto px-6 text-center text-white flex flex-col items-center gap-6">
-          <motion.span 
+          <motion.span
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             className="text-xs uppercase tracking-[0.3em] font-bold text-secondary-light bg-black/35 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/10"
           >
-            Luxury Resorts & Hotels
+            {t('home.hero.badge')}
           </motion.span>
-          <motion.h1 
+          <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.15 }}
             className="font-serif text-4xl sm:text-6xl md:text-7xl font-bold leading-tight"
           >
-            Experience the Sanctuary <br />
-            <span className="italic font-normal text-secondary-light">of Modern Luxury</span>
+            {t('home.hero.title1')} <br />
+            <span className="italic font-normal text-secondary-light">{t('home.hero.title2')}</span>
           </motion.h1>
-          <motion.p 
+          <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3 }}
             className="max-w-xl text-sm sm:text-base text-gray-200 font-light"
           >
-            Escape the ordinary. Discover high-end coastal resorts and mountain lodges curated for ultimate serenity and private relaxation.
+            {t('home.hero.desc')}
           </motion.p>
-          
+
           {/* Floating Search Widget */}
-          <motion.form 
+          <motion.form
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.45 }}
@@ -101,10 +103,10 @@ const Home = () => {
             <div className="w-full flex items-center gap-3 px-4 py-3 bg-white/60 dark:bg-black/10 rounded-xl border border-white/40">
               <MapPin className="w-5 h-5 text-primary shrink-0" />
               <div className="flex-1 text-left">
-                <label className="block text-[10px] uppercase font-bold tracking-wider text-gray-500">Destination</label>
-                <input 
-                  type="text" 
-                  placeholder="Where are you going?" 
+                <label className="block text-[10px] uppercase font-bold tracking-wider text-gray-500">{t('home.search.destination')}</label>
+                <input
+                  type="text"
+                  placeholder={t('home.search.destinationPlaceholder')}
                   value={searchParams.city}
                   onChange={(e) => setSearchParams(prev => ({ ...prev, city: e.target.value }))}
                   className="w-full bg-transparent border-none text-xs font-semibold focus:outline-none placeholder-gray-500"
@@ -116,10 +118,10 @@ const Home = () => {
             <div className="w-full flex items-center gap-3 px-4 py-3 bg-white/60 dark:bg-black/10 rounded-xl border border-white/40">
               <Search className="w-5 h-5 text-primary shrink-0" />
               <div className="flex-1 text-left">
-                <label className="block text-[10px] uppercase font-bold tracking-wider text-gray-500">Hotel Name</label>
-                <input 
-                  type="text" 
-                  placeholder="Search specific hotel" 
+                <label className="block text-[10px] uppercase font-bold tracking-wider text-gray-500">{t('home.search.hotelName')}</label>
+                <input
+                  type="text"
+                  placeholder={t('home.search.hotelPlaceholder')}
                   value={searchParams.search}
                   onChange={(e) => setSearchParams(prev => ({ ...prev, search: e.target.value }))}
                   className="w-full bg-transparent border-none text-xs font-semibold focus:outline-none placeholder-gray-500"
@@ -128,12 +130,12 @@ const Home = () => {
             </div>
 
             {/* Search Action */}
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               className="w-full md:w-auto py-3.5 px-10 md:ml-4 bg-primary hover:bg-primary-dark text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 transition-all duration-300 shadow-md hover:shadow-lg self-stretch md:self-auto"
             >
               <Search className="w-4 h-4" />
-              <span>Search</span>
+              <span>{t('home.search.button')}</span>
             </button>
           </motion.form>
         </div>
@@ -143,15 +145,17 @@ const Home = () => {
       <section className="max-w-7xl mx-auto px-6 py-12">
         <div className="bg-secondary/15 border border-secondary/20 rounded-3xl p-8 flex flex-col md:flex-row justify-between items-center gap-6">
           <div>
-            <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-secondary">Seasonal Offers</span>
-            <h3 className="font-serif text-2xl font-bold text-secondary-dark mt-1">Exclusive Member Discount Active</h3>
-            <p className="text-xs text-gray-600 mt-1">Apply promo code <span className="font-bold text-secondary">LUXURY25</span> at checkout to receive 25% off all suite bookings this month.</p>
+            <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-secondary">{t('home.promo.badge')}</span>
+            <h3 className="font-serif text-2xl font-bold text-secondary-dark mt-1">{t('home.promo.title')}</h3>
+            <p className="text-xs text-gray-600 mt-1">
+              {t('home.promo.descBefore')} <span className="font-bold text-secondary">{t('home.promo.code')}</span> {t('home.promo.descAfter')}
+            </p>
           </div>
-          <button 
+          <button
             onClick={() => navigate('/register')}
             className="px-6 py-3 bg-secondary hover:bg-secondary-dark text-white text-xs font-bold rounded-full flex items-center gap-2 transition"
           >
-            <span>Sign Up Now</span>
+            <span>{t('home.promo.signUp')}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
@@ -161,10 +165,10 @@ const Home = () => {
       <section id="hotels-section" className="max-w-7xl mx-auto px-6 py-16">
         <div className="text-center md:text-left mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <span className="text-xs uppercase tracking-[0.25em] font-semibold text-secondary">Select Destinations</span>
-            <h2 className="font-serif text-3xl sm:text-5xl font-bold mt-1 text-gray-900">Featured Luxury Resorts</h2>
+            <span className="text-xs uppercase tracking-[0.25em] font-semibold text-secondary">{t('home.section.badge')}</span>
+            <h2 className="font-serif text-3xl sm:text-5xl font-bold mt-1 text-gray-900">{t('home.section.title')}</h2>
           </div>
-          <p className="max-w-sm text-xs text-gray-500">Every resort is designed to reflect the natural aesthetics of its landscape, matching luxury with heritage.</p>
+          <p className="max-w-sm text-xs text-gray-500">{t('home.section.desc')}</p>
         </div>
 
         {loading ? (
@@ -175,8 +179,8 @@ const Home = () => {
           </div>
         ) : hotels.length === 0 ? (
           <div className="text-center py-20 bg-white rounded-3xl border border-dashed border-gray-200">
-            <h4 className="font-serif text-xl text-gray-500 mb-2">No Resorts Found</h4>
-            <p className="text-xs text-gray-400">Try adjusting your filters or destination keywords.</p>
+            <h4 className="font-serif text-xl text-gray-500 mb-2">{t('home.empty.title')}</h4>
+            <p className="text-xs text-gray-400">{t('home.empty.desc')}</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -191,13 +195,13 @@ const Home = () => {
               >
                 {/* Image Wrap */}
                 <div className="relative h-64 w-full overflow-hidden">
-                  <img 
-                    src={hotel.image || 'https://images.unsplash.com/photo-1566073771259-6a8506099945'} 
-                    alt={hotel.hotelName} 
+                  <img
+                    src={hotel.image || 'https://images.unsplash.com/photo-1566073771259-6a8506099945'}
+                    alt={hotel.hotelName}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-                  
+
                   {/* Rating Badge */}
                   <div className="absolute top-4 left-4 bg-white/95 px-3 py-1.5 rounded-full shadow-md backdrop-blur-sm flex items-center gap-1.5 text-xs font-bold text-gray-800">
                     <Star className="w-3.5 h-3.5 fill-accent-gold text-accent-gold" />
@@ -210,23 +214,23 @@ const Home = () => {
                   <div>
                     <span className="text-[10px] uppercase font-bold tracking-widest text-secondary flex items-center gap-1">
                       <MapPin className="w-3 h-3 text-secondary" />
-                      <span>{hotel.city}, {hotel.country}</span>
+                      <span>{tData(hotel.city)}, {tData(hotel.country)}</span>
                     </span>
                     <h3 className="font-serif text-xl font-bold mt-2 text-gray-900 group-hover:text-primary transition-colors">
-                      {hotel.hotelName}
+                      {tData(hotel.hotelName)}
                     </h3>
                     <p className="text-xs text-gray-500 leading-relaxed mt-2 line-clamp-3">
-                      {hotel.description}
+                      {tData(hotel.description)}
                     </p>
                   </div>
 
                   <div className="border-t border-gray-100 pt-5 mt-5 flex items-center justify-between">
-                    <span className="text-xs text-gray-400">Starting from</span>
-                    <button 
+                    <span className="text-xs text-gray-400">{t('home.card.from')}</span>
+                    <button
                       onClick={() => navigate(`/hotels/${hotel.hotelId}`)}
                       className="px-5 py-2.5 bg-primary hover:bg-primary-dark text-white rounded-full text-xs font-bold transition flex items-center gap-1.5 shadow-sm group-hover:shadow"
                     >
-                      <span>Explore</span>
+                      <span>{t('home.card.explore')}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -242,23 +246,23 @@ const Home = () => {
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="text-center md:text-left flex flex-col items-center md:items-start gap-4">
             <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary"><Shield className="w-6 h-6" /></div>
-            <h4 className="font-serif text-lg font-bold text-gray-900">Secure Bookings</h4>
-            <p className="text-xs text-gray-500 leading-relaxed">Guaranteed room locks and 100% secure payments through integrated encryptions.</p>
+            <h4 className="font-serif text-lg font-bold text-gray-900">{t('home.value.secureTitle')}</h4>
+            <p className="text-xs text-gray-500 leading-relaxed">{t('home.value.secureDesc')}</p>
           </div>
           <div className="text-center md:text-left flex flex-col items-center md:items-start gap-4">
             <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary"><Coffee className="w-6 h-6" /></div>
-            <h4 className="font-serif text-lg font-bold text-gray-900">Premium Amenities</h4>
-            <p className="text-xs text-gray-500 leading-relaxed">Infinity pool decks, Michelin-star local chefs, private beach keys, and private dining rooms.</p>
+            <h4 className="font-serif text-lg font-bold text-gray-900">{t('home.value.amenitiesTitle')}</h4>
+            <p className="text-xs text-gray-500 leading-relaxed">{t('home.value.amenitiesDesc')}</p>
           </div>
           <div className="text-center md:text-left flex flex-col items-center md:items-start gap-4">
             <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary"><Dumbbell className="w-6 h-6" /></div>
-            <h4 className="font-serif text-lg font-bold text-gray-900">Wellness Sanctuary</h4>
-            <p className="text-xs text-gray-500 leading-relaxed">Fully equipped modern cardio chambers and daily sunrise coastal yoga classes.</p>
+            <h4 className="font-serif text-lg font-bold text-gray-900">{t('home.value.wellnessTitle')}</h4>
+            <p className="text-xs text-gray-500 leading-relaxed">{t('home.value.wellnessDesc')}</p>
           </div>
           <div className="text-center md:text-left flex flex-col items-center md:items-start gap-4">
             <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary"><Wifi className="w-6 h-6" /></div>
-            <h4 className="font-serif text-lg font-bold text-gray-900">Unrestricted Fiber WiFi</h4>
-            <p className="text-xs text-gray-500 leading-relaxed">State of the art coverage across all private terraces and beach cabanas.</p>
+            <h4 className="font-serif text-lg font-bold text-gray-900">{t('home.value.wifiTitle')}</h4>
+            <p className="text-xs text-gray-500 leading-relaxed">{t('home.value.wifiDesc')}</p>
           </div>
         </div>
       </section>
