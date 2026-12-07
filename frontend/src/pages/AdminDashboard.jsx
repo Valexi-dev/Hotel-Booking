@@ -11,6 +11,7 @@ import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid,
   Tooltip, Legend, PieChart, Pie, Cell
 } from 'recharts';
+import { getOptimizedImage } from '../utils/imageOptimized';
 
 const COLORS = ['#0F6E5C', '#C2703D', '#D4AF37', '#9A5328'];
 
@@ -429,7 +430,7 @@ const AdminDashboard = () => {
                 {hotels.map((h) => (
                   <tr key={h.hotelId} className="border-b border-gray-50 hover:bg-gray-50 transition">
                     <td className="p-4 font-bold text-gray-800 flex items-center gap-3">
-                      <img src={h.image} alt={h.hotelName} className="w-10 h-10 object-cover rounded-xl" />
+                      <img {...getOptimizedImage(h.image, '40px')} alt={h.hotelName} loading="lazy" decoding="async" className="w-10 h-10 object-cover rounded-xl" />
                       <span>{hotelField(h, 'hotelName')}</span>
                     </td>
                     <td className="p-4 text-gray-500">{hotelField(h, 'city')}, {hotelField(h, 'country')}</td>

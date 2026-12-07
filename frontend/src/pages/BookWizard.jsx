@@ -7,6 +7,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { Calendar, User, Shield, CreditCard, CheckCircle, ArrowRight, ArrowLeft, Landmark, Tag, QrCode } from 'lucide-react';
 import { WeChatPayIcon, AlipayIcon, UnionPayIcon } from '../components/PaymentIcons';
 import { motion, AnimatePresence } from 'framer-motion';
+import { getOptimizedImage } from '../utils/imageOptimized';
 
 const BookWizard = () => {
   const { user } = useAuth();
@@ -564,8 +565,13 @@ const BookWizard = () => {
           {/* Suite Thumbnail Details */}
           <div className="flex gap-3 items-center">
             <img
-              src={room.image || 'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6'}
+              {...getOptimizedImage(
+                room.image || 'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?auto=format&fit=crop&w=200&q=75',
+                '64px'
+              )}
               alt={room.roomNumber}
+              loading="lazy"
+              decoding="async"
               className="w-16 h-16 object-cover rounded-2xl"
             />
             <div>

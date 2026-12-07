@@ -36,7 +36,7 @@ public class DatabaseSeeder implements CommandLineRunner {
         if (userRepository.count() > 0) {
             hotelRepository.findByHotelName("Sheyu Shangcheng").ifPresent(hotel -> {
                 if (hotel.getImage().contains("photo-1563911302283-d2bc1d982df5")) {
-                    hotel.setImage("https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?q=80&w=1200&h=600&fit=crop");
+                    hotel.setImage("https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&q=80&w=1200&h=600&fit=crop");
                     hotelRepository.save(hotel);
                     log.info("Updated Sheyu Shangcheng broken image link to working URL.");
                 }
@@ -67,7 +67,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .phone("+86 138 0013 8000")
                 .role(Role.ADMIN)
                 .status(UserStatus.ACTIVE)
-                .profileImage("https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=150&h=150&fit=crop")
+                .profileImage("https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&q=80&w=150&h=150&fit=crop")
                 .build();
         userRepository.save(admin);
 
@@ -79,7 +79,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .phone("+86 139 1234 5678")
                 .role(Role.STAFF)
                 .status(UserStatus.ACTIVE)
-                .profileImage("https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=150&h=150&fit=crop")
+                .profileImage("https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&q=80&w=150&h=150&fit=crop")
                 .build();
         userRepository.save(staff);
 
@@ -91,7 +91,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .phone("+86 136 5555 0122")
                 .role(Role.CUSTOMER)
                 .status(UserStatus.ACTIVE)
-                .profileImage("https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&h=150&fit=crop")
+                .profileImage("https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&q=80&w=150&h=150&fit=crop")
                 .build();
         userRepository.save(customer1);
 
@@ -103,7 +103,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .phone("+86 137 5555 0133")
                 .role(Role.CUSTOMER)
                 .status(UserStatus.ACTIVE)
-                .profileImage("https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=150&h=150&fit=crop")
+                .profileImage("https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&q=80&w=150&h=150&fit=crop")
                 .build();
         userRepository.save(customer2);
 
@@ -248,7 +248,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .pricePerNight(cny(12000.00)) // 按 40 LKR = 1 CNY 折算为人民币
                 .roomSize(400)
                 .roomStatus(RoomStatus.AVAILABLE)
-                .image("https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=600&h=400&fit=crop")
+                .image("https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&q=80&w=600&h=400&fit=crop")
                 .amenities(standardAmenities)
                 .build();
         roomRepository.save(galle1);
@@ -276,7 +276,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .pricePerNight(cny(14500.00))
                 .roomSize(850)
                 .roomStatus(RoomStatus.BOOKED)
-                .image("https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=600&h=400&fit=crop")
+                .image("https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&q=80&w=600&h=400&fit=crop")
                 .amenities(premiumAmenities)
                 .build();
         roomRepository.save(galle3);
@@ -290,7 +290,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .pricePerNight(cny(14900.00))
                 .roomSize(1500)
                 .roomStatus(RoomStatus.AVAILABLE)
-                .image("https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?q=80&w=600&h=400&fit=crop")
+                .image("https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&q=80&w=600&h=400&fit=crop")
                 .amenities(premiumAmenities)
                 .build();
         roomRepository.save(galle4);
@@ -305,7 +305,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .pricePerNight(cny(14000.00))
                 .roomSize(380)
                 .roomStatus(RoomStatus.AVAILABLE)
-                .image("https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=600&h=400&fit=crop")
+                .image("https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&q=80&w=600&h=400&fit=crop")
                 .amenities(standardAmenities)
                 .build();
         roomRepository.save(ella1);
@@ -319,7 +319,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .pricePerNight(cny(13800.00))
                 .roomSize(520)
                 .roomStatus(RoomStatus.AVAILABLE)
-                .image("https://images.unsplash.com/photo-1566665797739-1674de7a421a?q=80&w=600&h=400&fit=crop")
+                .image("https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&q=80&w=600&h=400&fit=crop")
                 .amenities(premiumAmenities)
                 .build();
         roomRepository.save(ella2);
@@ -348,7 +348,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .pricePerNight(cny(13200.00))
                 .roomSize(500)
                 .roomStatus(RoomStatus.AVAILABLE)
-                .image("https://images.unsplash.com/photo-1591088398332-8a7791972843?q=80&w=600&h=400&fit=crop")
+                .image("https://images.unsplash.com/photo-1591088398332-8a7791972843?auto=format&q=80&w=600&h=400&fit=crop")
                 .amenities(premiumAmenities)
                 .build();
         roomRepository.save(negombo1);
@@ -377,7 +377,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .pricePerNight(cny(14200.00))
                 .roomSize(700)
                 .roomStatus(RoomStatus.AVAILABLE)
-                .image("https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=600&h=400&fit=crop")
+                .image("https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&q=80&w=600&h=400&fit=crop")
                 .amenities(premiumAmenities)
                 .build();
         roomRepository.save(kandy1);
@@ -435,7 +435,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .pricePerNight(cny(11000.00))
                 .roomSize(420)
                 .roomStatus(RoomStatus.AVAILABLE)
-                .image("https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=600&h=400&fit=crop")
+                .image("https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&q=80&w=600&h=400&fit=crop")
                 .amenities(standardAmenities)
                 .build();
         roomRepository.save(sigiriya1);
@@ -449,7 +449,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .pricePerNight(cny(13000.00))
                 .roomSize(580)
                 .roomStatus(RoomStatus.AVAILABLE)
-                .image("https://images.unsplash.com/photo-1590490360182-c33d57733427?q=80&w=600&h=400&fit=crop")
+                .image("https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&q=80&w=600&h=400&fit=crop")
                 .amenities(premiumAmenities)
                 .build();
         roomRepository.save(sigiriya2);
@@ -463,7 +463,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .pricePerNight(cny(14800.00))
                 .roomSize(900)
                 .roomStatus(RoomStatus.AVAILABLE)
-                .image("https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=600&h=400&fit=crop")
+                .image("https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&q=80&w=600&h=400&fit=crop")
                 .amenities(premiumAmenities)
                 .build();
         roomRepository.save(sigiriya3);
@@ -492,7 +492,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .pricePerNight(cny(14600.00))
                 .roomSize(880)
                 .roomStatus(RoomStatus.AVAILABLE)
-                .image("https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?q=80&w=600&h=400&fit=crop")
+                .image("https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&q=80&w=600&h=400&fit=crop")
                 .amenities(premiumAmenities)
                 .build();
         roomRepository.save(bentota2);
@@ -507,7 +507,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .pricePerNight(cny(12400.00))
                 .roomSize(490)
                 .roomStatus(RoomStatus.AVAILABLE)
-                .image("https://images.unsplash.com/photo-1618773928121-c32242e63f39?q=80&w=600&h=400&fit=crop")
+                .image("https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&q=80&w=600&h=400&fit=crop")
                 .amenities(standardAmenities)
                 .build();
         roomRepository.save(nuwaraEliya1);
@@ -521,7 +521,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .pricePerNight(cny(14400.00))
                 .roomSize(750)
                 .roomStatus(RoomStatus.AVAILABLE)
-                .image("https://images.unsplash.com/photo-1566665797739-1674de7a421a?q=80&w=600&h=400&fit=crop")
+                .image("https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&q=80&w=600&h=400&fit=crop")
                 .amenities(premiumAmenities)
                 .build();
         roomRepository.save(nuwaraEliya2);

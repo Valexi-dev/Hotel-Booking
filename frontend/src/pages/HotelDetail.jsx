@@ -6,6 +6,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { useNotifications } from '../context/NotificationContext';
 import { MapPin, Phone, Mail, Star, Heart, Share2, Compass, Layers, User, Calendar, Shield, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { getOptimizedImage } from '../utils/imageOptimized';
 
 const HotelDetail = () => {
   const { id } = useParams();
@@ -216,8 +217,13 @@ const HotelDetail = () => {
       {/* 1. HOTEL BANNER */}
       <div className="relative h-[50vh] w-full">
         <img
-          src={hotel.image || 'https://images.unsplash.com/photo-1566073771259-6a8506099945'}
+          {...getOptimizedImage(
+            hotel.image || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=75',
+            '100vw'
+          )}
           alt={hotelField(hotel, 'hotelName')}
+          fetchpriority="high"
+          decoding="async"
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/25" />
@@ -298,8 +304,13 @@ const HotelDetail = () => {
                   >
                     <div className="md:w-64 h-48 md:h-auto overflow-hidden relative">
                       <img
-                        src={room.image || 'https://images.unsplash.com/photo-1566665797739-1674de7a421a'}
+                        {...getOptimizedImage(
+                          room.image || 'https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=600&q=75',
+                          '(max-width: 768px) 100vw, 33vw'
+                        )}
                         alt={room.roomNumber}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                       <span className="absolute top-4 left-4 bg-primary text-white text-[10px] font-bold px-3 py-1 rounded-full">
