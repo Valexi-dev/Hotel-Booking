@@ -11,7 +11,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 const BookWizard = () => {
   const { user } = useAuth();
   const { showToast, fetchNotifications } = useNotifications();
-  const { t, tData } = useLanguage();
+  const { t, tData, hotelField } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -483,7 +483,7 @@ const BookWizard = () => {
                   <div className="w-full border border-gray-200 rounded-3xl p-6 text-left text-xs bg-gray-50 flex flex-col gap-4 mt-2">
                     <div className="flex justify-between items-center pb-4 border-b border-gray-200">
                       <div>
-                        <span className="font-serif font-bold text-gray-800 text-sm">{tData(room.hotelName)}</span>
+                        <span className="font-serif font-bold text-gray-800 text-sm">{hotelField(room, 'hotelName')}</span>
                         <span className="block text-[9px] text-gray-400">{t('book.roomNumber', { room: room.roomNumber, category: tData(room.categoryName) })}</span>
                       </div>
                       <div className="text-right">
@@ -569,7 +569,7 @@ const BookWizard = () => {
               className="w-16 h-16 object-cover rounded-2xl"
             />
             <div>
-              <span className="block font-bold text-gray-800 text-xs leading-snug">{tData(room.hotelName)}</span>
+              <span className="block font-bold text-gray-800 text-xs leading-snug">{hotelField(room, 'hotelName')}</span>
               <span className="text-[10px] text-gray-400">{t('book.suite', { room: room.roomNumber, category: tData(room.categoryName) })}</span>
             </div>
           </div>

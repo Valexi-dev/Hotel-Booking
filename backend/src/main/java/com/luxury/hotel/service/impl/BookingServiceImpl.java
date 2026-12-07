@@ -282,6 +282,7 @@ public class BookingServiceImpl implements BookingService {
         dto.setRoomId(booking.getRoom().getRoomId());
         dto.setRoomNumber(booking.getRoom().getRoomNumber());
         dto.setHotelName(booking.getRoom().getHotel().getHotelName());
+        dto.setHotelNameZh(booking.getRoom().getHotel().getHotelNameZh());
         dto.setHotelId(booking.getRoom().getHotel().getHotelId());
         dto.setBookingStatus(booking.getBookingStatus().name());
         return dto;

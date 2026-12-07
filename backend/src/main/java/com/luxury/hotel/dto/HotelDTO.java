@@ -14,10 +14,15 @@ import java.time.LocalDateTime;
 public class HotelDTO {
     private Long hotelId;
     private String hotelName;
+    private String hotelNameZh;
     private String description;
+    private String descriptionZh;
     private String address;
+    private String addressZh;
     private String city;
+    private String cityZh;
     private String country;
+    private String countryZh;
     private Double starRating;
     private String contactNumber;
     private String email;

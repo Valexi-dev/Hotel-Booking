@@ -10,7 +10,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 const CustomerDashboard = () => {
   const { user, updateProfile } = useAuth();
   const { showToast } = useNotifications();
-  const { t, tData } = useLanguage();
+  const { t, tData, hotelField } = useLanguage();
   const navigate = useNavigate();
 
   const [bookings, setBookings] = useState([]);
@@ -193,7 +193,7 @@ const CustomerDashboard = () => {
                   <div className="flex items-start gap-4">
                     <div className="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary shrink-0"><Calendar className="w-6 h-6" /></div>
                     <div>
-                      <h4 className="font-serif text-lg font-bold text-gray-900">{tData(booking.hotelName)}</h4>
+                      <h4 className="font-serif text-lg font-bold text-gray-900">{hotelField(booking, 'hotelName')}</h4>
                       <span className="text-xs text-gray-400">
                         {t('customer.suite', {
                           room: booking.roomNumber,
@@ -381,7 +381,7 @@ const CustomerDashboard = () => {
               </button>
 
               <h3 className="font-serif text-2xl font-bold text-gray-900">{t('customer.reviewTitle')}</h3>
-              <p className="text-xs text-gray-400 mt-1">{t('customer.reviewDesc', { hotel: tData(selectedBooking.hotelName) })}</p>
+              <p className="text-xs text-gray-400 mt-1">{t('customer.reviewDesc', { hotel: hotelField(selectedBooking, 'hotelName') })}</p>
 
               <form onSubmit={handleReviewSubmit} className="flex flex-col gap-5 mt-6">
                 {/* Rating selection (stars) */}

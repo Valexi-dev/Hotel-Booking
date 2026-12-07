@@ -122,6 +122,7 @@ public class RoomServiceImpl implements RoomService {
         RoomDTO dto = modelMapper.map(room, RoomDTO.class);
         dto.setHotelId(room.getHotel().getHotelId());
         dto.setHotelName(room.getHotel().getHotelName());
+        dto.setHotelNameZh(room.getHotel().getHotelNameZh());
         dto.setCategoryId(room.getCategory().getCategoryId());
         dto.setCategoryName(room.getCategory().getCategoryName());
         dto.setRoomStatus(room.getRoomStatus().name());

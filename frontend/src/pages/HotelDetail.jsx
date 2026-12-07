@@ -11,7 +11,7 @@ const HotelDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
-  const { t, tData, dateLocale } = useLanguage();
+  const { t, tData, hotelField, dateLocale } = useLanguage();
   const { showToast } = useNotifications();
 
   const [hotel, setHotel] = useState(null);
@@ -86,8 +86,8 @@ const HotelDetail = () => {
 
   const handleShare = async () => {
     const shareData = {
-      title: tData(hotel?.hotelName),
-      text: tData(hotel?.description),
+      title: hotelField(hotel, 'hotelName'),
+      text: hotelField(hotel, 'description'),
       url: window.location.href,
     };
     try {
@@ -188,7 +188,7 @@ const HotelDetail = () => {
     'Smart LED TV',
     'Gourmet Mini Bar',
     'Valet Parking',
-    'Private Beach Access',
+    'Private Garden Access',
     '24/7 Fitness Center',
   ];
 
@@ -216,8 +216,8 @@ const HotelDetail = () => {
       {/* 1. HOTEL BANNER */}
       <div className="relative h-[50vh] w-full">
         <img
-          src={hotel.image || 'https://images.unsplash.com/photo-1540541338287-41700207dee6'}
-          alt={hotel.hotelName}
+          src={hotel.image || 'https://images.unsplash.com/photo-1566073771259-6a8506099945'}
+          alt={hotelField(hotel, 'hotelName')}
           className="w-full h-full object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/25" />
@@ -227,9 +227,9 @@ const HotelDetail = () => {
           <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row md:items-end justify-between gap-6 text-white">
             <div>
               <span className="text-[10px] uppercase font-bold tracking-[0.25em] text-secondary-light bg-black/30 backdrop-blur-sm px-3.5 py-1.5 rounded-full border border-white/10">
-                {tData(hotel.city)}, {tData(hotel.country)}
+                {hotelField(hotel, 'city')}, {hotelField(hotel, 'country')}
               </span>
-              <h1 className="font-serif text-3xl sm:text-5xl font-bold mt-4 leading-tight">{tData(hotel.hotelName)}</h1>
+              <h1 className="font-serif text-3xl sm:text-5xl font-bold mt-4 leading-tight">{hotelField(hotel, 'hotelName')}</h1>
               <div className="flex items-center gap-4 mt-3 text-sm">
                 <div className="flex items-center gap-1.5 text-accent-gold font-bold">
                   <Star className="w-4 h-4 fill-accent-gold" />
@@ -353,14 +353,14 @@ const HotelDetail = () => {
           {activeTab === 'overview' && (
             <div className="flex flex-col gap-6 text-sm text-gray-600 leading-relaxed bg-white p-8 rounded-3xl border border-gray-50">
               <h3 className="font-serif text-2xl font-bold text-gray-900">{t('detail.aboutTitle')}</h3>
-              <p>{tData(hotel.description)}</p>
+              <p>{hotelField(hotel, 'description')}</p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-gray-100 pt-6 mt-2 text-xs">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 bg-primary/10 rounded-xl flex items-center justify-center text-primary"><MapPin className="w-4.5 h-4.5" /></div>
                   <div>
                     <span className="block font-bold text-gray-800">{t('detail.address')}</span>
-                    <span>{hotel.address}, {tData(hotel.city)}</span>
+                    <span>{hotelField(hotel, 'address')}</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">

@@ -3,7 +3,8 @@
 export const translations = {
   en: {
     // Brand & Navigation
-    'brand.sub': 'Resorts & Hotels',
+    'brand.name': 'LANTING HOTEL',
+    'brand.sub': 'Luxury Hotel',
     'nav.home': 'Home',
     'nav.about': 'About Us',
     'nav.contact': 'Contact',
@@ -30,38 +31,38 @@ export const translations = {
 
     // Footer
     'footer.tagline':
-      'Experience the ultimate retreat where luxury merges with the ocean breeze. Our boutique resorts offer unparalleled peace and comfort.',
+      'Where refined luxury meets the quiet rhythm of the highlands, LANTING HOTEL offers an exceptional stay with unparalleled peace and comfort.',
     'footer.quickLinks': 'Quick Links',
     'footer.aboutBrand': 'About Our Brand',
     'footer.contactReservations': 'Contact Reservations',
     'footer.signIn': 'Sign In',
     'footer.createAccount': 'Create Account',
     'footer.reservations': 'Reservations',
-    'footer.address': '77 Galle Road, Colombo 00300, Sri Lanka',
+    'footer.address': 'No. 6277 Jiqing Road, Licheng District, Jinan, Shandong, China',
     'footer.newsletter': 'Newsletter',
     'footer.newsletterDesc':
       'Subscribe to receive seasonal promotional offers and exclusive member discounts.',
     'footer.emailPlaceholder': 'Your email address',
     'footer.join': 'Join',
     'footer.subscribeSuccess': 'Thank you for subscribing to our newsletter!',
-    'footer.copyright': '© {year} Emerald Resorts & Hotels. All rights reserved.',
+    'footer.copyright': '© {year} LANTING HOTEL. All rights reserved.',
     'footer.privacy': 'Privacy Policy',
     'footer.terms': 'Terms of Service',
 
     // About / Contact placeholder pages
     'about.title': 'About Our Heritage',
     'about.desc':
-      "Founded in Galle in 2018, Emerald Resorts & Hotels was built to integrate structural luxury directly into Sri Lanka's beautiful coastlines and mountain vistas, preserving local ecosystems while delivering world-class hospitality.",
+      "Founded in Kandy in 2018, LANTING HOTEL was built to integrate structural luxury directly into Sri Lanka's serene highlands and cultural landscapes, preserving local ecosystems while delivering world-class hospitality.",
     'contact.title': 'Contact Reservations',
     'contact.desc': 'Speak directly with a concierge associate:',
-    'contact.hours': 'Our Colombo front desks are operational 24/7.',
+    'contact.hours': 'Our Kandy front desks are operational 24/7.',
 
     // Home
-    'home.hero.badge': 'Luxury Resorts & Hotels',
-    'home.hero.title1': 'Experience the Sanctuary',
-    'home.hero.title2': 'of Modern Luxury',
+    'home.hero.badge': 'Luxury Hotel',
+    'home.hero.title1': 'Every Arrival',
+    'home.hero.title2': 'a Long-Awaited Reunion',
     'home.hero.desc':
-      'Escape the ordinary. Discover high-end coastal resorts and mountain lodges curated for ultimate serenity and private relaxation.',
+      'Thoughtfully crafted spaces and hospitality that give time back to life, and your heart back to yourself.',
     'home.search.destination': 'Destination',
     'home.search.destinationPlaceholder': 'Where are you going?',
     'home.search.hotelName': 'Hotel Name',
@@ -75,10 +76,10 @@ export const translations = {
       'at checkout to receive 25% off all suite bookings this month.',
     'home.promo.signUp': 'Sign Up Now',
     'home.section.badge': 'Select Destinations',
-    'home.section.title': 'Featured Luxury Resorts',
+    'home.section.title': 'Featured Luxury Hotels',
     'home.section.desc':
-      'Every resort is designed to reflect the natural aesthetics of its landscape, matching luxury with heritage.',
-    'home.empty.title': 'No Resorts Found',
+      'Every hotel is designed to reflect the natural aesthetics of its landscape, matching luxury with heritage.',
+    'home.empty.title': 'No Hotels Found',
     'home.empty.desc': 'Try adjusting your filters or destination keywords.',
     'home.card.from': 'Starting from',
     'home.card.explore': 'Explore',
@@ -87,16 +88,16 @@ export const translations = {
       'Guaranteed room locks and 100% secure payments through integrated encryptions.',
     'home.value.amenitiesTitle': 'Premium Amenities',
     'home.value.amenitiesDesc':
-      'Infinity pool decks, Michelin-star local chefs, private beach keys, and private dining rooms.',
+      'Infinity pool decks, Michelin-star local chefs, private garden keys, and private dining rooms.',
     'home.value.wellnessTitle': 'Wellness Sanctuary',
     'home.value.wellnessDesc':
-      'Fully equipped modern cardio chambers and daily sunrise coastal yoga classes.',
+      'Fully equipped modern cardio chambers and daily sunrise garden yoga classes.',
     'home.value.wifiTitle': 'Unrestricted Fiber WiFi',
     'home.value.wifiDesc':
-      'State of the art coverage across all private terraces and beach cabanas.',
+      'State of the art coverage across all private terraces and garden cabanas.',
 
     // Hotel detail
-    'detail.notFound': 'Resort Not Found',
+    'detail.notFound': 'Hotel Not Found',
     'detail.backHome': 'Back to Home',
     'detail.rating': '{rating} Rating',
     'detail.reviewsCount': '{count} Guest Reviews',
@@ -105,7 +106,7 @@ export const translations = {
     'detail.tab.amenities': 'amenities',
     'detail.tab.reviews': 'reviews',
     'detail.roomsTitle': 'Available Suites and Penthouse',
-    'detail.noRooms': 'No suites configured for this resort yet.',
+    'detail.noRooms': 'No suites configured for this hotel yet.',
     'detail.room': 'Room {number}',
     'detail.perNight': 'per night',
     'detail.sqft': '{size} sq ft',
@@ -128,7 +129,7 @@ export const translations = {
     'detail.email': 'Reservations Email',
     'detail.serviceRating': 'Standard Service Rating',
     'detail.fiveStar': '5-Star Hospitality Excellence',
-    'detail.amenitiesTitle': 'Resort Amenities & Features',
+    'detail.amenitiesTitle': 'Hotel Amenities & Features',
     'detail.reviewsTitle': 'What Guests Say',
     'detail.noReviews':
       'No reviews submitted yet. Be the first to write a review after your stay!',
@@ -139,7 +140,7 @@ export const translations = {
     'detail.guests': 'Guests',
     'detail.checking': 'Checking...',
     'detail.checkDates': 'Check Dates',
-    'detail.availableMsg': 'Resort rooms are available!',
+    'detail.availableMsg': 'Hotel rooms are available!',
     'detail.availableSub': 'Select a room below to proceed.',
     'detail.notAvailableMsg':
       'Selected dates have overlapping bookings. Try other dates.',
@@ -259,7 +260,7 @@ export const translations = {
     'customer.noBookings': 'No Reservations Yet',
     'customer.noBookingsDesc':
       'Discover premium hotels and rooms to schedule your getaway.',
-    'customer.findResorts': 'Find Resorts',
+    'customer.findResorts': 'Find Hotels',
     'customer.suite': 'Suite {room} • {count} {unit}',
     'customer.checkIn': 'Check-In:',
     'customer.checkOut': 'Check-Out:',
@@ -324,7 +325,7 @@ export const translations = {
     // Admin dashboard
     'admin.title': 'Administrator Console',
     'admin.subtitle':
-      'Review live hotel statistics, modify resort rooms, active coupons, and staff registries.',
+      'Review live hotel statistics, modify hotel rooms, active coupons, and staff registries.',
     'admin.tab.overview': 'Overview',
     'admin.tab.hotels': 'Hotels',
     'admin.tab.rooms': 'Rooms',
@@ -338,7 +339,7 @@ export const translations = {
     'admin.chart.revenue': 'Revenue Trend (Last 6 Months)',
     'admin.chart.revenueName': 'Revenue (¥)',
     'admin.chart.occupancy': 'Suite Occupancy Rates',
-    'admin.hotels.title': 'Resort Locations',
+    'admin.hotels.title': 'Hotel Locations',
     'admin.hotels.desc': 'Manage details of brand hotels.',
     'admin.hotels.add': 'Add Hotel',
     'admin.hotels.name': 'Hotel Name',
@@ -356,7 +357,7 @@ export const translations = {
     'admin.rooms.category': 'Category',
     'admin.rooms.price': 'Price / Night',
     'admin.rooms.status': 'Status',
-    'admin.staff.title': 'Resort Staff Directory',
+    'admin.staff.title': 'Hotel Staff Directory',
     'admin.staff.desc': 'Manage hotel employees and assigned duties.',
     'admin.staff.add': 'Add Staff',
     'admin.staff.employee': 'Employee',
@@ -443,7 +444,8 @@ export const translations = {
 
   zh: {
     // Brand & Navigation
-    'brand.sub': '度假村与酒店',
+    'brand.name': '澜庭酒店',
+    'brand.sub': '奢华酒店',
     'nav.home': '首页',
     'nav.about': '关于我们',
     'nav.contact': '联系我们',
@@ -470,37 +472,37 @@ export const translations = {
 
     // Footer
     'footer.tagline':
-      '在这里，奢华与海风相融，带给您极致的度假体验。我们的精品度假村为您提供无与伦比的宁静与舒适。',
+      '在这里，奢华融入山林的静谧，澜庭酒店带给您极致的入住体验与无与伦比的宁静舒适。',
     'footer.quickLinks': '快速链接',
     'footer.aboutBrand': '品牌故事',
     'footer.contactReservations': '预订咨询',
     'footer.signIn': '登录',
     'footer.createAccount': '创建账号',
     'footer.reservations': '预订联系',
-    'footer.address': '斯里兰卡科伦坡 00300，加勒路 77 号',
+    'footer.address': '山东省济南市历城区济青路6277号',
     'footer.newsletter': '订阅资讯',
     'footer.newsletterDesc': '订阅即可获取季节优惠与会员专属折扣。',
     'footer.emailPlaceholder': '请输入您的邮箱地址',
     'footer.join': '订阅',
     'footer.subscribeSuccess': '感谢您订阅我们的资讯！',
-    'footer.copyright': '© {year} 翡翠度假村与酒店。保留所有权利。',
+    'footer.copyright': '© {year} 澜庭酒店。保留所有权利。',
     'footer.privacy': '隐私政策',
     'footer.terms': '服务条款',
 
     // About / Contact placeholder pages
     'about.title': '关于我们的传承',
     'about.desc':
-      '翡翠度假村与酒店于 2018 年创立于加勒，致力于将建筑奢华融入斯里兰卡迷人的海岸线与山峦风光，在保护当地生态的同时，提供世界级的酒店服务。',
+      '澜庭酒店于 2018 年创立于康提，致力于将建筑奢华融入斯里兰卡静谧的高地与人文景观，在保护当地生态的同时，提供世界级的酒店服务。',
     'contact.title': '联系预订',
     'contact.desc': '直接联系礼宾专员：',
-    'contact.hours': '我们的科伦坡前台提供 24 小时全天候服务。',
+    'contact.hours': '我们的康提前台提供 24 小时全天候服务。',
 
     // Home
-    'home.hero.badge': '奢华度假村与酒店',
-    'home.hero.title1': '体验静谧圣境',
-    'home.hero.title2': '尽享现代奢华',
+    'home.hero.badge': '奢华酒店',
+    'home.hero.title1': '让每一次抵达',
+    'home.hero.title2': '都成为久别重逢',
     'home.hero.desc':
-      '逃离平凡，探索为极致宁静与私密放松而精心打造的滨海度假村与山间小屋。',
+      '精心雕琢的居所与礼遇，把时间还给生活，把心还给自己。',
     'home.search.destination': '目的地',
     'home.search.destinationPlaceholder': '您想去哪里？',
     'home.search.hotelName': '酒店名称',
@@ -513,10 +515,10 @@ export const translations = {
     'home.promo.descAfter': '即可享受本月所有套房预订 75 折优惠。',
     'home.promo.signUp': '立即注册',
     'home.section.badge': '精选目的地',
-    'home.section.title': '精选奢华度假村',
+    'home.section.title': '精选奢华酒店',
     'home.section.desc':
-      '每一家度假村都力求呼应所在地的自然美学，将奢华与传承完美融合。',
-    'home.empty.title': '未找到度假村',
+      '每一家酒店都力求呼应所在地的自然美学，将奢华与传承完美融合。',
+    'home.empty.title': '未找到酒店',
     'home.empty.desc': '请尝试调整筛选条件或目的地关键词。',
     'home.card.from': '起价',
     'home.card.explore': '探索',
@@ -524,14 +526,14 @@ export const translations = {
     'home.value.secureDesc': '房间锁定保障与 100% 安全加密支付。',
     'home.value.amenitiesTitle': '尊享设施',
     'home.value.amenitiesDesc':
-      '无边际泳池、米其林星级本地主厨、私人海滩通道与私人餐厅。',
+      '无边际泳池、米其林星级本地主厨、私人花园通道与私人餐厅。',
     'home.value.wellnessTitle': '康养圣境',
-    'home.value.wellnessDesc': '设施齐全的现代化健身空间与每日晨光海岸瑜伽课程。',
+    'home.value.wellnessDesc': '设施齐全的现代化健身空间与每日晨光庭院瑜伽课程。',
     'home.value.wifiTitle': '全覆盖光纤网络',
-    'home.value.wifiDesc': '所有私人露台与海滩凉亭均可享受高速网络覆盖。',
+    'home.value.wifiDesc': '所有私人露台与花园凉亭均可享受高速网络覆盖。',
 
     // Hotel detail
-    'detail.notFound': '未找到度假村',
+    'detail.notFound': '未找到酒店',
     'detail.backHome': '返回首页',
     'detail.rating': '{rating} 评分',
     'detail.reviewsCount': '{count} 条宾客评价',
@@ -540,7 +542,7 @@ export const translations = {
     'detail.tab.amenities': '设施',
     'detail.tab.reviews': '评价',
     'detail.roomsTitle': '可预订套房与顶层公寓',
-    'detail.noRooms': '该度假村暂未配置套房。',
+    'detail.noRooms': '该酒店暂未配置套房。',
     'detail.room': '{number} 号房',
     'detail.perNight': '每晚',
     'detail.sqft': '{size} 平方英尺',
@@ -557,13 +559,13 @@ export const translations = {
     'detail.shareCopied': '链接已复制到剪贴板',
     'detail.shareFailed': '分享失败',
     'detail.unavailable': '暂不可订',
-    'detail.aboutTitle': '关于度假村',
+    'detail.aboutTitle': '关于酒店',
     'detail.address': '地址',
     'detail.contactNumber': '联系电话',
     'detail.email': '预订邮箱',
     'detail.serviceRating': '标准服务评级',
     'detail.fiveStar': '五星级卓越服务',
-    'detail.amenitiesTitle': '度假村设施与特色',
+    'detail.amenitiesTitle': '酒店设施与特色',
     'detail.reviewsTitle': '宾客评价',
     'detail.noReviews': '暂无评价。入住后欢迎成为第一位分享体验的宾客！',
     'detail.checkAvailability': '查询空房',
@@ -573,7 +575,7 @@ export const translations = {
     'detail.guests': '宾客人数',
     'detail.checking': '查询中...',
     'detail.checkDates': '查询日期',
-    'detail.availableMsg': '度假村有可预订客房！',
+    'detail.availableMsg': '酒店有可预订客房！',
     'detail.availableSub': '请在下方选择客房继续预订。',
     'detail.notAvailableMsg': '所选日期已有预订冲突，请尝试其他日期。',
     'detail.freeCancel': '入住前 48 小时免费取消',
@@ -682,8 +684,8 @@ export const translations = {
     'customer.yourReservations': '您的预订',
     'customer.totalStays': '共 {count} 次入住',
     'customer.noBookings': '暂无预订',
-    'customer.noBookingsDesc': '探索精选酒店与客房，规划您的度假之旅。',
-    'customer.findResorts': '寻找度假村',
+    'customer.noBookingsDesc': '探索精选酒店与客房，规划您的入住之旅。',
+    'customer.findResorts': '寻找酒店',
     'customer.suite': '套房 {room} • {count} {unit}',
     'customer.checkIn': '入住：',
     'customer.checkOut': '退房：',
@@ -740,7 +742,7 @@ export const translations = {
     // Admin dashboard
     'admin.title': '管理员控制台',
     'admin.subtitle':
-      '查看实时酒店数据，管理度假村客房、优惠券与员工名录。',
+      '查看实时酒店数据，管理酒店客房、优惠券与员工名录。',
     'admin.tab.overview': '概览',
     'admin.tab.hotels': '酒店',
     'admin.tab.rooms': '客房',
@@ -754,7 +756,7 @@ export const translations = {
     'admin.chart.revenue': '营收趋势（近 6 个月）',
     'admin.chart.revenueName': '营收（¥）',
     'admin.chart.occupancy': '套房入住率',
-    'admin.hotels.title': '度假村分布',
+    'admin.hotels.title': '酒店分布',
     'admin.hotels.desc': '管理品牌酒店详情。',
     'admin.hotels.add': '添加酒店',
     'admin.hotels.name': '酒店名称',
@@ -771,7 +773,7 @@ export const translations = {
     'admin.rooms.category': '房型',
     'admin.rooms.price': '每晚价格',
     'admin.rooms.status': '状态',
-    'admin.staff.title': '度假村员工名录',
+    'admin.staff.title': '酒店员工名录',
     'admin.staff.desc': '管理酒店员工及其岗位分配。',
     'admin.staff.add': '添加员工',
     'admin.staff.employee': '员工',
@@ -887,6 +889,8 @@ export const dataTranslations = {
     'Family Suite': '家庭套房',
     'Executive Suite': '行政套房',
     'Presidential Penthouse': '总统顶层公寓',
+    'Presidential Suite': '总统套房',
+    'Superior Suite': '高级套房',
 
     // Amenities
     'High-Speed WiFi': '高速无线网络',
@@ -895,11 +899,13 @@ export const dataTranslations = {
     'Smart LED TV': '智能 LED 电视',
     'Gourmet Mini Bar': '精致迷你吧',
     'Valet Parking': '代客泊车',
-    'Private Beach Access': '私人海滩通道',
+    'Private Garden Access': '私人花园通道',
     '24/7 Fitness Center': '24 小时健身中心',
 
     // Locations
     'Sri Lanka': '斯里兰卡',
+    Shanghai: '上海',
+    'Pudong New Area': '浦东新区',
     Galle: '加勒',
     Ella: '埃拉',
     Negombo: '尼甘布',
@@ -907,7 +913,25 @@ export const dataTranslations = {
     Weligama: '韦利格默',
     Sigiriya: '锡吉里耶',
     Bentota: '本托塔',
+    Dambulla: '丹布勒',
+    Haputale: '哈普特莱',
+    Anuradhapura: '阿努拉德普勒',
+    Matale: '马特莱',
     'Nuwara Eliya': '努沃勒埃利耶',
+    Shenzhen: '深圳',
+    Wuhan: '武汉',
+    Jinan: '济南',
+    Qingdao: '青岛',
+    Beijing: '北京',
+    Guangzhou: '广州',
+    Hangzhou: '杭州',
+    'Nanshan District': '南山区',
+    'Wuchang District': '武昌区',
+    'Lixia District': '历下区',
+    'Shinan District': '市南区',
+    'Dongcheng District': '东城区',
+    'Haizhu District': '海珠区',
+    'Shangcheng District': '上城区',
 
     // Month abbreviations used by the analytics chart
     Jan: '1月',
@@ -924,32 +948,40 @@ export const dataTranslations = {
     Dec: '12月',
 
     // Seeded hotel names
-    'Lighthouse Heritage Hotel Galle': '加勒灯塔遗产酒店',
-    'Ella Terracotta Mountain Lodge': '埃拉赤陶山间小屋',
-    'Royal Golden Sands Negombo': '尼甘布皇家金沙滩度假村',
-    'The Kandy Lakeview Manor': '康提湖景庄园',
-    'The Weligama Bay Pavilion': '韦利格默湾亭阁度假村',
-    'Sigiriya Heritage Lodge': '锡吉里耶遗产小屋',
-    'Bentota Beachfront Villa': '本托塔海滨别墅',
-    'Nuwara Eliya Tea Bungalow': '努沃勒埃利耶茶园平房',
+    'Weimingsong Pudong': '浦东新区未名颂',
+    'Xuguang Nanshan': '南山区序光',
+    'Yujian Wuchang': '武昌区屿间',
+    'Lixiangzhi Lixia': '历下区里巷志',
+    'Jiwusuo Shinan': '市南区集物所',
+    'Heguangli Dongcheng': '东城区禾光里',
+    'Qike Haizhu': '海珠区栖刻',
+    'Sheyu Shangcheng': '上城区舍予',
 
     // Seeded hotel descriptions
-    'Nestled inside the historic Galle Fort, this luxury boutique resort merges colonial architecture with modern 5-star comfort. Enjoy infinity pool access overlooking the Indian Ocean and dining at our lighthouse terrace restaurant.':
-      '这家奢华精品度假村坐落于历史悠久的加勒古堡内，将殖民风格建筑与现代五星级舒适完美融合。您可畅享俯瞰印度洋的无边际泳池，并在灯塔露台餐厅用餐。',
-    'Surrounded by mist-covered tea plantations and panoramic views of Ella Rock, our lodge is a spiritual sanctuary. Enjoy private canyon viewpoints, fireplace suites, and guided mountain hikes.':
-      '我们的山间小屋被云雾缭绕的茶园环绕，可饱览埃拉岩全景，是一处心灵圣境。您可独享峡谷观景点、带壁炉的套房以及专业向导带领的徒步之旅。',
-    'Overlooking the golden beaches of Negombo, this art-deco oceanfront resort offers a private beach, a luxury fitness center, and Michelin-star Sri Lankan seafood dining.':
-      '这家装饰艺术风格的滨海度假村俯瞰尼甘布金色海滩，提供私人海滩、奢华健身中心以及米其林星级的斯里兰卡海鲜美食。',
-    'Perched on the hills overlooking the iconic Kandy Lake, this heritage manor offers infinity pool views, lush botanical gardens, and proximity to the Temple of the Sacred Tooth Relic.':
-      '这座遗产庄园依山而建，俯瞰标志性的康提湖，拥有无边际泳池景观、郁郁葱葱的植物园，且毗邻佛牙寺。',
-    'A modern beachfront villa resort on Weligama Bay, designed for surfing enthusiasts and luxury travelers. Featuring private plunge pools, beachside lounges, and fresh organic dining.':
-      '这是一家位于韦利格默湾的现代海滨别墅度假村，专为冲浪爱好者与奢华旅行者打造。设有私人泳池、海滨休息区与新鲜有机餐饮。',
-    'Overlooking the legendary Sigiriya Rock Fortress, this luxury eco-lodge is tucked away in private forest canopies. Features open-air decks, private plunge pools, and guided jungle tours.':
-      '这家奢华生态小屋掩映于私人森林树冠之中，俯瞰传奇的锡吉里耶狮子岩。设有露天平台、私人泳池以及专业向导带领的丛林之旅。',
-    'Located on the pristine peninsula of Bentota, this high-end boutique villa offers direct private beach access, a river safari launch dock, and oceanfront suites.':
-      '这家高端精品别墅坐落于本托塔原生态半岛，可直达私人海滩，设有河川探险码头与海滨套房。',
-    "A restored 19th-century colonial tea planter's bungalow set amid rolling emerald tea gardens. Features wood fireplaces, private golf course access, and organic tea estate tours.":
-      '这是一座经过修复的 19 世纪殖民时期茶商平房，坐落在绵延的翡翠茶园之中。设有燃木壁炉、私人高尔夫球场通道以及有机茶园之旅。',
+    'Combining the ease of home with the professionalism of a hotel, we create immersive living scenes through heartfelt expression, thoughtful design, unconventional details, and diverse mixed-use offerings, providing aspiring explorers with constant inspiration and richer possibilities.':
+      '融合了Home的轻松自在和Hotel的专业品质，通过忠于内心的表达、别有巧思的设计、打破常规的细节和多元复合的业态，打造浸润式的生活场景。为有志阶层探索精彩世界提供源源不断的灵感和更多丰富的可能性。',
+    'No. 1 Century Avenue, Pudong New Area, Shanghai': '上海市浦东新区世纪大道1号',
+    'No. 9037 Shennan Avenue, Nanshan District, Shenzhen': '深圳市南山区深南大道9037号',
+    'No. 1 Sheshan Xishanpo, Wuchang District, Wuhan': '武汉市武昌区蛇山西山坡特1号',
+    'No. 1 Baotuquan South Road, Lixia District, Jinan': '济南市历下区趵突泉南路1号',
+    'No. 8 Laiyang Road, Shinan District, Qingdao': '青岛市市南区莱阳路8号',
+    "East Chang'an Avenue, Dongcheng District, Beijing": '北京市东城区东长安街',
+    'No. 222 Yuejiang West Road, Haizhu District, Guangzhou': '广州市海珠区阅江西路222号',
+    'Block A, Civic Center, No. 18 Jiefang East Road, Shangcheng District, Hangzhou': '杭州市上城区解放东路18号市民中心A座',
+    'Perfectly positioned with a distinctive artistic sensibility, we serve those who pursue a refined quality of life, gathering the quiet strength of inner calm.':
+      '坐拥完美的地理优势，具有独特的艺术品位，专注服务于对生活品质有追求的人群，凝聚内心宁静的力量',
+    'Departing from the water imagery of lan, Yu builds a more universal sense of separation and exclusivity; Jian replaces the subtlety of hidden with a direct statement of both physical and psychological distance. The name carries an innate sense of spatial coordinates, evoking a spiritual island away from daily life without further explanation, and meeting contemporary desires for micro-retreats and light escapes.':
+      '脱离“澜”的水意象，用“屿”构建更普世的隔离感与专属感；“间”替代“隐”的含蓄，直接点明“物理与心理的双重距离”。名字自带空间坐标感，无需额外解释即可让人联想到“远离日常的精神岛屿”，契合当代人对“微度假”“轻避世”的需求。',
+    'Pop-up shops by local curators, open-air rooftop cinema, and city walking maps co-created by guests make this a living archive of youth culture.':
+      '本地主理人快闪店、屋顶露天电影、住客共创的城市漫游地图，是青年文化的活态档案馆',
+    'Test-sleep-ready emerging designer furniture, rotating monthly themed exhibitions, and a permanent wall displaying guest works create an ever-running showcase of life aesthetics.':
+      '可试睡的新锐设计师家具、每月更换的主题展览、住客作品永久陈列墙，是永不落幕的生活美学提案现场。',
+    'A pick-your-own organic garden, parent-child craft workshops, and age-tiered nature exploration trails make this a growth community that nourishes family bonds.':
+      '可采摘的有机菜园、父母与孩子共创的手作工坊、按年龄分层的自然探索路线，是滋养亲子关系的成长社区。',
+    'Modular spaces that adapt on demand, a community late-night canteen, and flexible leases with worry-free changes make this an instant anchor of belonging for urban nomads.':
+      '可按需切换的模块化空间、社区共享的深夜食堂、灵活租期的无忧退改服务，是城市游牧者的“即时归属支点”',
+    'Handwritten local living guides from the host, a no-menu home-style table, and take-home local souvenirs make this a spiritual haven against standardization.':
+      '主理人手写的在地生活指南、无菜单的家常餐桌、可带走的在地风物伴手礼，是反标准化的精神栖息地。',
 
     // Notification titles generated by the backend
     'New Booking Reservation': '新预订',

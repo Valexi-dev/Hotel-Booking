@@ -38,10 +38,15 @@ public class HotelServiceImpl implements HotelService {
                 .orElseThrow(() -> new ResourceNotFoundException("Hotel not found with id: " + hotelId));
 
         existingHotel.setHotelName(hotelDTO.getHotelName());
+        existingHotel.setHotelNameZh(hotelDTO.getHotelNameZh());
         existingHotel.setDescription(hotelDTO.getDescription());
+        existingHotel.setDescriptionZh(hotelDTO.getDescriptionZh());
         existingHotel.setAddress(hotelDTO.getAddress());
+        existingHotel.setAddressZh(hotelDTO.getAddressZh());
         existingHotel.setCity(hotelDTO.getCity());
+        existingHotel.setCityZh(hotelDTO.getCityZh());
         existingHotel.setCountry(hotelDTO.getCountry());
+        existingHotel.setCountryZh(hotelDTO.getCountryZh());
         existingHotel.setStarRating(hotelDTO.getStarRating());
         existingHotel.setContactNumber(hotelDTO.getContactNumber());
         existingHotel.setEmail(hotelDTO.getEmail());
