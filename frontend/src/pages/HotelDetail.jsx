@@ -12,7 +12,7 @@ const HotelDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
-  const { t, tData, hotelField, dateLocale } = useLanguage();
+  const { t, tData, hotelField, dateLocale, formatName } = useLanguage();
   const { showToast } = useNotifications();
 
   const [hotel, setHotel] = useState(null);
@@ -422,15 +422,19 @@ const HotelDetail = () => {
                 </div>
               ) : (
                 <div className="flex flex-col gap-4">
-                  {reviews.map((r) => (
+                  {reviews.map((r) => {
+                    const reviewerName = r.userFirstName
+                      ? formatName(r.userFirstName, r.userLastName)
+                      : r.userName;
+                    return (
                     <div key={r.reviewId} className="bg-white p-6 rounded-3xl border border-gray-50 shadow-sm flex flex-col gap-3">
                       <div className="flex justify-between items-start gap-4">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-10 bg-primary/10 text-primary font-bold rounded-full flex items-center justify-center text-sm uppercase">
-                            {r.userName.charAt(0)}
+                            {reviewerName.charAt(0)}
                           </div>
                           <div>
-                            <span className="block font-bold text-gray-800 text-xs">{r.userName}</span>
+                            <span className="block font-bold text-gray-800 text-xs">{reviewerName}</span>
                             <span className="text-[10px] text-gray-400">{new Date(r.createdDate).toLocaleDateString(dateLocale)}</span>
                           </div>
                         </div>
@@ -442,7 +446,8 @@ const HotelDetail = () => {
                       </div>
                       <p className="text-xs text-gray-600 leading-relaxed">{r.comment}</p>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>

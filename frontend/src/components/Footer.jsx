@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Landmark, Mail, Phone, MapPin } from 'lucide-react';
+import { Mail, Phone, MapPin } from 'lucide-react';
 import { XiaohongshuIcon, DouyinIcon, BilibiliIcon } from './BrandIcons';
 import { useNotifications } from '../context/NotificationContext';
 import { useLanguage } from '../context/LanguageContext';
@@ -23,10 +23,12 @@ const Footer = () => {
         {/* Branch Info */}
         <div className="flex flex-col gap-4">
           <Link to="/" className="flex items-center gap-2 group">
-            <Landmark className="w-8 h-8 text-primary-light" />
+            <span className="flex items-center justify-center w-12 h-12 rounded-xl bg-luxury-bg shrink-0">
+              <img src="/brand/logo-mark.webp" alt="" aria-hidden="true" className="w-8 h-8 object-contain" />
+            </span>
             <div>
               <span className="font-serif text-2xl font-bold tracking-wide text-white">{t('brand.name')}</span>
-              <span className="block text-[9px] uppercase tracking-[0.25em] font-medium text-secondary">{t('brand.sub')}</span>
+              <span className="block text-[9px] uppercase tracking-[0.25em] font-medium text-accent-gold">{t('brand.sub')}</span>
             </div>
           </Link>
           <p className="text-xs leading-relaxed mt-2">

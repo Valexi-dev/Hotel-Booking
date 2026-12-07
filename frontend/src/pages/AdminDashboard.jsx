@@ -13,11 +13,11 @@ import {
 } from 'recharts';
 import { getOptimizedImage } from '../utils/imageOptimized';
 
-const COLORS = ['#0F6E5C', '#C2703D', '#D4AF37', '#9A5328'];
+const COLORS = ['#263D35', '#806645', '#B49A72', '#6B7F73'];
 
 const AdminDashboard = () => {
   const { showToast } = useNotifications();
-  const { t, tData, hotelField } = useLanguage();
+  const { t, tData, hotelField, formatName } = useLanguage();
   const [activeTab, setActiveTab] = useState('overview');
   const [analytics, setAnalytics] = useState(null);
   const [loadingAnalytics, setLoadingAnalytics] = useState(true);
@@ -360,7 +360,7 @@ const AdminDashboard = () => {
                         <YAxis />
                         <Tooltip />
                         <Legend />
-                        <Line type="monotone" dataKey="revenue" name={t('admin.chart.revenueName')} stroke="#0F6E5C" strokeWidth={3} dot={{ r: 5 }} />
+                        <Line type="monotone" dataKey="revenue" name={t('admin.chart.revenueName')} stroke="#263D35" strokeWidth={3} dot={{ r: 5 }} />
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
@@ -537,7 +537,7 @@ const AdminDashboard = () => {
               <tbody>
                 {staff.map((s) => (
                   <tr key={s.staffId} className="border-b border-gray-50 hover:bg-gray-50 transition">
-                    <td className="p-4 font-bold text-gray-800">{s.firstName} {s.lastName}</td>
+                    <td className="p-4 font-bold text-gray-800">{formatName(s.firstName, s.lastName)}</td>
                     <td className="p-4 text-gray-500">{s.email}</td>
                     <td className="p-4 text-gray-500">{tData(s.role)}</td>
                     <td className="p-4 text-gray-500">{tData(s.assignedHotelName)}</td>

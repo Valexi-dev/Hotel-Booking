@@ -9,24 +9,24 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#0F6E5C',
-          light: '#179E84',
-          dark: '#0A4C40',
+          DEFAULT: '#263D35',
+          light: '#8FA79A',
+          dark: '#1B2B25',
         },
         secondary: {
-          DEFAULT: '#C2703D',
-          light: '#D78B58',
-          dark: '#9B542A',
+          DEFAULT: '#806645',
+          light: '#C9B593',
+          dark: '#665033',
         },
         accent: {
-          gold: '#D4AF37',
+          gold: '#B49A72',
         },
         luxury: {
-          bg: '#FAF8F5',
+          bg: '#F3EFE6',
           card: '#FFFFFF',
-          text: '#1E2024',
-          darkBg: '#10121A',
-          darkCard: '#1A1D27',
+          text: '#393832',
+          darkBg: '#1B2621',
+          darkCard: '#24312B',
         }
       },
       fontFamily: {

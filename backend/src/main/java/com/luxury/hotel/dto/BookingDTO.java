@@ -17,6 +17,8 @@ public class BookingDTO {
     private Long userId;
     private String userEmail;
     private String userName;
+    private String userFirstName;
+    private String userLastName;
     private Long roomId;
     private String roomNumber;
     private String hotelName;

@@ -14,6 +14,8 @@ public class ReviewDTO {
     private Long reviewId;
     private Long userId;
     private String userName;
+    private String userFirstName;
+    private String userLastName;
     private String userImage;
     private Long hotelId;
     private Integer rating;

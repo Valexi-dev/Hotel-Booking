@@ -279,6 +279,8 @@ public class BookingServiceImpl implements BookingService {
         dto.setUserId(booking.getUser().getId());
         dto.setUserEmail(booking.getUser().getEmail());
         dto.setUserName(booking.getUser().getFirstName() + " " + booking.getUser().getLastName());
+        dto.setUserFirstName(booking.getUser().getFirstName());
+        dto.setUserLastName(booking.getUser().getLastName());
         dto.setRoomId(booking.getRoom().getRoomId());
         dto.setRoomNumber(booking.getRoom().getRoomNumber());
         dto.setHotelName(booking.getRoom().getHotel().getHotelName());

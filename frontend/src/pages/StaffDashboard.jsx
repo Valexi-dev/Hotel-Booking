@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 const StaffDashboard = () => {
   const { showToast } = useNotifications();
-  const { t, tData, hotelField } = useLanguage();
+  const { t, tData, hotelField, formatName } = useLanguage();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -151,7 +151,11 @@ const StaffDashboard = () => {
         </div>
       ) : (
         <div className="flex flex-col gap-6">
-          {(activeSubTab === 'check-in' ? checkInList : checkOutList).map((b) => (
+          {(activeSubTab === 'check-in' ? checkInList : checkOutList).map((b) => {
+            const guestName = b.userFirstName
+              ? formatName(b.userFirstName, b.userLastName)
+              : b.userName;
+            return (
             <div
               key={b.bookingId}
               className="bg-white rounded-3xl border border-gray-100 hover:shadow-lg transition p-6 flex flex-col md:flex-row justify-between items-center gap-6 shadow-sm"
@@ -161,7 +165,7 @@ const StaffDashboard = () => {
                   <Calendar className="w-6 h-6" />
                 </div>
                 <div>
-                  <h4 className="font-serif text-lg font-bold text-gray-900">{b.userName}</h4>
+                  <h4 className="font-serif text-lg font-bold text-gray-900">{guestName}</h4>
                   <span className="text-xs text-gray-400">{b.userEmail} &bull; {t('detail.room', { number: b.roomNumber })} ({hotelField(b, 'hotelName')})</span>
                   <div className="flex gap-4 text-[10px] font-bold text-gray-500 mt-2">
                     <span>{t('staff.in', { date: b.checkInDate })}</span>
@@ -195,7 +199,8 @@ const StaffDashboard = () => {
                 )}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

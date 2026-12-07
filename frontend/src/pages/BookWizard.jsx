@@ -12,7 +12,7 @@ import { getOptimizedImage } from '../utils/imageOptimized';
 const BookWizard = () => {
   const { user } = useAuth();
   const { showToast, fetchNotifications } = useNotifications();
-  const { t, tData, hotelField } = useLanguage();
+  const { t, tData, hotelField, formatName } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -55,7 +55,7 @@ const BookWizard = () => {
     cardNumber: '',
     cvv: '',
     expiryDate: '',
-    nameOnCard: `${user?.firstName || ''} ${user?.lastName || ''}`.trim(),
+    nameOnCard: formatName(user?.firstName, user?.lastName),
   });
   const [processingPayment, setProcessingPayment] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState(null);
@@ -496,7 +496,11 @@ const BookWizard = () => {
                     <div className="grid grid-cols-2 gap-4 text-[11px]">
                       <div>
                         <span className="block text-gray-400 font-bold uppercase text-[9px]">{t('book.guestDetails')}</span>
-                        <span className="font-semibold">{confirmedBooking.userName}</span>
+                        <span className="font-semibold">
+                          {confirmedBooking.userFirstName
+                            ? formatName(confirmedBooking.userFirstName, confirmedBooking.userLastName)
+                            : confirmedBooking.userName}
+                        </span>
                         <span className="block text-gray-500">{confirmedBooking.userEmail}</span>
                       </div>
                       <div>

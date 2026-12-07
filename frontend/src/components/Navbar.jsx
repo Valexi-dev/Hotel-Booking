@@ -3,13 +3,13 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { useLanguage } from '../context/LanguageContext';
-import { Bell, LogOut, User as UserIcon, Menu, X, Landmark, Check, Globe } from 'lucide-react';
+import { Bell, LogOut, User as UserIcon, Menu, X, Check, Globe } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 
   const Navbar = () => {
   const { user, logout, isAuthenticated } = useAuth();
   const { notifications, markAsRead, markAllAsRead } = useNotifications();
-  const { t, lang, toggleLang, translateNotification } = useLanguage();
+  const { t, lang, toggleLang, translateNotification, formatName } = useLanguage();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showNotifDropdown, setShowNotifDropdown] = useState(false);
@@ -49,7 +49,12 @@ import { AnimatePresence, motion } from 'framer-motion';
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
         {/* Brand Logo */}
         <Link to="/" className="flex items-center gap-2 group">
-          <Landmark className="w-8 h-8 text-primary group-hover:text-secondary transition-colors duration-300" />
+          <img
+            src="/brand/logo-mark.webp"
+            alt=""
+            aria-hidden="true"
+            className="w-8 h-8 object-contain transition-transform duration-300 group-hover:scale-105"
+          />
           <div>
             <span className="font-serif text-xl font-bold tracking-wide text-primary">{t('brand.name')}</span>
             <span className="block text-[9px] uppercase tracking-[0.25em] font-medium text-secondary">{t('brand.sub')}</span>
@@ -139,7 +144,7 @@ import { AnimatePresence, motion } from 'framer-motion';
                   className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-full text-xs font-bold hover:bg-primary-dark transition"
                 >
                   <UserIcon className="w-4 h-4" />
-                  <span>{t('nav.dashboard')} ({user.firstName})</span>
+                  <span>{t('nav.dashboard')} ({formatName(user.firstName, user.lastName)})</span>
                 </Link>
 
                 <button
