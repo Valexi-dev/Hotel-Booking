@@ -34,6 +34,7 @@
 ```
 Hotel-Booking/
 ├── backend/
+│   ├── Dockerfile
 │   ├── pom.xml
 │   └── src/
 │       └── main/
@@ -50,6 +51,8 @@ Hotel-Booking/
 │           └── resources/
 │               └── application.properties
 ├── frontend/
+│   ├── Dockerfile
+│   ├── nginx.conf
 │   ├── package.json
 │   ├── tailwind.config.js
 │   ├── src/
@@ -62,6 +65,7 @@ Hotel-Booking/
 │   │   ├── index.css
 │   │   └── main.jsx
 │   └── index.html
+├── docker-compose.yml       # Docker 一键部署编排
 ├── tools/                   # 项目内便携工具（Maven、MariaDB，已忽略提交）
 ├── start.cmd / start.ps1    # 一键启动脚本
 ├── stop.cmd / stop.ps1      # 一键关闭脚本
@@ -127,4 +131,79 @@ Hotel-Booking/
 
 数据库为 `luxury_resort_db`，Spring Boot Hibernate 会在启动时自动建表并写入种子数据。
 
-> 注意：请使用 `localhost` 访问前端，后端 CORS 仅放行 `http://localhost:5173`。
+> 注意：本地开发请使用 `localhost` 访问前端。后端 CORS 允许来源可通过环境变量 `APP_CORS_ALLOWED_ORIGINS` 配置，默认放行 `http://localhost:5173`。
+
+---
+
+## 🐳 Docker 部署（云服务器）
+
+项目已提供 Docker Compose 编排，一条命令即可在云服务器上启动完整系统（前端 + 后端 + 数据库）。
+
+### 架构说明
+
+```
+浏览器 ──▶ frontend (Nginx :80)
+                │  /api/* 反向代理
+                ▼
+            backend (Spring Boot :8080)
+                │  JDBC
+                ▼
+            db (MariaDB :3306)
+```
+
+- 仅 `frontend` 对外暴露端口（默认 80），后端与数据库只在容器内部通信。
+- 前端接口使用同源 `/api`，由 Nginx 转发到后端，不存在跨域问题。
+- 数据库数据保存在命名卷 `db_data` 中，重建容器不会丢失。
+
+### 环境要求
+
+- 云服务器已安装 Docker 与 Docker Compose v2（`docker compose version` 可用）
+- 服务器安全组/防火墙放行对外端口（默认 80）
+
+### 一键启动
+
+```bash
+# 1. 将项目上传或克隆到服务器
+cd Hotel-Booking
+
+# 2. 可选：自定义配置（不设置则使用默认值）
+export DB_ROOT_PASSWORD='请替换为强密码'
+export APP_PORT=80
+
+# 3. 构建并后台启动
+docker compose up -d --build
+
+# 4. 查看运行状态与日志
+docker compose ps
+docker compose logs -f backend
+```
+
+启动完成后访问 `http://服务器IP/`（若 `APP_PORT=8080` 则访问 `http://服务器IP:8080/`）。
+首次启动会自动建表并写入种子数据，登录账号见上方「默认测试账号」。
+
+### 可配置环境变量
+
+| 变量 | 默认值 | 说明 |
+|---|---|---|
+| `APP_PORT` | `80` | 前端对外映射端口 |
+| `DB_ROOT_PASSWORD` | `Khaviya@2003` | 数据库 root 密码，**上线前务必修改** |
+| `DB_NAME` | `luxury_resort_db` | 数据库名称 |
+| `APP_CORS_ALLOWED_ORIGINS` | `*` | 后端允许的跨域来源，逗号分隔；同源反代下一般无需修改 |
+
+### 常用运维命令
+
+```bash
+docker compose logs -f            # 查看全部服务日志
+docker compose restart backend    # 重启后端
+docker compose down               # 停止并移除容器（保留数据库数据）
+docker compose down -v            # 停止并删除数据库数据卷（谨慎）
+```
+
+### 更新部署
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+> 提示：若服务器已有 Nginx/HTTPS 域名，可将 `APP_PORT` 改为 `8081` 等内部端口，再由现有 Nginx 反向代理并配置证书。
