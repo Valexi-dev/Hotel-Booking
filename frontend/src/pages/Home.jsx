@@ -4,7 +4,9 @@ import api from '../services/api';
 import { Search, MapPin, Calendar, Users, Star, ArrowRight, Wifi, Shield, Dumbbell, Coffee } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useLanguage } from '../context/LanguageContext';
-import heroImage from '../assets/hero-lobby.jpg';
+import heroImage1280 from '../assets/hero-lobby-1280.webp';
+import heroImage1920 from '../assets/hero-lobby-1920.webp';
+import { getOptimizedImage } from '../utils/imageOptimized';
 
 const Home = () => {
   const navigate = useNavigate();
@@ -69,12 +71,18 @@ const Home = () => {
       {/* 1. HERO SECTION */}
       <div className="relative h-[85vh] w-full flex items-center justify-center overflow-hidden">
         {/* Full-bleed background */}
-        <div
-          className="absolute inset-0 bg-cover bg-center transition-transform duration-[8000ms] scale-105"
-          style={{
-            backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.35), rgba(0,0,0,0.55)), url('${heroImage}')`
-          }}
-        />
+        <div className="absolute inset-0">
+          <img
+            src={heroImage1920}
+            srcSet={`${heroImage1280} 1280w, ${heroImage1920} 1920w`}
+            sizes="100vw"
+            alt=""
+            fetchpriority="high"
+            decoding="async"
+            className="w-full h-full object-cover transition-transform duration-[8000ms] scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/35 to-black/55" />
+        </div>
 
         {/* Hero Content */}
         <div className="relative z-10 max-w-5xl mx-auto px-6 text-center text-white flex flex-col items-center gap-6">
@@ -209,8 +217,13 @@ const Home = () => {
                 {/* Image Wrap */}
                 <div className="relative h-64 w-full overflow-hidden">
                   <img
-                    src={hotel.image || 'https://images.unsplash.com/photo-1566073771259-6a8506099945'}
+                    {...getOptimizedImage(
+                      hotel.image || 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=75',
+                      '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw'
+                    )}
                     alt={hotelField(hotel, 'hotelName')}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />

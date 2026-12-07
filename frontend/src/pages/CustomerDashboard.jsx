@@ -10,7 +10,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 const CustomerDashboard = () => {
   const { user, updateProfile } = useAuth();
   const { showToast } = useNotifications();
-  const { t, tData, hotelField } = useLanguage();
+  const { t, tData, hotelField, formatName } = useLanguage();
   const navigate = useNavigate();
 
   const [bookings, setBookings] = useState([]);
@@ -129,13 +129,13 @@ const CustomerDashboard = () => {
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center overflow-hidden border border-primary/10">
             {user?.profileImage ? (
-              <img src={user.profileImage} alt={user.firstName} className="w-full h-full object-cover" />
+              <img src={user.profileImage} alt={formatName(user.firstName, user.lastName)} className="w-full h-full object-cover" />
             ) : (
-              <span className="font-serif text-2xl font-bold text-primary uppercase">{user?.firstName.charAt(0)}</span>
+              <span className="font-serif text-2xl font-bold text-primary uppercase">{formatName(user?.firstName, user?.lastName).charAt(0)}</span>
             )}
           </div>
           <div>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-gray-900">{t('customer.welcome', { name: user?.firstName })}</h1>
+            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-gray-900">{t('customer.welcome', { name: formatName(user?.firstName, user?.lastName) })}</h1>
             <span className="text-xs text-gray-400">{t('customer.member')}</span>
           </div>
         </div>

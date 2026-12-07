@@ -3,7 +3,7 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useNotifications } from '../context/NotificationContext';
 import { useLanguage } from '../context/LanguageContext';
-import { Mail, Lock, ArrowRight, Landmark, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const Login = () => {
@@ -60,7 +60,7 @@ const Login = () => {
       >
         {/* Header logo */}
         <div className="flex flex-col items-center gap-2 mb-8 text-center">
-          <Landmark className="w-10 h-10 text-primary" />
+          <img src="/brand/logo-mark.webp" alt={t('brand.name')} className="w-14 h-14 object-contain" />
           <h2 className="font-serif text-3xl font-bold text-gray-900 mt-2">{t('login.title')}</h2>
           <p className="text-xs text-gray-400">{t('login.subtitle')}</p>
         </div>

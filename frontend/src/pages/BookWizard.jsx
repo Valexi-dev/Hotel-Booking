@@ -7,11 +7,12 @@ import { useLanguage } from '../context/LanguageContext';
 import { Calendar, User, Shield, CreditCard, CheckCircle, ArrowRight, ArrowLeft, Landmark, Tag, QrCode } from 'lucide-react';
 import { WeChatPayIcon, AlipayIcon, UnionPayIcon } from '../components/PaymentIcons';
 import { motion, AnimatePresence } from 'framer-motion';
+import { getOptimizedImage } from '../utils/imageOptimized';
 
 const BookWizard = () => {
   const { user } = useAuth();
   const { showToast, fetchNotifications } = useNotifications();
-  const { t, tData, hotelField } = useLanguage();
+  const { t, tData, hotelField, formatName } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -54,7 +55,7 @@ const BookWizard = () => {
     cardNumber: '',
     cvv: '',
     expiryDate: '',
-    nameOnCard: `${user?.firstName || ''} ${user?.lastName || ''}`.trim(),
+    nameOnCard: formatName(user?.firstName, user?.lastName),
   });
   const [processingPayment, setProcessingPayment] = useState(false);
   const [confirmedBooking, setConfirmedBooking] = useState(null);
@@ -495,7 +496,11 @@ const BookWizard = () => {
                     <div className="grid grid-cols-2 gap-4 text-[11px]">
                       <div>
                         <span className="block text-gray-400 font-bold uppercase text-[9px]">{t('book.guestDetails')}</span>
-                        <span className="font-semibold">{confirmedBooking.userName}</span>
+                        <span className="font-semibold">
+                          {confirmedBooking.userFirstName
+                            ? formatName(confirmedBooking.userFirstName, confirmedBooking.userLastName)
+                            : confirmedBooking.userName}
+                        </span>
                         <span className="block text-gray-500">{confirmedBooking.userEmail}</span>
                       </div>
                       <div>
@@ -564,8 +569,13 @@ const BookWizard = () => {
           {/* Suite Thumbnail Details */}
           <div className="flex gap-3 items-center">
             <img
-              src={room.image || 'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6'}
+              {...getOptimizedImage(
+                room.image || 'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?auto=format&fit=crop&w=200&q=75',
+                '64px'
+              )}
               alt={room.roomNumber}
+              loading="lazy"
+              decoding="async"
               className="w-16 h-16 object-cover rounded-2xl"
             />
             <div>

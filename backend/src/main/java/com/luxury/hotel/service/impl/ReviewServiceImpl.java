@@ -95,6 +95,8 @@ public class ReviewServiceImpl implements ReviewService {
         ReviewDTO dto = modelMapper.map(review, ReviewDTO.class);
         dto.setUserId(review.getUser().getId());
         dto.setUserName(review.getUser().getFirstName() + " " + review.getUser().getLastName());
+        dto.setUserFirstName(review.getUser().getFirstName());
+        dto.setUserLastName(review.getUser().getLastName());
         dto.setUserImage(review.getUser().getProfileImage());
         dto.setHotelId(review.getHotel().getHotelId());
         return dto;

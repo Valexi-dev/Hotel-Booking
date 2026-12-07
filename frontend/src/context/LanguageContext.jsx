@@ -10,8 +10,13 @@ const interpolate = (text, vars) =>
 
 export const LanguageProvider = ({ children }) => {
   const [lang, setLangState] = useState(() => {
+    // 默认语言调整为中文：首次加载时重置旧的语言偏好，之后仍遵循用户的手动选择
+    if (localStorage.getItem('langDefaultVersion') !== 'zh-v1') {
+      localStorage.setItem('langDefaultVersion', 'zh-v1');
+      return 'zh';
+    }
     const stored = localStorage.getItem('lang');
-    return stored === 'zh' || stored === 'en' ? stored : 'en';
+    return stored === 'zh' || stored === 'en' ? stored : 'zh';
   });
 
   useEffect(() => {
@@ -86,11 +91,24 @@ export const LanguageProvider = ({ children }) => {
     [lang, tData]
   );
 
+  // Format a person's name according to the active language.
+  // Chinese: family name first; English: given name first.
+  const formatName = useCallback(
+    (firstName, lastName) => {
+      const given = (firstName || '').trim();
+      const family = (lastName || '').trim();
+      if (!given) return family;
+      if (!family) return given;
+      return lang === 'zh' ? `${family} ${given}` : `${given} ${family}`;
+    },
+    [lang]
+  );
+
   const dateLocale = lang === 'zh' ? 'zh-CN' : 'en-US';
 
   return (
     <LanguageContext.Provider
-      value={{ lang, setLang, toggleLang, t, tData, hotelField, translateNotification, dateLocale }}
+      value={{ lang, setLang, toggleLang, t, tData, hotelField, formatName, translateNotification, dateLocale }}
     >
       {children}
     </LanguageContext.Provider>

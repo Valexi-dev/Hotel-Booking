@@ -15,14 +15,14 @@
 
 @layer utilities {
   .glass {
-    background: rgba(250, 248, 245, 0.75);
+    background: rgba(243, 239, 230, 0.78);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.4);
   }
 
   .dark .glass {
-    background: rgba(26, 29, 39, 0.8);
+    background: rgba(27, 38, 33, 0.82);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.08);
@@ -39,18 +39,18 @@ html {
 }
 
 ::-webkit-scrollbar-track {
-  background: #FAF8F5;
+  background: #F3EFE6;
 }
 
 .dark ::-webkit-scrollbar-track {
-  background: #10121A;
+  background: #1B2621;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #C2703D;
+  background: #806645;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #9A5328;
+  background: #665033;
 }
