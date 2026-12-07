@@ -889,6 +889,8 @@ export const dataTranslations = {
     'Family Suite': '家庭套房',
     'Executive Suite': '行政套房',
     'Presidential Penthouse': '总统顶层公寓',
+    'Presidential Suite': '总统套房',
+    'Superior Suite': '高级套房',
 
     // Amenities
     'High-Speed WiFi': '高速无线网络',
@@ -902,6 +904,8 @@ export const dataTranslations = {
 
     // Locations
     'Sri Lanka': '斯里兰卡',
+    Shanghai: '上海',
+    'Pudong New Area': '浦东新区',
     Galle: '加勒',
     Ella: '埃拉',
     Negombo: '尼甘布',
@@ -914,6 +918,20 @@ export const dataTranslations = {
     Anuradhapura: '阿努拉德普勒',
     Matale: '马特莱',
     'Nuwara Eliya': '努沃勒埃利耶',
+    Shenzhen: '深圳',
+    Wuhan: '武汉',
+    Jinan: '济南',
+    Qingdao: '青岛',
+    Beijing: '北京',
+    Guangzhou: '广州',
+    Hangzhou: '杭州',
+    'Nanshan District': '南山区',
+    'Wuchang District': '武昌区',
+    'Lixia District': '历下区',
+    'Shinan District': '市南区',
+    'Dongcheng District': '东城区',
+    'Haizhu District': '海珠区',
+    'Shangcheng District': '上城区',
 
     // Month abbreviations used by the analytics chart
     Jan: '1月',
@@ -930,32 +948,40 @@ export const dataTranslations = {
     Dec: '12月',
 
     // Seeded hotel names
-    'Dambulla Rock Heritage Hotel': '丹布勒岩韵遗产酒店',
-    'Ella Terracotta Mountain Lodge': '埃拉赤陶山间小屋',
-    'Haputale Cloudline Grand': '哈普特莱云岭大酒店',
-    'The Kandy Lakeview Manor': '康提湖景庄园',
-    'Anuradhapura Sacred Grove Hotel': '阿努拉德普勒圣林酒店',
-    'Sigiriya Heritage Lodge': '锡吉里耶遗产小屋',
-    'Matale Spice Garden Manor': '马特莱香料花园庄园',
-    'Nuwara Eliya Tea Bungalow': '努沃勒埃利耶茶园平房',
+    'Weimingsong Pudong': '浦东新区未名颂',
+    'Xuguang Nanshan': '南山区序光',
+    'Yujian Wuchang': '武昌区屿间',
+    'Lixiangzhi Lixia': '历下区里巷志',
+    'Jiwusuo Shinan': '市南区集物所',
+    'Heguangli Dongcheng': '东城区禾光里',
+    'Qike Haizhu': '海珠区栖刻',
+    'Sheyu Shangcheng': '上城区舍予',
 
     // Seeded hotel descriptions
-    'Set beside the ancient Dambulla Cave Temple, this heritage hotel blends colonial architecture with modern 5-star comfort. Enjoy an infinity pool overlooking paddy fields and seasonal dining at our garden terrace restaurant.':
-      '这家遗产酒店毗邻古老的丹布勒石窟寺，将殖民风格建筑与现代五星级舒适完美融合。您可畅享俯瞰稻田的无边际泳池，并在花园露台餐厅享用应季美食。',
-    'Surrounded by mist-covered tea plantations and panoramic views of Ella Rock, our lodge is a spiritual sanctuary. Enjoy private canyon viewpoints, fireplace suites, and guided mountain hikes.':
-      '我们的山间小屋被云雾缭绕的茶园环绕，可饱览埃拉岩全景，是一处心灵圣境。您可独享峡谷观景点、带壁炉的套房以及专业向导带领的徒步之旅。',
-    'Perched above the misty tea hills of Haputale, this art-deco highland hotel offers private garden terraces, a luxury fitness center, and Michelin-star Sri Lankan mountain cuisine.':
-      '这家装饰艺术风格的高原酒店坐落于哈普特莱云雾茶山之上，提供私人花园露台、奢华健身中心以及米其林星级的斯里兰卡山地美食。',
-    'Perched on the hills overlooking the iconic Kandy Lake, this heritage manor offers infinity pool views, lush botanical gardens, and proximity to the Temple of the Sacred Tooth Relic.':
-      '这座遗产庄园依山而建，俯瞰标志性的康提湖，拥有无边际泳池景观、郁郁葱葱的植物园，且毗邻佛牙寺。',
-    'A modern garden retreat in the sacred city of Anuradhapura, designed for culture seekers and luxury travelers. Featuring private plunge pools, courtyard lounges, and fresh organic dining.':
-      '这是一家位于圣城阿努拉德普勒的现代花园酒店，专为文化探索者与奢华旅行者打造。设有私人泳池、庭院休息区与新鲜有机餐饮。',
-    'Overlooking the legendary Sigiriya Rock Fortress, this luxury eco-lodge is tucked away in private forest canopies. Features open-air decks, private plunge pools, and guided jungle tours.':
-      '这家奢华生态小屋掩映于私人森林树冠之中，俯瞰传奇的锡吉里耶狮子岩。设有露天平台、私人泳池以及专业向导带领的丛林之旅。',
-    'Surrounded by the spice gardens of Matale, this high-end boutique manor offers private garden access, a river trekking launch point, and valley-view suites.':
-      '这家高端精品庄园被马特莱香料花园环绕，提供私人花园通道、河川徒步起点与山谷景观套房。',
-    "A restored 19th-century colonial tea planter's bungalow set amid rolling verdant tea gardens. Features wood fireplaces, private golf course access, and organic tea estate tours.":
-      '这是一座经过修复的 19 世纪殖民时期茶商平房，坐落在绵延的青翠茶园之中。设有燃木壁炉、私人高尔夫球场通道以及有机茶园之旅。',
+    'Combining the ease of home with the professionalism of a hotel, we create immersive living scenes through heartfelt expression, thoughtful design, unconventional details, and diverse mixed-use offerings, providing aspiring explorers with constant inspiration and richer possibilities.':
+      '融合了Home的轻松自在和Hotel的专业品质，通过忠于内心的表达、别有巧思的设计、打破常规的细节和多元复合的业态，打造浸润式的生活场景。为有志阶层探索精彩世界提供源源不断的灵感和更多丰富的可能性。',
+    'No. 1 Century Avenue, Pudong New Area, Shanghai': '上海市浦东新区世纪大道1号',
+    'No. 9037 Shennan Avenue, Nanshan District, Shenzhen': '深圳市南山区深南大道9037号',
+    'No. 1 Sheshan Xishanpo, Wuchang District, Wuhan': '武汉市武昌区蛇山西山坡特1号',
+    'No. 1 Baotuquan South Road, Lixia District, Jinan': '济南市历下区趵突泉南路1号',
+    'No. 8 Laiyang Road, Shinan District, Qingdao': '青岛市市南区莱阳路8号',
+    "East Chang'an Avenue, Dongcheng District, Beijing": '北京市东城区东长安街',
+    'No. 222 Yuejiang West Road, Haizhu District, Guangzhou': '广州市海珠区阅江西路222号',
+    'Block A, Civic Center, No. 18 Jiefang East Road, Shangcheng District, Hangzhou': '杭州市上城区解放东路18号市民中心A座',
+    'Perfectly positioned with a distinctive artistic sensibility, we serve those who pursue a refined quality of life, gathering the quiet strength of inner calm.':
+      '坐拥完美的地理优势，具有独特的艺术品位，专注服务于对生活品质有追求的人群，凝聚内心宁静的力量',
+    'Departing from the water imagery of lan, Yu builds a more universal sense of separation and exclusivity; Jian replaces the subtlety of hidden with a direct statement of both physical and psychological distance. The name carries an innate sense of spatial coordinates, evoking a spiritual island away from daily life without further explanation, and meeting contemporary desires for micro-retreats and light escapes.':
+      '脱离“澜”的水意象，用“屿”构建更普世的隔离感与专属感；“间”替代“隐”的含蓄，直接点明“物理与心理的双重距离”。名字自带空间坐标感，无需额外解释即可让人联想到“远离日常的精神岛屿”，契合当代人对“微度假”“轻避世”的需求。',
+    'Pop-up shops by local curators, open-air rooftop cinema, and city walking maps co-created by guests make this a living archive of youth culture.':
+      '本地主理人快闪店、屋顶露天电影、住客共创的城市漫游地图，是青年文化的活态档案馆',
+    'Test-sleep-ready emerging designer furniture, rotating monthly themed exhibitions, and a permanent wall displaying guest works create an ever-running showcase of life aesthetics.':
+      '可试睡的新锐设计师家具、每月更换的主题展览、住客作品永久陈列墙，是永不落幕的生活美学提案现场。',
+    'A pick-your-own organic garden, parent-child craft workshops, and age-tiered nature exploration trails make this a growth community that nourishes family bonds.':
+      '可采摘的有机菜园、父母与孩子共创的手作工坊、按年龄分层的自然探索路线，是滋养亲子关系的成长社区。',
+    'Modular spaces that adapt on demand, a community late-night canteen, and flexible leases with worry-free changes make this an instant anchor of belonging for urban nomads.':
+      '可按需切换的模块化空间、社区共享的深夜食堂、灵活租期的无忧退改服务，是城市游牧者的“即时归属支点”',
+    'Handwritten local living guides from the host, a no-menu home-style table, and take-home local souvenirs make this a spiritual haven against standardization.':
+      '主理人手写的在地生活指南、无菜单的家常餐桌、可带走的在地风物伴手礼，是反标准化的精神栖息地。',
 
     // Notification titles generated by the backend
     'New Booking Reservation': '新预订',

@@ -216,7 +216,7 @@ const HotelDetail = () => {
       {/* 1. HOTEL BANNER */}
       <div className="relative h-[50vh] w-full">
         <img
-          src={hotel.image || 'https://images.unsplash.com/photo-1540541338287-41700207dee6'}
+          src={hotel.image || 'https://images.unsplash.com/photo-1566073771259-6a8506099945'}
           alt={hotel.hotelName}
           className="w-full h-full object-cover"
         />
@@ -360,7 +360,7 @@ const HotelDetail = () => {
                   <div className="w-9 h-9 bg-primary/10 rounded-xl flex items-center justify-center text-primary"><MapPin className="w-4.5 h-4.5" /></div>
                   <div>
                     <span className="block font-bold text-gray-800">{t('detail.address')}</span>
-                    <span>{hotel.address}, {tData(hotel.city)}</span>
+                    <span>{tData(hotel.address)}</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">

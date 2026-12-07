@@ -34,11 +34,11 @@ public class DatabaseSeeder implements CommandLineRunner {
     public void run(String... args) throws Exception {
         // If already seeded, check and fix the Nuwara Eliya image URL if it matches the broken one
         if (userRepository.count() > 0) {
-            hotelRepository.findByHotelName("Nuwara Eliya Tea Bungalow").ifPresent(hotel -> {
+            hotelRepository.findByHotelName("Sheyu Shangcheng").ifPresent(hotel -> {
                 if (hotel.getImage().contains("photo-1563911302283-d2bc1d982df5")) {
                     hotel.setImage("https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?q=80&w=1200&h=600&fit=crop");
                     hotelRepository.save(hotel);
-                    log.info("Updated Nuwara Eliya Tea Bungalow broken image link to working URL.");
+                    log.info("Updated Sheyu Shangcheng broken image link to working URL.");
                 }
             });
             // Self-healing staff seed if count is low or staff login accounts are missing
@@ -57,13 +57,13 @@ public class DatabaseSeeder implements CommandLineRunner {
 
         log.info("Starting database seeding for Sri Lankan Hotels (No Spas)...");
 
-        // 1. Seed Users with Sri Lankan phone numbers
+        // 1. Seed Users
         User admin = User.builder()
                 .firstName("Akshaya")
                 .lastName("Sanchith")
                 .email("admin@luxury.com")
                 .password(passwordEncoder.encode("admin123"))
-                .phone("+94 77 555 0199")
+                .phone("+86 138 0013 8000")
                 .role(Role.ADMIN)
                 .status(UserStatus.ACTIVE)
                 .profileImage("https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=150&h=150&fit=crop")
@@ -75,7 +75,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .lastName("Rajini")
                 .email("staff@luxury.com")
                 .password(passwordEncoder.encode("staff123"))
-                .phone("+94 71 555 0188")
+                .phone("+86 139 1234 5678")
                 .role(Role.STAFF)
                 .status(UserStatus.ACTIVE)
                 .profileImage("https://images.unsplash.com/photo-1560250097-0b93528c311a?q=80&w=150&h=150&fit=crop")
@@ -87,7 +87,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .lastName("Harislan")
                 .email("customer@luxury.com")
                 .password(passwordEncoder.encode("customer123"))
-                .phone("+94 76 555 0122")
+                .phone("+86 136 5555 0122")
                 .role(Role.CUSTOMER)
                 .status(UserStatus.ACTIVE)
                 .profileImage("https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=150&h=150&fit=crop")
@@ -99,7 +99,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .lastName("Harislan")
                 .email("jasmitha@example.com")
                 .password(passwordEncoder.encode("customer123"))
-                .phone("+94 77 555 0133")
+                .phone("+86 137 5555 0133")
                 .role(Role.CUSTOMER)
                 .status(UserStatus.ACTIVE)
                 .profileImage("https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=150&h=150&fit=crop")
@@ -112,6 +112,8 @@ public class DatabaseSeeder implements CommandLineRunner {
         RoomCategory family = roomCategoryRepository.save(RoomCategory.builder().categoryName("Family Suite").description("Separate living spaces and multiple beds, built for families.").build());
         RoomCategory suite = roomCategoryRepository.save(RoomCategory.builder().categoryName("Executive Suite").description("Luxury living areas, workspace, panoramic views, marble bathrooms.").build());
         RoomCategory luxurySuite = roomCategoryRepository.save(RoomCategory.builder().categoryName("Presidential Penthouse").description("The pinnacle of luxury. Private plunge pool, 24/7 butler service, private dining room.").build());
+        RoomCategory presidentialSuite = roomCategoryRepository.save(RoomCategory.builder().categoryName("Presidential Suite").description("Panoramic views, a private lounge, marble bathrooms, and 24/7 butler service.").build());
+        RoomCategory superiorSuite = roomCategoryRepository.save(RoomCategory.builder().categoryName("Superior Suite").description("A spacious suite with a separate living area, garden views, and premium amenities.").build());
 
         // 3. Seed Amenities (Replacing Spa with Private Garden Access)
         Amenity wifi = amenityRepository.save(Amenity.builder().amenityName("High-Speed WiFi").build());
@@ -128,106 +130,106 @@ public class DatabaseSeeder implements CommandLineRunner {
 
         // 4. Seed Sri Lankan Hotels (5 Hotels, NO Spas, High-Quality Images)
         Hotel GalleFortResort = Hotel.builder()
-                .hotelName("Dambulla Rock Heritage Hotel")
-                .description("Set beside the ancient Dambulla Cave Temple, this heritage hotel blends colonial architecture with modern 5-star comfort. Enjoy an infinity pool overlooking paddy fields and seasonal dining at our garden terrace restaurant.")
-                .address("Temple Road, Dambulla 21100")
-                .city("Dambulla")
-                .country("Sri Lanka")
+                .hotelName("Weimingsong Pudong")
+                .description("Combining the ease of home with the professionalism of a hotel, we create immersive living scenes through heartfelt expression, thoughtful design, unconventional details, and diverse mixed-use offerings, providing aspiring explorers with constant inspiration and richer possibilities.")
+                .address("No. 1 Century Avenue, Pudong New Area, Shanghai")
+                .city("Shanghai")
+                .country("Pudong New Area")
                 .starRating(4.9)
-                .contactNumber("+94 66 555 7722")
+                .contactNumber("+86 21 6088 3721")
                 .email("dambulla@lantinghotel.com")
-                .image("https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=1200&h=600&fit=crop")
+                .image("/hotels/weimingsong.jpg")
                 .build();
         hotelRepository.save(GalleFortResort);
 
         Hotel EllaLodge = Hotel.builder()
-                .hotelName("Ella Terracotta Mountain Lodge")
-                .description("Surrounded by mist-covered tea plantations and panoramic views of Ella Rock, our lodge is a spiritual sanctuary. Enjoy private canyon viewpoints, fireplace suites, and guided mountain hikes.")
-                .address("480 Canyon Vista Trail, Kital Ella")
-                .city("Ella")
-                .country("Sri Lanka")
+                .hotelName("Xuguang Nanshan")
+                .description("Perfectly positioned with a distinctive artistic sensibility, we serve those who pursue a refined quality of life, gathering the quiet strength of inner calm.")
+                .address("No. 9037 Shennan Avenue, Nanshan District, Shenzhen")
+                .city("Shenzhen")
+                .country("Nanshan District")
                 .starRating(4.8)
-                .contactNumber("+94 57 555 4844")
+                .contactNumber("+86 755 8266 5390")
                 .email("ella@lantinghotel.com")
-                .image("https://images.unsplash.com/photo-1544644181-1484b3fdfc62?q=80&w=1200&h=600&fit=crop")
+                .image("/hotels/xuguang.jpg")
                 .build();
         hotelRepository.save(EllaLodge);
 
         Hotel NegomboHotel = Hotel.builder()
-                .hotelName("Haputale Cloudline Grand")
-                .description("Perched above the misty tea hills of Haputale, this art-deco highland hotel offers private garden terraces, a luxury fitness center, and Michelin-star Sri Lankan mountain cuisine.")
-                .address("Estate Road, Haputale 90160")
-                .city("Haputale")
-                .country("Sri Lanka")
+                .hotelName("Yujian Wuchang")
+                .description("Departing from the water imagery of lan, Yu builds a more universal sense of separation and exclusivity; Jian replaces the subtlety of hidden with a direct statement of both physical and psychological distance. The name carries an innate sense of spatial coordinates, evoking a spiritual island away from daily life without further explanation, and meeting contemporary desires for micro-retreats and light escapes.")
+                .address("No. 1 Sheshan Xishanpo, Wuchang District, Wuhan")
+                .city("Wuhan")
+                .country("Wuchang District")
                 .starRating(4.7)
-                .contactNumber("+94 57 555 3200")
+                .contactNumber("+86 27 8755 6412")
                 .email("haputale@lantinghotel.com")
-                .image("https://images.unsplash.com/photo-1439066615861-d1af74d74000?q=80&w=1200&h=600&fit=crop")
+                .image("/hotels/yujian.jpg")
                 .build();
         hotelRepository.save(NegomboHotel);
 
         Hotel KandyHotel = Hotel.builder()
-                .hotelName("The Kandy Lakeview Manor")
-                .description("Perched on the hills overlooking the iconic Kandy Lake, this heritage manor offers infinity pool views, lush botanical gardens, and proximity to the Temple of the Sacred Tooth Relic.")
-                .address("12 Sangaraja Mawatha")
-                .city("Kandy")
-                .country("Sri Lanka")
+                .hotelName("Lixiangzhi Lixia")
+                .description("Pop-up shops by local curators, open-air rooftop cinema, and city walking maps co-created by guests make this a living archive of youth culture.")
+                .address("No. 1 Baotuquan South Road, Lixia District, Jinan")
+                .city("Jinan")
+                .country("Lixia District")
                 .starRating(4.8)
-                .contactNumber("+94 81 555 1010")
+                .contactNumber("+86 531 8166 2048")
                 .email("kandy@lantinghotel.com")
-                .image("https://images.unsplash.com/photo-1583037189850-1921ae7c6c22?q=80&w=1200&h=600&fit=crop")
+                .image("/hotels/lixiangzhi.jpg")
                 .build();
         hotelRepository.save(KandyHotel);
 
         Hotel WeligamaHotel = Hotel.builder()
-                .hotelName("Anuradhapura Sacred Grove Hotel")
-                .description("A modern garden retreat in the sacred city of Anuradhapura, designed for culture seekers and luxury travelers. Featuring private plunge pools, courtyard lounges, and fresh organic dining.")
-                .address("Sacred City Road, Anuradhapura 50000")
-                .city("Anuradhapura")
-                .country("Sri Lanka")
+                .hotelName("Jiwusuo Shinan")
+                .description("Test-sleep-ready emerging designer furniture, rotating monthly themed exhibitions, and a permanent wall displaying guest works create an ever-running showcase of life aesthetics.")
+                .address("No. 8 Laiyang Road, Shinan District, Qingdao")
+                .city("Qingdao")
+                .country("Shinan District")
                 .starRating(4.7)
-                .contactNumber("+94 25 555 9090")
+                .contactNumber("+86 532 8577 3196")
                 .email("anuradhapura@lantinghotel.com")
-                .image("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1200&h=600&fit=crop")
+                .image("/hotels/jiwusuo.png")
                 .build();
         hotelRepository.save(WeligamaHotel);
 
         Hotel SigiriyaHeritageResort = Hotel.builder()
-                .hotelName("Sigiriya Heritage Lodge")
-                .description("Overlooking the legendary Sigiriya Rock Fortress, this luxury eco-lodge is tucked away in private forest canopies. Features open-air decks, private plunge pools, and guided jungle tours.")
-                .address("85 Sigiriya Road")
-                .city("Sigiriya")
-                .country("Sri Lanka")
+                .hotelName("Heguangli Dongcheng")
+                .description("A pick-your-own organic garden, parent-child craft workshops, and age-tiered nature exploration trails make this a growth community that nourishes family bonds.")
+                .address("East Chang'an Avenue, Dongcheng District, Beijing")
+                .city("Beijing")
+                .country("Dongcheng District")
                 .starRating(4.9)
-                .contactNumber("+94 66 555 4321")
+                .contactNumber("+86 10 6522 8847")
                 .email("sigiriya@lantinghotel.com")
-                .image("https://images.unsplash.com/photo-1596436889106-be35e843f974?q=80&w=1200&h=600&fit=crop")
+                .image("/hotels/heguangli.jpg")
                 .build();
         hotelRepository.save(SigiriyaHeritageResort);
 
         Hotel BentotaBeachfrontVilla = Hotel.builder()
-                .hotelName("Matale Spice Garden Manor")
-                .description("Surrounded by the spice gardens of Matale, this high-end boutique manor offers private garden access, a river trekking launch point, and valley-view suites.")
-                .address("Spice Garden Road, Matale 21000")
-                .city("Matale")
-                .country("Sri Lanka")
+                .hotelName("Qike Haizhu")
+                .description("Modular spaces that adapt on demand, a community late-night canteen, and flexible leases with worry-free changes make this an instant anchor of belonging for urban nomads.")
+                .address("No. 222 Yuejiang West Road, Haizhu District, Guangzhou")
+                .city("Guangzhou")
+                .country("Haizhu District")
                 .starRating(4.8)
-                .contactNumber("+94 66 555 8899")
+                .contactNumber("+86 20 3866 7521")
                 .email("matale@lantinghotel.com")
-                .image("https://images.unsplash.com/photo-1540541338287-41700207dee6?q=80&w=1200&h=600&fit=crop")
+                .image("/hotels/qike.jpg")
                 .build();
         hotelRepository.save(BentotaBeachfrontVilla);
 
         Hotel NuwaraEliyaTeaBungalow = Hotel.builder()
-                .hotelName("Nuwara Eliya Tea Bungalow")
-                .description("A restored 19th-century colonial tea planter's bungalow set amid rolling verdant tea gardens. Features wood fireplaces, private golf course access, and organic tea estate tours.")
-                .address("44 Hakgala Road")
-                .city("Nuwara Eliya")
-                .country("Sri Lanka")
+                .hotelName("Sheyu Shangcheng")
+                .description("Handwritten local living guides from the host, a no-menu home-style table, and take-home local souvenirs make this a spiritual haven against standardization.")
+                .address("Block A, Civic Center, No. 18 Jiefang East Road, Shangcheng District, Hangzhou")
+                .city("Hangzhou")
+                .country("Shangcheng District")
                 .starRating(4.9)
-                .contactNumber("+94 52 555 1212")
+                .contactNumber("+86 571 8699 4230")
                 .email("nuwaraeliya@lantinghotel.com")
-                .image("https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?q=80&w=1200&h=600&fit=crop")
+                .image("/hotels/sheyu.jpg")
                 .build();
         hotelRepository.save(NuwaraEliyaTeaBungalow);
 
@@ -256,7 +258,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .pricePerNight(cny(13500.00))
                 .roomSize(550)
                 .roomStatus(RoomStatus.AVAILABLE)
-                .image("https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?q=80&w=600&h=400&fit=crop")
+                .image("/rooms/room-201.jpg")
                 .amenities(premiumAmenities)
                 .build();
         roomRepository.save(galle2);
@@ -318,6 +320,20 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .build();
         roomRepository.save(ella2);
 
+        Room ella3 = Room.builder()
+                .hotel(EllaLodge)
+                .category(presidentialSuite)
+                .roomNumber("303")
+                .floorNumber(3)
+                .capacity(4)
+                .pricePerNight(cny(52000.00))
+                .roomSize(1200)
+                .roomStatus(RoomStatus.AVAILABLE)
+                .image("/hotels/xuguang-303.jpg")
+                .amenities(premiumAmenities)
+                .build();
+        roomRepository.save(ella3);
+
         // Negombo Rooms
         Room negombo1 = Room.builder()
                 .hotel(NegomboHotel)
@@ -332,6 +348,20 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .amenities(premiumAmenities)
                 .build();
         roomRepository.save(negombo1);
+
+        Room negombo2 = Room.builder()
+                .hotel(NegomboHotel)
+                .category(standard)
+                .roomNumber("303")
+                .floorNumber(3)
+                .capacity(2)
+                .pricePerNight(cny(12800.00))
+                .roomSize(380)
+                .roomStatus(RoomStatus.AVAILABLE)
+                .image("/hotels/yujian-303.jpg")
+                .amenities(standardAmenities)
+                .build();
+        roomRepository.save(negombo2);
 
         // Kandy Rooms
         Room kandy1 = Room.builder()
@@ -348,6 +378,20 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .build();
         roomRepository.save(kandy1);
 
+        Room kandy2 = Room.builder()
+                .hotel(KandyHotel)
+                .category(superiorSuite)
+                .roomNumber("303")
+                .floorNumber(3)
+                .capacity(3)
+                .pricePerNight(cny(39200.00))
+                .roomSize(650)
+                .roomStatus(RoomStatus.AVAILABLE)
+                .image("/hotels/lixiangzhi-303.jpg")
+                .amenities(premiumAmenities)
+                .build();
+        roomRepository.save(kandy2);
+
         // Weligama Rooms
         Room weligama1 = Room.builder()
                 .hotel(WeligamaHotel)
@@ -358,10 +402,24 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .pricePerNight(cny(13900.00))
                 .roomSize(600)
                 .roomStatus(RoomStatus.AVAILABLE)
-                .image("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=600&h=400&fit=crop")
+                .image("/hotels/jiwusuo-w102.jpg")
                 .amenities(premiumAmenities)
                 .build();
         roomRepository.save(weligama1);
+
+        Room weligama2 = Room.builder()
+                .hotel(WeligamaHotel)
+                .category(standard)
+                .roomNumber("W-202")
+                .floorNumber(2)
+                .capacity(2)
+                .pricePerNight(cny(12000.00))
+                .roomSize(360)
+                .roomStatus(RoomStatus.AVAILABLE)
+                .image("/hotels/jiwusuo-w202.jpg")
+                .amenities(standardAmenities)
+                .build();
+        roomRepository.save(weligama2);
 
         // Sigiriya Rooms
         Room sigiriya1 = Room.builder()
@@ -416,7 +474,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .pricePerNight(cny(12800.00))
                 .roomSize(520)
                 .roomStatus(RoomStatus.AVAILABLE)
-                .image("https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?q=80&w=600&h=400&fit=crop")
+                .image("/hotels/qike-deluxe.jpg")
                 .amenities(premiumAmenities)
                 .build();
         roomRepository.save(bentota1);
@@ -578,14 +636,14 @@ public class DatabaseSeeder implements CommandLineRunner {
     }
 
     private void seedStaff() {
-        Hotel galle = hotelRepository.findByHotelName("Dambulla Rock Heritage Hotel").orElse(null);
-        Hotel ella = hotelRepository.findByHotelName("Ella Terracotta Mountain Lodge").orElse(null);
-        Hotel negombo = hotelRepository.findByHotelName("Haputale Cloudline Grand").orElse(null);
-        Hotel kandy = hotelRepository.findByHotelName("The Kandy Lakeview Manor").orElse(null);
-        Hotel weligama = hotelRepository.findByHotelName("Anuradhapura Sacred Grove Hotel").orElse(null);
-        Hotel sigiriya = hotelRepository.findByHotelName("Sigiriya Heritage Lodge").orElse(null);
-        Hotel bentota = hotelRepository.findByHotelName("Matale Spice Garden Manor").orElse(null);
-        Hotel nuwara = hotelRepository.findByHotelName("Nuwara Eliya Tea Bungalow").orElse(null);
+        Hotel galle = hotelRepository.findByHotelName("Weimingsong Pudong").orElse(null);
+        Hotel ella = hotelRepository.findByHotelName("Xuguang Nanshan").orElse(null);
+        Hotel negombo = hotelRepository.findByHotelName("Yujian Wuchang").orElse(null);
+        Hotel kandy = hotelRepository.findByHotelName("Lixiangzhi Lixia").orElse(null);
+        Hotel weligama = hotelRepository.findByHotelName("Jiwusuo Shinan").orElse(null);
+        Hotel sigiriya = hotelRepository.findByHotelName("Heguangli Dongcheng").orElse(null);
+        Hotel bentota = hotelRepository.findByHotelName("Qike Haizhu").orElse(null);
+        Hotel nuwara = hotelRepository.findByHotelName("Sheyu Shangcheng").orElse(null);
 
         // galle staff
         if (galle != null) {

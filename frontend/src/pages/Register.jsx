@@ -141,7 +141,7 @@ const Register = () => {
                 name="phone"
                 value={formData.phone}
                 onChange={handleInputChange}
-                placeholder="+94 77 123 4567"
+                placeholder="+86 138 1234 5678"
                 className="w-full bg-transparent border-none text-xs font-semibold focus:outline-none placeholder-gray-400"
               />
             </div>

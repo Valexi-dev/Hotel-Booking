@@ -61,7 +61,7 @@ const Footer = () => {
             </li>
             <li className="flex items-center gap-3">
               <Phone className="w-5 h-5 text-primary-light shrink-0" />
-              <span>+94 11 555 7722</span>
+              <span>+86 21 6888 7722</span>
             </li>
             <li className="flex items-center gap-3">
               <Mail className="w-5 h-5 text-primary-light shrink-0" />

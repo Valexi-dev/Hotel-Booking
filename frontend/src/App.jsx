@@ -38,7 +38,7 @@ const Contact = () => {
     <div className="max-w-4xl mx-auto px-6 py-20 text-center flex flex-col gap-4">
       <h1 className="font-serif text-4xl font-bold text-gray-900">{t('contact.title')}</h1>
       <p className="text-sm text-gray-500 leading-relaxed">
-        {t('contact.desc')} <span className="font-bold text-primary">+94 11 555 7722</span>
+        {t('contact.desc')} <span className="font-bold text-primary">+86 21 6888 7722</span>
       </p>
       <p className="text-xs text-gray-400">{t('contact.hours')}</p>
     </div>

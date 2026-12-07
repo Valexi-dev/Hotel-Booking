@@ -4,6 +4,7 @@ import api from '../services/api';
 import { Search, MapPin, Calendar, Users, Star, ArrowRight, Wifi, Shield, Dumbbell, Coffee } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useLanguage } from '../context/LanguageContext';
+import heroImage from '../assets/hero-lobby.jpg';
 
 const Home = () => {
   const navigate = useNavigate();
@@ -22,8 +23,20 @@ const Home = () => {
   const fetchHotels = async (params = {}) => {
     setLoading(true);
     try {
-      const res = await api.get('/hotels', { params });
-      setHotels(res.data);
+      const res = await api.get('/hotels');
+      const allHotels = res.data || [];
+      const city = (params.city || '').trim().toLowerCase();
+      const keyword = (params.search || '').trim().toLowerCase();
+
+      const filtered = allHotels.filter((hotel) => {
+        const cityValues = [hotel.city, hotel.country, tData(hotel.city), tData(hotel.country)];
+        const nameValues = [hotel.hotelName, tData(hotel.hotelName)];
+        const matchesCity = !city || cityValues.some((value) => value && String(value).toLowerCase().includes(city));
+        const matchesName = !keyword || nameValues.some((value) => value && String(value).toLowerCase().includes(keyword));
+        return matchesCity && matchesName;
+      });
+
+      setHotels(filtered);
     } catch (err) {
       console.error('Error fetching hotels:', err);
     } finally {
@@ -59,7 +72,7 @@ const Home = () => {
         <div
           className="absolute inset-0 bg-cover bg-center transition-transform duration-[8000ms] scale-105"
           style={{
-            backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.35), rgba(0,0,0,0.55)), url('https://images.unsplash.com/photo-1540541338287-41700207dee6?q=80&w=1800&h=1000&fit=crop')`
+            backgroundImage: `linear-gradient(to bottom, rgba(0,0,0,0.35), rgba(0,0,0,0.55)), url('${heroImage}')`
           }}
         />
 
