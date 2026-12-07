@@ -38,7 +38,7 @@ export const translations = {
     'footer.signIn': 'Sign In',
     'footer.createAccount': 'Create Account',
     'footer.reservations': 'Reservations',
-    'footer.address': '88 Hill Crest Road, Kandy 20000, Sri Lanka',
+    'footer.address': 'No. 6277 Jiqing Road, Licheng District, Jinan, Shandong, China',
     'footer.newsletter': 'Newsletter',
     'footer.newsletterDesc':
       'Subscribe to receive seasonal promotional offers and exclusive member discounts.',
@@ -479,7 +479,7 @@ export const translations = {
     'footer.signIn': '登录',
     'footer.createAccount': '创建账号',
     'footer.reservations': '预订联系',
-    'footer.address': '斯里兰卡康提 20000，山脊路 88 号',
+    'footer.address': '山东省济南市历城区济青路6277号',
     'footer.newsletter': '订阅资讯',
     'footer.newsletterDesc': '订阅即可获取季节优惠与会员专属折扣。',
     'footer.emailPlaceholder': '请输入您的邮箱地址',
