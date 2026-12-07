@@ -136,7 +136,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .city("Shanghai")
                 .country("Pudong New Area")
                 .starRating(4.9)
-                .contactNumber("+86 21 6088 3721")
+                .contactNumber("+86 138 1688 3721")
                 .email("dambulla@lantinghotel.com")
                 .image("/hotels/weimingsong.jpg")
                 .build();
@@ -149,7 +149,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .city("Shenzhen")
                 .country("Nanshan District")
                 .starRating(4.8)
-                .contactNumber("+86 755 8266 5390")
+                .contactNumber("+86 139 2688 5390")
                 .email("ella@lantinghotel.com")
                 .image("/hotels/xuguang.jpg")
                 .build();
@@ -162,7 +162,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .city("Wuhan")
                 .country("Wuchang District")
                 .starRating(4.7)
-                .contactNumber("+86 27 8755 6412")
+                .contactNumber("+86 137 8755 6412")
                 .email("haputale@lantinghotel.com")
                 .image("/hotels/yujian.jpg")
                 .build();
@@ -175,7 +175,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .city("Jinan")
                 .country("Lixia District")
                 .starRating(4.8)
-                .contactNumber("+86 531 8166 2048")
+                .contactNumber("+86 136 8166 2048")
                 .email("kandy@lantinghotel.com")
                 .image("/hotels/lixiangzhi.jpg")
                 .build();
@@ -188,7 +188,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .city("Qingdao")
                 .country("Shinan District")
                 .starRating(4.7)
-                .contactNumber("+86 532 8577 3196")
+                .contactNumber("+86 135 8577 3196")
                 .email("anuradhapura@lantinghotel.com")
                 .image("/hotels/jiwusuo.png")
                 .build();
@@ -201,7 +201,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .city("Beijing")
                 .country("Dongcheng District")
                 .starRating(4.9)
-                .contactNumber("+86 10 6522 8847")
+                .contactNumber("+86 138 6522 8847")
                 .email("sigiriya@lantinghotel.com")
                 .image("/hotels/heguangli.jpg")
                 .build();
@@ -214,7 +214,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .city("Guangzhou")
                 .country("Haizhu District")
                 .starRating(4.8)
-                .contactNumber("+86 20 3866 7521")
+                .contactNumber("+86 139 3866 7521")
                 .email("matale@lantinghotel.com")
                 .image("/hotels/qike.jpg")
                 .build();
@@ -227,7 +227,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .city("Hangzhou")
                 .country("Shangcheng District")
                 .starRating(4.9)
-                .contactNumber("+86 571 8699 4230")
+                .contactNumber("+86 137 8699 4230")
                 .email("nuwaraeliya@lantinghotel.com")
                 .image("/hotels/sheyu.jpg")
                 .build();
