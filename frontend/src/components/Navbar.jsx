@@ -51,7 +51,7 @@ import { AnimatePresence, motion } from 'framer-motion';
         <Link to="/" className="flex items-center gap-2 group">
           <Landmark className="w-8 h-8 text-primary group-hover:text-secondary transition-colors duration-300" />
           <div>
-            <span className="font-serif text-2xl font-bold tracking-wide text-primary">EMERALD</span>
+            <span className="font-serif text-xl font-bold tracking-wide text-primary">{t('brand.name')}</span>
             <span className="block text-[9px] uppercase tracking-[0.25em] font-medium text-secondary">{t('brand.sub')}</span>
           </div>
         </Link>

@@ -1,6 +1,6 @@
-# Emerald Resorts & Spa — 酒店预订与度假村管理系统
+# 澜庭酒店 LANTING HOTEL — 酒店预订管理系统
 
-一套面向企业级场景的精品酒店预订与度假村管理系统，基于 **Spring Boot 3（Java 21）**、**React（Vite + Tailwind CSS）** 与 **MySQL** 构建。
+一套面向企业级场景的精品酒店预订管理系统，基于 **Spring Boot 3（Java 21）**、**React（Vite + Tailwind CSS）** 与 **MySQL** 构建。
 
 系统采用高端奢华品牌视觉风格（深祖母绿 `#0F6E5C` / 暖陶土 `#C2703D`、Playfair 衬线字体、玻璃拟态与 Framer Motion 过渡动画），适用于高端酒店品牌。
 

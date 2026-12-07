@@ -188,7 +188,7 @@ const HotelDetail = () => {
     'Smart LED TV',
     'Gourmet Mini Bar',
     'Valet Parking',
-    'Private Beach Access',
+    'Private Garden Access',
     '24/7 Fitness Center',
   ];
 

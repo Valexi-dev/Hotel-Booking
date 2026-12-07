@@ -108,34 +108,34 @@ public class DatabaseSeeder implements CommandLineRunner {
 
         // 2. Seed Room Categories
         RoomCategory standard = roomCategoryRepository.save(RoomCategory.builder().categoryName("Standard Room").description("Classic comfort with modern touches, suitable for couples.").build());
-        RoomCategory deluxe = roomCategoryRepository.save(RoomCategory.builder().categoryName("Deluxe Room").description("Spacious layouts, ocean or mountain views, premium linens.").build());
+        RoomCategory deluxe = roomCategoryRepository.save(RoomCategory.builder().categoryName("Deluxe Room").description("Spacious layouts, garden or mountain views, premium linens.").build());
         RoomCategory family = roomCategoryRepository.save(RoomCategory.builder().categoryName("Family Suite").description("Separate living spaces and multiple beds, built for families.").build());
         RoomCategory suite = roomCategoryRepository.save(RoomCategory.builder().categoryName("Executive Suite").description("Luxury living areas, workspace, panoramic views, marble bathrooms.").build());
         RoomCategory luxurySuite = roomCategoryRepository.save(RoomCategory.builder().categoryName("Presidential Penthouse").description("The pinnacle of luxury. Private plunge pool, 24/7 butler service, private dining room.").build());
 
-        // 3. Seed Amenities (Replacing Spa with Private Beach Access)
+        // 3. Seed Amenities (Replacing Spa with Private Garden Access)
         Amenity wifi = amenityRepository.save(Amenity.builder().amenityName("High-Speed WiFi").build());
         Amenity pool = amenityRepository.save(Amenity.builder().amenityName("Infinity Pool Access").build());
         Amenity ac = amenityRepository.save(Amenity.builder().amenityName("Climate Control A/C").build());
         Amenity tv = amenityRepository.save(Amenity.builder().amenityName("Smart LED TV").build());
         Amenity minibar = amenityRepository.save(Amenity.builder().amenityName("Gourmet Mini Bar").build());
         Amenity parking = amenityRepository.save(Amenity.builder().amenityName("Valet Parking").build());
-        Amenity beach = amenityRepository.save(Amenity.builder().amenityName("Private Beach Access").build());
+        Amenity garden = amenityRepository.save(Amenity.builder().amenityName("Private Garden Access").build());
         Amenity gym = amenityRepository.save(Amenity.builder().amenityName("24/7 Fitness Center").build());
 
-        Set<Amenity> premiumAmenities = new HashSet<>(Arrays.asList(wifi, pool, ac, tv, minibar, parking, beach, gym));
+        Set<Amenity> premiumAmenities = new HashSet<>(Arrays.asList(wifi, pool, ac, tv, minibar, parking, garden, gym));
         Set<Amenity> standardAmenities = new HashSet<>(Arrays.asList(wifi, ac, tv, gym));
 
         // 4. Seed Sri Lankan Hotels (5 Hotels, NO Spas, High-Quality Images)
         Hotel GalleFortResort = Hotel.builder()
-                .hotelName("Lighthouse Heritage Hotel Galle")
-                .description("Nestled inside the historic Galle Fort, this luxury boutique resort merges colonial architecture with modern 5-star comfort. Enjoy infinity pool access overlooking the Indian Ocean and dining at our lighthouse terrace restaurant.")
-                .address("24 Lighthouse Street, Galle Fort")
-                .city("Galle")
+                .hotelName("Dambulla Rock Heritage Hotel")
+                .description("Set beside the ancient Dambulla Cave Temple, this heritage hotel blends colonial architecture with modern 5-star comfort. Enjoy an infinity pool overlooking paddy fields and seasonal dining at our garden terrace restaurant.")
+                .address("Temple Road, Dambulla 21100")
+                .city("Dambulla")
                 .country("Sri Lanka")
                 .starRating(4.9)
-                .contactNumber("+94 91 555 7722")
-                .email("galle@emeraldresorts.lk")
+                .contactNumber("+94 66 555 7722")
+                .email("dambulla@lantinghotel.com")
                 .image("https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=1200&h=600&fit=crop")
                 .build();
         hotelRepository.save(GalleFortResort);
@@ -148,20 +148,20 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .country("Sri Lanka")
                 .starRating(4.8)
                 .contactNumber("+94 57 555 4844")
-                .email("ella@emeraldresorts.lk")
+                .email("ella@lantinghotel.com")
                 .image("https://images.unsplash.com/photo-1544644181-1484b3fdfc62?q=80&w=1200&h=600&fit=crop")
                 .build();
         hotelRepository.save(EllaLodge);
 
         Hotel NegomboHotel = Hotel.builder()
-                .hotelName("Royal Golden Sands Negombo")
-                .description("Overlooking the golden beaches of Negombo, this art-deco oceanfront resort offers a private beach, a luxury fitness center, and Michelin-star Sri Lankan seafood dining.")
-                .address("320 Lewis Place")
-                .city("Negombo")
+                .hotelName("Haputale Cloudline Grand")
+                .description("Perched above the misty tea hills of Haputale, this art-deco highland hotel offers private garden terraces, a luxury fitness center, and Michelin-star Sri Lankan mountain cuisine.")
+                .address("Estate Road, Haputale 90160")
+                .city("Haputale")
                 .country("Sri Lanka")
                 .starRating(4.7)
-                .contactNumber("+94 31 555 3200")
-                .email("negombo@emeraldresorts.lk")
+                .contactNumber("+94 57 555 3200")
+                .email("haputale@lantinghotel.com")
                 .image("https://images.unsplash.com/photo-1439066615861-d1af74d74000?q=80&w=1200&h=600&fit=crop")
                 .build();
         hotelRepository.save(NegomboHotel);
@@ -174,20 +174,20 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .country("Sri Lanka")
                 .starRating(4.8)
                 .contactNumber("+94 81 555 1010")
-                .email("kandy@emeraldresorts.lk")
+                .email("kandy@lantinghotel.com")
                 .image("https://images.unsplash.com/photo-1583037189850-1921ae7c6c22?q=80&w=1200&h=600&fit=crop")
                 .build();
         hotelRepository.save(KandyHotel);
 
         Hotel WeligamaHotel = Hotel.builder()
-                .hotelName("The Weligama Bay Pavilion")
-                .description("A modern beachfront villa resort on Weligama Bay, designed for surfing enthusiasts and luxury travelers. Featuring private plunge pools, beachside lounges, and fresh organic dining.")
-                .address("45 Matara Road, Weligama")
-                .city("Weligama")
+                .hotelName("Anuradhapura Sacred Grove Hotel")
+                .description("A modern garden retreat in the sacred city of Anuradhapura, designed for culture seekers and luxury travelers. Featuring private plunge pools, courtyard lounges, and fresh organic dining.")
+                .address("Sacred City Road, Anuradhapura 50000")
+                .city("Anuradhapura")
                 .country("Sri Lanka")
                 .starRating(4.7)
-                .contactNumber("+94 41 555 9090")
-                .email("weligama@emeraldresorts.lk")
+                .contactNumber("+94 25 555 9090")
+                .email("anuradhapura@lantinghotel.com")
                 .image("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1200&h=600&fit=crop")
                 .build();
         hotelRepository.save(WeligamaHotel);
@@ -200,33 +200,33 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .country("Sri Lanka")
                 .starRating(4.9)
                 .contactNumber("+94 66 555 4321")
-                .email("sigiriya@emeraldresorts.lk")
+                .email("sigiriya@lantinghotel.com")
                 .image("https://images.unsplash.com/photo-1596436889106-be35e843f974?q=80&w=1200&h=600&fit=crop")
                 .build();
         hotelRepository.save(SigiriyaHeritageResort);
 
         Hotel BentotaBeachfrontVilla = Hotel.builder()
-                .hotelName("Bentota Beachfront Villa")
-                .description("Located on the pristine peninsula of Bentota, this high-end boutique villa offers direct private beach access, a river safari launch dock, and oceanfront suites.")
-                .address("110 Galle Road, Bentota")
-                .city("Bentota")
+                .hotelName("Matale Spice Garden Manor")
+                .description("Surrounded by the spice gardens of Matale, this high-end boutique manor offers private garden access, a river trekking launch point, and valley-view suites.")
+                .address("Spice Garden Road, Matale 21000")
+                .city("Matale")
                 .country("Sri Lanka")
                 .starRating(4.8)
-                .contactNumber("+94 34 555 8899")
-                .email("bentota@emeraldresorts.lk")
+                .contactNumber("+94 66 555 8899")
+                .email("matale@lantinghotel.com")
                 .image("https://images.unsplash.com/photo-1540541338287-41700207dee6?q=80&w=1200&h=600&fit=crop")
                 .build();
         hotelRepository.save(BentotaBeachfrontVilla);
 
         Hotel NuwaraEliyaTeaBungalow = Hotel.builder()
                 .hotelName("Nuwara Eliya Tea Bungalow")
-                .description("A restored 19th-century colonial tea planter's bungalow set amid rolling emerald tea gardens. Features wood fireplaces, private golf course access, and organic tea estate tours.")
+                .description("A restored 19th-century colonial tea planter's bungalow set amid rolling verdant tea gardens. Features wood fireplaces, private golf course access, and organic tea estate tours.")
                 .address("44 Hakgala Road")
                 .city("Nuwara Eliya")
                 .country("Sri Lanka")
                 .starRating(4.9)
                 .contactNumber("+94 52 555 1212")
-                .email("nuwaraeliya@emeraldresorts.lk")
+                .email("nuwaraeliya@lantinghotel.com")
                 .image("https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?q=80&w=1200&h=600&fit=crop")
                 .build();
         hotelRepository.save(NuwaraEliyaTeaBungalow);
@@ -556,7 +556,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .user(customer1)
                 .hotel(GalleFortResort)
                 .rating(5)
-                .comment("Absolute paradise! The colonial architecture of Galle Fort and the ocean breeze are out of this world. Highly recommend the Deluxe Room!")
+                .comment("Absolute paradise! The colonial architecture of Dambulla and the misty hills are out of this world. Highly recommend the Deluxe Room!")
                 .build();
         reviewRepository.save(rev1);
 
@@ -564,7 +564,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .user(customer2)
                 .hotel(NegomboHotel)
                 .rating(4)
-                .comment("Excellent dining services and gorgeous golden sands beach. Room service was slightly slow on Friday night, but overall a premium stay.")
+                .comment("Excellent dining services and gorgeous garden views. Room service was slightly slow on Friday night, but overall a premium stay.")
                 .build();
         reviewRepository.save(rev2);
 
@@ -578,13 +578,13 @@ public class DatabaseSeeder implements CommandLineRunner {
     }
 
     private void seedStaff() {
-        Hotel galle = hotelRepository.findByHotelName("Lighthouse Heritage Hotel Galle").orElse(null);
+        Hotel galle = hotelRepository.findByHotelName("Dambulla Rock Heritage Hotel").orElse(null);
         Hotel ella = hotelRepository.findByHotelName("Ella Terracotta Mountain Lodge").orElse(null);
-        Hotel negombo = hotelRepository.findByHotelName("Royal Golden Sands Negombo").orElse(null);
+        Hotel negombo = hotelRepository.findByHotelName("Haputale Cloudline Grand").orElse(null);
         Hotel kandy = hotelRepository.findByHotelName("The Kandy Lakeview Manor").orElse(null);
-        Hotel weligama = hotelRepository.findByHotelName("The Weligama Bay Pavilion").orElse(null);
+        Hotel weligama = hotelRepository.findByHotelName("Anuradhapura Sacred Grove Hotel").orElse(null);
         Hotel sigiriya = hotelRepository.findByHotelName("Sigiriya Heritage Lodge").orElse(null);
-        Hotel bentota = hotelRepository.findByHotelName("Bentota Beachfront Villa").orElse(null);
+        Hotel bentota = hotelRepository.findByHotelName("Matale Spice Garden Manor").orElse(null);
         Hotel nuwara = hotelRepository.findByHotelName("Nuwara Eliya Tea Bungalow").orElse(null);
 
         // galle staff

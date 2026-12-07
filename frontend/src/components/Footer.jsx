@@ -25,7 +25,7 @@ const Footer = () => {
           <Link to="/" className="flex items-center gap-2 group">
             <Landmark className="w-8 h-8 text-primary-light" />
             <div>
-              <span className="font-serif text-2xl font-bold tracking-wide text-white">EMERALD</span>
+              <span className="font-serif text-2xl font-bold tracking-wide text-white">{t('brand.name')}</span>
               <span className="block text-[9px] uppercase tracking-[0.25em] font-medium text-secondary">{t('brand.sub')}</span>
             </div>
           </Link>
@@ -65,7 +65,7 @@ const Footer = () => {
             </li>
             <li className="flex items-center gap-3">
               <Mail className="w-5 h-5 text-primary-light shrink-0" />
-              <a href="mailto:reservations@emeraldresorts.lk" className="hover:text-white transition">reservations@emeraldresorts.lk</a>
+              <a href="mailto:reservations@lantinghotel.com" className="hover:text-white transition">reservations@lantinghotel.com</a>
             </li>
           </ul>
         </div>
