@@ -20,17 +20,32 @@ public class Hotel {
     @Column(name = "hotel_name", nullable = false, length = 100)
     private String hotelName;
 
+    @Column(name = "hotel_name_zh", length = 100)
+    private String hotelNameZh;
+
     @Column(columnDefinition = "TEXT")
     private String description;
+
+    @Column(name = "description_zh", columnDefinition = "TEXT")
+    private String descriptionZh;
 
     @Column(nullable = false, length = 255)
     private String address;
 
+    @Column(name = "address_zh", length = 255)
+    private String addressZh;
+
     @Column(nullable = false, length = 100)
     private String city;
 
+    @Column(name = "city_zh", length = 100)
+    private String cityZh;
+
     @Column(nullable = false, length = 100)
     private String country;
+
+    @Column(name = "country_zh", length = 100)
+    private String countryZh;
 
     @Column(name = "star_rating")
     private Double starRating;

@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 const StaffDashboard = () => {
   const { showToast } = useNotifications();
-  const { t, tData } = useLanguage();
+  const { t, tData, hotelField } = useLanguage();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -162,7 +162,7 @@ const StaffDashboard = () => {
                 </div>
                 <div>
                   <h4 className="font-serif text-lg font-bold text-gray-900">{b.userName}</h4>
-                  <span className="text-xs text-gray-400">{b.userEmail} &bull; {t('detail.room', { number: b.roomNumber })} ({tData(b.hotelName)})</span>
+                  <span className="text-xs text-gray-400">{b.userEmail} &bull; {t('detail.room', { number: b.roomNumber })} ({hotelField(b, 'hotelName')})</span>
                   <div className="flex gap-4 text-[10px] font-bold text-gray-500 mt-2">
                     <span>{t('staff.in', { date: b.checkInDate })}</span>
                     <span>{t('staff.out', { date: b.checkOutDate })}</span>

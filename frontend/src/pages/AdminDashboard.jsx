@@ -16,7 +16,7 @@ const COLORS = ['#0F6E5C', '#C2703D', '#D4AF37', '#9A5328'];
 
 const AdminDashboard = () => {
   const { showToast } = useNotifications();
-  const { t, tData } = useLanguage();
+  const { t, tData, hotelField } = useLanguage();
   const [activeTab, setActiveTab] = useState('overview');
   const [analytics, setAnalytics] = useState(null);
   const [loadingAnalytics, setLoadingAnalytics] = useState(true);
@@ -33,7 +33,8 @@ const AdminDashboard = () => {
   const [editEntity, setEditEntity] = useState(null);
 
   // Form states
-  const [hotelForm, setHotelForm] = useState({ hotelName: '', description: '', address: '', city: '', country: '', starRating: 5, contactNumber: '', email: '', image: '' });
+  const [hotelLangTab, setHotelLangTab] = useState('zh');
+  const [hotelForm, setHotelForm] = useState({ hotelName: '', hotelNameZh: '', description: '', descriptionZh: '', address: '', addressZh: '', city: '', cityZh: '', country: '', countryZh: '', starRating: 5, contactNumber: '', email: '', image: '' });
   const [roomForm, setRoomForm] = useState({ hotelId: '', categoryId: '', roomNumber: '', floorNumber: 1, capacity: 2, pricePerNight: 300, roomSize: 300, image: '', roomStatus: 'AVAILABLE' });
   const [staffForm, setStaffForm] = useState({ firstName: '', lastName: '', email: '', role: '', salary: '', assignedHotelId: '' });
   const [promoForm, setPromoForm] = useState({ title: '', discountPercentage: 10, startDate: '', endDate: '', status: 'ACTIVE' });
@@ -85,12 +86,17 @@ const AdminDashboard = () => {
   // CRUD Submissions
   const handleHotelSubmit = async (e) => {
     e.preventDefault();
+    const payload = { ...hotelForm };
+    // Base (English) columns are NOT NULL, so fall back to the Chinese values when they are blank.
+    ['hotelName', 'description', 'address', 'city', 'country'].forEach((field) => {
+      if (!payload[field]) payload[field] = payload[`${field}Zh`] || '';
+    });
     try {
       if (editEntity) {
-        await api.put(`/hotels/${editEntity.hotelId}`, hotelForm);
+        await api.put(`/hotels/${editEntity.hotelId}`, payload);
         showToast(t('admin.toast.hotelUpdated'), 'success');
       } else {
-        await api.post('/hotels', hotelForm);
+        await api.post('/hotels', payload);
         showToast(t('admin.toast.hotelCreated'), 'success');
       }
       setShowModal(null);
@@ -201,10 +207,19 @@ const AdminDashboard = () => {
   // Open modals with pre-fill
   const openHotelModal = (hotel = null) => {
     setEditEntity(hotel);
+    setHotelLangTab('zh');
     if (hotel) {
-      setHotelForm({ ...hotel });
+      setHotelForm({
+        ...hotel,
+        // Prefill Chinese inputs with the stored Chinese values (or the seeded translation).
+        hotelNameZh: hotel.hotelNameZh || hotelField(hotel, 'hotelName'),
+        descriptionZh: hotel.descriptionZh || hotelField(hotel, 'description'),
+        addressZh: hotel.addressZh || hotelField(hotel, 'address'),
+        cityZh: hotel.cityZh || hotelField(hotel, 'city'),
+        countryZh: hotel.countryZh || hotelField(hotel, 'country'),
+      });
     } else {
-      setHotelForm({ hotelName: '', description: '', address: '', city: '', country: '', starRating: 5, contactNumber: '', email: '', image: '' });
+      setHotelForm({ hotelName: '', hotelNameZh: '', description: '', descriptionZh: '', address: '', addressZh: '', city: '', cityZh: '', country: '', countryZh: '', starRating: 5, contactNumber: '', email: '', image: '' });
     }
     setShowModal('hotel');
   };
@@ -415,9 +430,9 @@ const AdminDashboard = () => {
                   <tr key={h.hotelId} className="border-b border-gray-50 hover:bg-gray-50 transition">
                     <td className="p-4 font-bold text-gray-800 flex items-center gap-3">
                       <img src={h.image} alt={h.hotelName} className="w-10 h-10 object-cover rounded-xl" />
-                      <span>{tData(h.hotelName)}</span>
+                      <span>{hotelField(h, 'hotelName')}</span>
                     </td>
-                    <td className="p-4 text-gray-500">{tData(h.city)}, {tData(h.country)}</td>
+                    <td className="p-4 text-gray-500">{hotelField(h, 'city')}, {hotelField(h, 'country')}</td>
                     <td className="p-4 font-bold text-accent-gold flex items-center gap-1"><Star className="w-3.5 h-3.5 fill-accent-gold" /> {h.starRating}</td>
                     <td className="p-4 text-gray-500">{h.contactNumber}</td>
                     <td className="p-4 text-right">
@@ -616,28 +631,75 @@ const AdminDashboard = () => {
               {/* HOTEL MODAL FORM */}
               {showModal === 'hotel' && (
                 <form onSubmit={handleHotelSubmit} className="flex flex-col gap-4">
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[9px] uppercase font-bold text-gray-400">{t('admin.form.hotelName')}</label>
-                    <input type="text" required value={hotelForm.hotelName} onChange={(e) => setHotelForm(prev => ({ ...prev, hotelName: e.target.value }))} className="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl" />
+                  {/* Language tabs: Chinese is the primary page, English is auxiliary */}
+                  <div className="flex gap-2 p-1 bg-gray-50 rounded-xl">
+                    <button
+                      type="button"
+                      onClick={() => setHotelLangTab('zh')}
+                      className={`flex-1 py-2 rounded-lg font-bold transition ${hotelLangTab === 'zh' ? 'bg-primary text-white shadow' : 'text-gray-500 hover:bg-gray-100'}`}
+                    >
+                      中文
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHotelLangTab('en')}
+                      className={`flex-1 py-2 rounded-lg font-bold transition ${hotelLangTab === 'en' ? 'bg-primary text-white shadow' : 'text-gray-500 hover:bg-gray-100'}`}
+                    >
+                      English
+                    </button>
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[9px] uppercase font-bold text-gray-400">{t('admin.form.description')}</label>
-                    <textarea rows="3" value={hotelForm.description} onChange={(e) => setHotelForm(prev => ({ ...prev, description: e.target.value }))} className="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl resize-none" />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="flex flex-col gap-1">
-                      <label className="text-[9px] uppercase font-bold text-gray-400">{t('admin.form.city')}</label>
-                      <input type="text" required value={hotelForm.city} onChange={(e) => setHotelForm(prev => ({ ...prev, city: e.target.value }))} className="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl" />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <label className="text-[9px] uppercase font-bold text-gray-400">{t('admin.form.country')}</label>
-                      <input type="text" required value={hotelForm.country} onChange={(e) => setHotelForm(prev => ({ ...prev, country: e.target.value }))} className="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl" />
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[9px] uppercase font-bold text-gray-400">{t('admin.form.address')}</label>
-                    <input type="text" required value={hotelForm.address} onChange={(e) => setHotelForm(prev => ({ ...prev, address: e.target.value }))} className="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl" />
-                  </div>
+
+                  {hotelLangTab === 'zh' ? (
+                    <>
+                      <div className="flex flex-col gap-1">
+                        <label className="text-[9px] uppercase font-bold text-gray-400">酒店名称</label>
+                        <input type="text" required value={hotelForm.hotelNameZh || ''} onChange={(e) => setHotelForm(prev => ({ ...prev, hotelNameZh: e.target.value }))} className="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl" />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="text-[9px] uppercase font-bold text-gray-400">描述</label>
+                        <textarea rows="3" value={hotelForm.descriptionZh || ''} onChange={(e) => setHotelForm(prev => ({ ...prev, descriptionZh: e.target.value }))} className="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl resize-none" />
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="flex flex-col gap-1">
+                          <label className="text-[9px] uppercase font-bold text-gray-400">城市</label>
+                          <input type="text" required value={hotelForm.cityZh || ''} onChange={(e) => setHotelForm(prev => ({ ...prev, cityZh: e.target.value }))} className="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl" />
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <label className="text-[9px] uppercase font-bold text-gray-400">国家/地区</label>
+                          <input type="text" required value={hotelForm.countryZh || ''} onChange={(e) => setHotelForm(prev => ({ ...prev, countryZh: e.target.value }))} className="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl" />
+                        </div>
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="text-[9px] uppercase font-bold text-gray-400">街道地址</label>
+                        <input type="text" required value={hotelForm.addressZh || ''} onChange={(e) => setHotelForm(prev => ({ ...prev, addressZh: e.target.value }))} className="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl" />
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex flex-col gap-1">
+                        <label className="text-[9px] uppercase font-bold text-gray-400">Hotel Name</label>
+                        <input type="text" value={hotelForm.hotelName || ''} onChange={(e) => setHotelForm(prev => ({ ...prev, hotelName: e.target.value }))} className="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl" />
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="text-[9px] uppercase font-bold text-gray-400">Description</label>
+                        <textarea rows="3" value={hotelForm.description || ''} onChange={(e) => setHotelForm(prev => ({ ...prev, description: e.target.value }))} className="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl resize-none" />
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="flex flex-col gap-1">
+                          <label className="text-[9px] uppercase font-bold text-gray-400">City</label>
+                          <input type="text" value={hotelForm.city || ''} onChange={(e) => setHotelForm(prev => ({ ...prev, city: e.target.value }))} className="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl" />
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <label className="text-[9px] uppercase font-bold text-gray-400">Country</label>
+                          <input type="text" value={hotelForm.country || ''} onChange={(e) => setHotelForm(prev => ({ ...prev, country: e.target.value }))} className="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl" />
+                        </div>
+                      </div>
+                      <div className="flex flex-col gap-1">
+                        <label className="text-[9px] uppercase font-bold text-gray-400">Street Address</label>
+                        <input type="text" value={hotelForm.address || ''} onChange={(e) => setHotelForm(prev => ({ ...prev, address: e.target.value }))} className="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl" />
+                      </div>
+                    </>
+                  )}
                   <div className="grid grid-cols-2 gap-4">
                     <div className="flex flex-col gap-1">
                       <label className="text-[9px] uppercase font-bold text-gray-400">{t('admin.form.starRating')}</label>
@@ -666,7 +728,7 @@ const AdminDashboard = () => {
                   <div className="flex flex-col gap-1">
                     <label className="text-[9px] uppercase font-bold text-gray-400">{t('admin.form.branch')}</label>
                     <select required value={roomForm.hotelId} onChange={(e) => setRoomForm(prev => ({ ...prev, hotelId: parseInt(e.target.value) }))} className="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl">
-                      {hotels.map(h => <option key={h.hotelId} value={h.hotelId}>{tData(h.hotelName)}</option>)}
+                      {hotels.map(h => <option key={h.hotelId} value={h.hotelId}>{hotelField(h, 'hotelName')}</option>)}
                     </select>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
@@ -754,7 +816,7 @@ const AdminDashboard = () => {
                   <div className="flex flex-col gap-1">
                     <label className="text-[9px] uppercase font-bold text-gray-400">{t('admin.form.assignedHotel')}</label>
                     <select required value={staffForm.assignedHotelId} onChange={(e) => setStaffForm(prev => ({ ...prev, assignedHotelId: parseInt(e.target.value) }))} className="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl">
-                      {hotels.map(h => <option key={h.hotelId} value={h.hotelId}>{tData(h.hotelName)}</option>)}
+                      {hotels.map(h => <option key={h.hotelId} value={h.hotelId}>{hotelField(h, 'hotelName')}</option>)}
                     </select>
                   </div>
                   <button type="submit" className="py-3 bg-primary text-white rounded-xl font-bold mt-2 hover:bg-primary-dark transition shadow">{t('admin.form.saveStaff')}</button>

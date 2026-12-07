@@ -15,6 +15,7 @@ public class RoomDTO {
     private Long roomId;
     private Long hotelId;
     private String hotelName;
+    private String hotelNameZh;
     private Long categoryId;
     private String categoryName;
     private String roomNumber;

@@ -51,6 +51,7 @@ public class DatabaseSeeder implements CommandLineRunner {
                 seedStaff();
                 log.info("Self-healed: Seeded multi-staff registry and login credentials for all 8 hotels.");
             }
+            backfillChineseHotelFields();
             log.info("Database already seeded. Skipping seeder.");
             return;
         }
@@ -232,6 +233,9 @@ public class DatabaseSeeder implements CommandLineRunner {
                 .image("/hotels/sheyu.jpg")
                 .build();
         hotelRepository.save(NuwaraEliyaTeaBungalow);
+
+        // Populate Chinese counterparts for the seeded hotels
+        backfillChineseHotelFields();
 
         // 5. Seed Rooms
         // Galle Rooms
@@ -694,6 +698,67 @@ public class DatabaseSeeder implements CommandLineRunner {
             saveStaffAndUser(Staff.builder().firstName("Thilan").lastName("Samarasinghe").email("thilan@resorts.com").role("Receptionist").salary(cny(140000.00)).assignedHotel(nuwara).build());
             saveStaffAndUser(Staff.builder().firstName("Chatura").lastName("de Silva").email("chatura@resorts.com").role("Housekeeper").salary(cny(48000.00)).assignedHotel(nuwara).build());
         }
+    }
+
+    /**
+     * Fill the *_zh columns for seeded hotels when they are still empty.
+     * Never overwrites values that an administrator has already edited.
+     */
+    private void backfillChineseHotelFields() {
+        for (Hotel hotel : hotelRepository.findAll()) {
+            if (hotel.getHotelNameZh() != null && !hotel.getHotelNameZh().isBlank()) {
+                continue;
+            }
+            String[] zh = chineseHotelContent(hotel.getHotelName());
+            if (zh == null) {
+                continue;
+            }
+            hotel.setHotelNameZh(zh[0]);
+            hotel.setDescriptionZh(zh[1]);
+            hotel.setAddressZh(zh[2]);
+            hotel.setCityZh(zh[3]);
+            hotel.setCountryZh(zh[4]);
+            hotelRepository.save(hotel);
+        }
+        log.info("Ensured Chinese hotel fields are populated.");
+    }
+
+    private String[] chineseHotelContent(String hotelName) {
+        return switch (hotelName) {
+            case "Weimingsong Pudong" -> new String[]{
+                    "浦东新区未名颂",
+                    "融合了Home的轻松自在和Hotel的专业品质，通过忠于内心的表达、别有巧思的设计、打破常规的细节和多元复合的业态，打造浸润式的生活场景。为有志阶层探索精彩世界提供源源不断的灵感和更多丰富的可能性。",
+                    "上海市浦东新区世纪大道1号", "上海", "浦东新区"};
+            case "Xuguang Nanshan" -> new String[]{
+                    "南山区序光",
+                    "坐拥完美的地理优势，具有独特的艺术品位，专注服务于对生活品质有追求的人群，凝聚内心宁静的力量",
+                    "深圳市南山区深南大道9037号", "深圳", "南山区"};
+            case "Yujian Wuchang" -> new String[]{
+                    "武昌区屿间",
+                    "脱离“澜”的水意象，用“屿”构建更普世的隔离感与专属感；“间”替代“隐”的含蓄，直接点明“物理与心理的双重距离”。名字自带空间坐标感，无需额外解释即可让人联想到“远离日常的精神岛屿”，契合当代人对“微度假”“轻避世”的需求。",
+                    "武汉市武昌区蛇山西山坡特1号", "武汉", "武昌区"};
+            case "Lixiangzhi Lixia" -> new String[]{
+                    "历下区里巷志",
+                    "本地主理人快闪店、屋顶露天电影、住客共创的城市漫游地图，是青年文化的活态档案馆",
+                    "济南市历下区趵突泉南路1号", "济南", "历下区"};
+            case "Jiwusuo Shinan" -> new String[]{
+                    "市南区集物所",
+                    "可试睡的新锐设计师家具、每月更换的主题展览、住客作品永久陈列墙，是永不落幕的生活美学提案现场。",
+                    "青岛市市南区莱阳路8号", "青岛", "市南区"};
+            case "Heguangli Dongcheng" -> new String[]{
+                    "东城区禾光里",
+                    "可采摘的有机菜园、父母与孩子共创的手作工坊、按年龄分层的自然探索路线，是滋养亲子关系的成长社区。",
+                    "北京市东城区东长安街", "北京", "东城区"};
+            case "Qike Haizhu" -> new String[]{
+                    "海珠区栖刻",
+                    "可按需切换的模块化空间、社区共享的深夜食堂、灵活租期的无忧退改服务，是城市游牧者的“即时归属支点”",
+                    "广州市海珠区阅江西路222号", "广州", "海珠区"};
+            case "Sheyu Shangcheng" -> new String[]{
+                    "上城区舍予",
+                    "主理人手写的在地生活指南、无菜单的家常餐桌、可带走的在地风物伴手礼，是反标准化的精神栖息地。",
+                    "杭州市上城区解放东路18号市民中心A座", "杭州", "上城区"};
+            default -> null;
+        };
     }
 
     private void saveStaffAndUser(Staff staff) {

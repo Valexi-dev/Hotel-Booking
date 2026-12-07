@@ -20,6 +20,7 @@ public class BookingDTO {
     private Long roomId;
     private String roomNumber;
     private String hotelName;
+    private String hotelNameZh;
     private Long hotelId;
     private LocalDate checkInDate;
     private LocalDate checkOutDate;

@@ -73,11 +73,24 @@ export const LanguageProvider = ({ children }) => {
     [lang, tData]
   );
 
+  // Resolve a bilingual hotel field (e.g. hotelName -> hotelNameZh).
+  // Chinese mode prefers the stored Chinese value, then falls back to the seeded translation map.
+  const hotelField = useCallback(
+    (hotel, field) => {
+      if (!hotel) return '';
+      if (lang === 'zh') {
+        return hotel[`${field}Zh`] || tData(hotel[field]) || hotel[field] || '';
+      }
+      return hotel[field] || '';
+    },
+    [lang, tData]
+  );
+
   const dateLocale = lang === 'zh' ? 'zh-CN' : 'en-US';
 
   return (
     <LanguageContext.Provider
-      value={{ lang, setLang, toggleLang, t, tData, translateNotification, dateLocale }}
+      value={{ lang, setLang, toggleLang, t, tData, hotelField, translateNotification, dateLocale }}
     >
       {children}
     </LanguageContext.Provider>

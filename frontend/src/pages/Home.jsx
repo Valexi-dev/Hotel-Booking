@@ -8,7 +8,7 @@ import heroImage from '../assets/hero-lobby.jpg';
 
 const Home = () => {
   const navigate = useNavigate();
-  const { t, tData } = useLanguage();
+  const { t, tData, hotelField } = useLanguage();
   const [hotels, setHotels] = useState([]);
   const [searchParams, setSearchParams] = useState({
     city: '',
@@ -29,8 +29,8 @@ const Home = () => {
       const keyword = (params.search || '').trim().toLowerCase();
 
       const filtered = allHotels.filter((hotel) => {
-        const cityValues = [hotel.city, hotel.country, tData(hotel.city), tData(hotel.country)];
-        const nameValues = [hotel.hotelName, tData(hotel.hotelName)];
+        const cityValues = [hotel.city, hotel.country, hotel.cityZh, hotel.countryZh, tData(hotel.city), tData(hotel.country)];
+        const nameValues = [hotel.hotelName, hotel.hotelNameZh, tData(hotel.hotelName)];
         const matchesCity = !city || cityValues.some((value) => value && String(value).toLowerCase().includes(city));
         const matchesName = !keyword || nameValues.some((value) => value && String(value).toLowerCase().includes(keyword));
         return matchesCity && matchesName;
@@ -210,7 +210,7 @@ const Home = () => {
                 <div className="relative h-64 w-full overflow-hidden">
                   <img
                     src={hotel.image || 'https://images.unsplash.com/photo-1566073771259-6a8506099945'}
-                    alt={hotel.hotelName}
+                    alt={hotelField(hotel, 'hotelName')}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
@@ -227,13 +227,13 @@ const Home = () => {
                   <div>
                     <span className="text-[10px] uppercase font-bold tracking-widest text-secondary flex items-center gap-1">
                       <MapPin className="w-3 h-3 text-secondary" />
-                      <span>{tData(hotel.city)}, {tData(hotel.country)}</span>
+                      <span>{hotelField(hotel, 'city')}, {hotelField(hotel, 'country')}</span>
                     </span>
                     <h3 className="font-serif text-xl font-bold mt-2 text-gray-900 group-hover:text-primary transition-colors">
-                      {tData(hotel.hotelName)}
+                      {hotelField(hotel, 'hotelName')}
                     </h3>
                     <p className="text-xs text-gray-500 leading-relaxed mt-2 line-clamp-3">
-                      {tData(hotel.description)}
+                      {hotelField(hotel, 'description')}
                     </p>
                   </div>
 
