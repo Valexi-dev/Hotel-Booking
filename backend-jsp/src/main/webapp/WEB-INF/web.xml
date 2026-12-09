@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <display-name>Luxury Hotel JSP Backend</display-name>
+
+    <listener>
+        <listener-class>com.luxury.hotel.config.DataSourceListener</listener-class>
+    </listener>
+
+    <filter>
+        <filter-name>corsFilter</filter-name>
+        <filter-class>com.luxury.hotel.filter.CorsFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>corsFilter</filter-name>
+        <url-pattern>/*</url-pattern>
+    </filter-mapping>
+
+    <filter>
+        <filter-name>jwtAuthFilter</filter-name>
+        <filter-class>com.luxury.hotel.filter.JwtAuthFilter</filter-class>
+    </filter>
+    <filter-mapping>
+        <filter-name>jwtAuthFilter</filter-name>
+        <url-pattern>/api/*</url-pattern>
+    </filter-mapping>
+
+    <servlet>
+        <servlet-name>healthServlet</servlet-name>
+        <servlet-class>com.luxury.hotel.servlet.HealthServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>healthServlet</servlet-name>
+        <url-pattern>/api/health</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>statusServlet</servlet-name>
+        <servlet-class>com.luxury.hotel.servlet.StatusServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>statusServlet</servlet-name>
+        <url-pattern>/status</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>authServlet</servlet-name>
+        <servlet-class>com.luxury.hotel.servlet.AuthServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>authServlet</servlet-name>
+        <url-pattern>/api/auth/*</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>usersServlet</servlet-name>
+        <servlet-class>com.luxury.hotel.servlet.UsersServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>usersServlet</servlet-name>
+        <url-pattern>/api/users/*</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>hotelServlet</servlet-name>
+        <servlet-class>com.luxury.hotel.servlet.HotelServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>hotelServlet</servlet-name>
+        <url-pattern>/api/hotels/*</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>roomServlet</servlet-name>
+        <servlet-class>com.luxury.hotel.servlet.RoomServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>roomServlet</servlet-name>
+        <url-pattern>/api/rooms/*</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>bookingServlet</servlet-name>
+        <servlet-class>com.luxury.hotel.servlet.BookingServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>bookingServlet</servlet-name>
+        <url-pattern>/api/bookings/*</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>paymentServlet</servlet-name>
+        <servlet-class>com.luxury.hotel.servlet.PaymentServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>paymentServlet</servlet-name>
+        <url-pattern>/api/payments/*</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>reviewServlet</servlet-name>
+        <servlet-class>com.luxury.hotel.servlet.ReviewServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>reviewServlet</servlet-name>
+        <url-pattern>/api/reviews/*</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>favoriteServlet</servlet-name>
+        <servlet-class>com.luxury.hotel.servlet.FavoriteServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>favoriteServlet</servlet-name>
+        <url-pattern>/api/favorites/*</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>notificationServlet</servlet-name>
+        <servlet-class>com.luxury.hotel.servlet.NotificationServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>notificationServlet</servlet-name>
+        <url-pattern>/api/notifications/*</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>promotionServlet</servlet-name>
+        <servlet-class>com.luxury.hotel.servlet.PromotionServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>promotionServlet</servlet-name>
+        <url-pattern>/api/promotions/*</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>staffServlet</servlet-name>
+        <servlet-class>com.luxury.hotel.servlet.StaffServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>staffServlet</servlet-name>
+        <url-pattern>/api/staff/*</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>analyticsServlet</servlet-name>
+        <servlet-class>com.luxury.hotel.servlet.AnalyticsServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>analyticsServlet</servlet-name>
+        <url-pattern>/api/analytics/*</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>profileImageServlet</servlet-name>
+        <servlet-class>com.luxury.hotel.servlet.ProfileImageServlet</servlet-class>
+        <multipart-config>
+            <max-file-size>5242880</max-file-size>
+            <max-request-size>5242880</max-request-size>
+            <file-size-threshold>1048576</file-size-threshold>
+        </multipart-config>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>profileImageServlet</servlet-name>
+        <url-pattern>/api/users/profile-image/*</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>apiNotFoundServlet</servlet-name>
+        <servlet-class>com.luxury.hotel.servlet.ApiNotFoundServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>apiNotFoundServlet</servlet-name>
+        <url-pattern>/api/*</url-pattern>
+    </servlet-mapping>
+
+    <error-page>
+        <error-code>404</error-code>
+        <location>/WEB-INF/views/error/404.jsp</location>
+    </error-page>
+    <error-page>
+        <error-code>500</error-code>
+        <location>/WEB-INF/views/error/500.jsp</location>
+    </error-page>
+    <error-page>
+        <exception-type>java.lang.Throwable</exception-type>
+        <location>/WEB-INF/views/error/500.jsp</location>
+    </error-page>
+
+    <welcome-file-list>
+        <welcome-file>index.jsp</welcome-file>
+    </welcome-file-list>
+
+    <session-config>
+        <session-timeout>30</session-timeout>
+    </session-config>
+</web-app>

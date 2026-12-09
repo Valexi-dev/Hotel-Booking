@@ -1,6 +1,6 @@
 # 澜庭酒店 LANTING HOTEL — 酒店预订管理系统
 
-一套面向企业级场景的精品酒店预订管理系统，基于 **Spring Boot 3（Java 21）**、**React（Vite + Tailwind CSS）** 与 **MySQL** 构建。
+一套面向企业级场景的精品酒店预订管理系统，基于 **JSP + JavaBean + Servlet + JDBC（Java 21 / Tomcat 10.1）**、**React（Vite + Tailwind CSS）** 与 **MariaDB/MySQL** 构建。
 
 系统采用高端奢华品牌视觉风格（深祖母绿 `#0F6E5C` / 暖陶土 `#C2703D`、Playfair 衬线字体、玻璃拟态与 Framer Motion 过渡动画），适用于高端酒店品牌。
 
@@ -9,11 +9,12 @@
 ## 🌟 技术栈与基础设施
 
 ### 后端
-- **核心框架：** Spring Boot 3.3.0、Java 21
-- **数据访问：** Spring Data JPA、Hibernate、MySQL 8.0+
-- **安全：** Spring Security（无状态 JWT 令牌认证、刷新令牌、BCrypt 密码哈希）
-- **工具库：** Lombok、ModelMapper、Jakarta Validation API
-- **默认端口：** `8080`
+- **核心框架：** Jakarta Servlet 6.0、JSP、JavaBean、Java 21
+- **运行容器：** Apache Tomcat 10.1（WAR 部署，`finalName=ROOT`）
+- **数据访问：** 原生 JDBC + HikariCP 连接池、MariaDB/MySQL 8.0+
+- **安全：** 自定义 JWT 过滤器（无状态令牌、刷新令牌）与 BCrypt 密码哈希
+- **工具库：** Jackson（JSON）、Logback（日志）、jjwt
+- **默认端口：** `8081`（本地 Tomcat），Docker 容器内为 `8080`
 
 ### 前端
 - **框架：** React.js 18（Vite 单页应用）
@@ -40,23 +41,23 @@
 
 ```
 Hotel-Booking/
-├── backend/
+├── backend-jsp/             # 当前 JSP + Servlet + JDBC 后端（WAR）
 │   ├── Dockerfile
 │   ├── pom.xml
-│   └── src/
-│       └── main/
-│           ├── java/com/luxury/hotel/
-│           │   ├── config/          # CORS、安全、种子数据配置
-│           │   ├── controller/      # 认证、酒店、房间、预订、统计分析接口
-│           │   ├── dto/             # 请求与响应传输对象映射
-│           │   ├── entity/          # 映射 MySQL 表的 JPA 实体
-│           │   ├── exception/       # 资源不存在、预订冲突异常
-│           │   ├── repository/      # Spring Data 仓储
-│           │   ├── security/        # JWT 工具、过滤器、会话详情
-│           │   ├── service/         # 业务逻辑层接口
-│           │   └── ResortManagementApplication.java
-│           └── resources/
-│               └── application.properties
+│   └── src/main/
+│       ├── java/com/luxury/hotel/
+│       │   ├── bean/            # JSP 页面使用的 JavaBean
+│       │   ├── config/          # 数据源、应用配置、建表与种子初始化
+│       │   ├── dao/             # JDBC 数据访问
+│       │   ├── dto/             # 请求与响应 JavaBean
+│       │   ├── exception/       # 统一 API 异常
+│       │   ├── filter/          # CORS 与 JWT 鉴权过滤器
+│       │   ├── security/        # JWT 工具、登录用户、路由规则
+│       │   ├── service/         # 业务逻辑（JDBC 事务）
+│       │   └── servlet/         # 全部 REST Servlet
+│       ├── resources/           # schema.sql、seed.sql、logback.xml
+│       └── webapp/              # web.xml 与 JSP 状态/错误页
+├── backend/                 # 旧 Spring Boot 后端（保留用于契约对照/回滚）
 ├── frontend/
 │   ├── Dockerfile
 │   ├── nginx.conf
@@ -72,8 +73,9 @@ Hotel-Booking/
 │   │   ├── index.css
 │   │   └── main.jsx
 │   └── index.html
+├── tools/                   # 项目内便携工具（Maven、Tomcat、MariaDB，已忽略提交）
 ├── docker-compose.yml       # Docker 一键部署编排
-├── tools/                   # 项目内便携工具（Maven、MariaDB，已忽略提交）
+├── contract-test.ps1/.cmd   # 新旧后端契约对照测试
 ├── start.cmd / start.ps1    # 一键启动脚本
 ├── stop.cmd / stop.ps1      # 一键关闭脚本
 ├── AGENTS.md                # 项目协作约束
@@ -122,21 +124,24 @@ Hotel-Booking/
    ```powershell
    .\tools\mariadb-11.4.2-winx64\bin\mariadbd.exe --defaults-file=".\tools\mariadb-data\my.ini" --console
    ```
-2. **启动后端**
+2. **启动后端（JSP/Tomcat，端口 8081）**
    ```powershell
-   java -jar backend\target\resort-management-0.0.1-SNAPSHOT.jar
+   $env:JAVA_HOME='C:\Program Files\Microsoft\jdk-21.0.12.101-hotspot'
+   .\tools\apache-maven-3.9.9\bin\mvn.cmd -s tools\maven-settings.xml -f backend-jsp\pom.xml clean package -DskipTests
+   Remove-Item -Recurse -Force .\tools\tomcat\apache-tomcat-10.1.34\webapps\ROOT -ErrorAction SilentlyContinue
+   Copy-Item .\backend-jsp\target\ROOT.war .\tools\tomcat\apache-tomcat-10.1.34\webapps\ROOT.war -Force
+   $env:CATALINA_HOME="$PWD\tools\tomcat\apache-tomcat-10.1.34"
+   $env:CATALINA_BASE=$env:CATALINA_HOME
+   .\tools\tomcat\apache-tomcat-10.1.34\bin\catalina.bat run
    ```
-   若 JAR 不存在，先打包：
-   ```powershell
-   .\tools\apache-maven-3.9.9\bin\mvn.cmd -s tools\maven-settings.xml -f backend\pom.xml clean package -DskipTests
-   ```
+   后端地址为 `http://localhost:8081/api`；数据库连接可通过 `DB_URL`、`DB_USER`、`DB_PASSWORD` 环境变量覆盖。
 3. **启动前端**
    ```powershell
    cd frontend
    npm run dev
    ```
 
-数据库为 `luxury_resort_db`，Spring Boot Hibernate 会在启动时自动建表并写入种子数据。
+数据库为 `luxury_resort_db`。JSP 后端首次启动时会执行 `schema.sql` 建表，并在空库时导入 `seed.sql` 种子数据（已存在数据时跳过）。
 
 > 注意：本地开发请使用 `localhost` 访问前端。后端 CORS 允许来源可通过环境变量 `APP_CORS_ALLOWED_ORIGINS` 配置，默认放行 `http://localhost:5173`。
 
@@ -152,7 +157,7 @@ Hotel-Booking/
 浏览器 ──▶ frontend (Nginx :80)
                 │  /api/* 反向代理
                 ▼
-            backend (Spring Boot :8080)
+            backend (JSP/Tomcat :8080)
                 │  JDBC
                 ▼
             db (MariaDB :3306)
@@ -214,3 +219,20 @@ docker compose up -d --build
 ```
 
 > 提示：若服务器已有 Nginx/HTTPS 域名，可将 `APP_PORT` 改为 `8081` 等内部端口，再由现有 Nginx 反向代理并配置证书。
+
+---
+
+## 🔍 新旧后端契约测试
+
+仓库保留旧 Spring Boot 后端（`backend/`）用于对照与回滚。需要验证新版 JSP 后端契约时：
+
+1. 启动旧后端（8080）：
+   ```powershell
+   java -jar backend\target\resort-management-0.0.1-SNAPSHOT.jar
+   ```
+2. 启动新后端（8081）：执行 `.\start.ps1`，或按上方「手动启动」部署 Tomcat。
+3. 运行对照脚本：
+   ```powershell
+   .\contract-test.ps1
+   ```
+   脚本会以客户/管理员身份登录，逐字节比对 22 个只读接口的状态码与响应体（自动归一化主机地址与集合顺序），任一差异都会返回非零退出码。

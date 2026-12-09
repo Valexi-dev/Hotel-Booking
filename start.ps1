@@ -1,4 +1,4 @@
-# 一键启动：MariaDB -> 后端 Spring Boot -> 前端 Vite
+# 一键启动：MariaDB -> 后端 JSP/Tomcat -> 前端 Vite
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $root
@@ -45,26 +45,52 @@ function Start-Db {
 }
 
 function Start-Backend {
-    if (Test-Port 8080) {
-        Write-Host '[2/3] 后端已在运行 (8080)，跳过' -ForegroundColor Yellow
+    if (Test-Port 8081) {
+        Write-Host '[2/3] 后端已在运行 (8081)，跳过' -ForegroundColor Yellow
         return
     }
-    $jar = Join-Path $root 'backend\target\resort-management-0.0.1-SNAPSHOT.jar'
-    if (-not (Test-Path $jar)) {
-        Write-Host '[2/3] 未找到 JAR，开始用 Maven 打包...' -ForegroundColor Yellow
+    $javaHome = 'C:\Program Files\Microsoft\jdk-21.0.12.101-hotspot'
+    if (-not (Test-Path $javaHome)) { throw "找不到 Java 21：$javaHome" }
+    $tomcat = Join-Path $root 'tools\tomcat\apache-tomcat-10.1.34'
+    if (-not (Test-Path $tomcat)) { throw "找不到 Tomcat：$tomcat" }
+    $war = Join-Path $root 'backend-jsp\target\ROOT.war'
+    $needsBuild = -not (Test-Path $war)
+    if (-not $needsBuild) {
+        $warTime = (Get-Item $war).LastWriteTime
+        $newer = Get-ChildItem (Join-Path $root 'backend-jsp\src') -Recurse -File |
+            Where-Object { $_.LastWriteTime -gt $warTime } | Select-Object -First 1
+        if ($newer) { $needsBuild = $true }
+    }
+    if ($needsBuild) {
+        Write-Host '[2/3] 开始用 Maven 打包 backend-jsp...' -ForegroundColor Yellow
         $mvn = Join-Path $root 'tools\apache-maven-3.9.9\bin\mvn.cmd'
         if (-not (Test-Path $mvn)) { throw "找不到 Maven：$mvn" }
-        & $mvn -s (Join-Path $root 'tools\maven-settings.xml') -f (Join-Path $root 'backend\pom.xml') clean package -DskipTests
-        if ($LASTEXITCODE -ne 0 -or -not (Test-Path $jar)) { throw 'Maven 打包失败' }
+        $env:JAVA_HOME = $javaHome
+        & $mvn -s (Join-Path $root 'tools\maven-settings.xml') -f (Join-Path $root 'backend-jsp\pom.xml') clean package -DskipTests
+        if ($LASTEXITCODE -ne 0 -or -not (Test-Path $war)) { throw 'Maven 打包失败' }
     }
-    Start-Process -FilePath 'java' `
-        -ArgumentList @('-jar', $jar) `
+
+    $webapps = Join-Path $tomcat 'webapps'
+    Remove-Item -Recurse -Force (Join-Path $webapps 'ROOT') -ErrorAction SilentlyContinue
+    Remove-Item -Force (Join-Path $webapps 'ROOT.war') -ErrorAction SilentlyContinue
+    Copy-Item $war (Join-Path $webapps 'ROOT.war')
+
+    $launcher = Join-Path $logDir 'run-tomcat.cmd'
+    @(
+        '@echo off',
+        "set `"JAVA_HOME=$javaHome`"",
+        'set "CATALINA_HOME=%CD%\tools\tomcat\apache-tomcat-10.1.34"',
+        'set "CATALINA_BASE=%CATALINA_HOME%"',
+        'call "%CATALINA_HOME%\bin\catalina.bat" run'
+    ) | Set-Content -Path $launcher -Encoding ascii
+    Start-Process -FilePath 'cmd.exe' `
+        -ArgumentList @('/c', "`"$launcher`"") `
         -WorkingDirectory $root `
         -RedirectStandardOutput (Join-Path $logDir 'backend.out.log') `
         -RedirectStandardError (Join-Path $logDir 'backend.err.log') `
         -WindowStyle Hidden | Out-Null
-    Wait-Port 8080 120 '后端'
-    Write-Host '[2/3] 后端已启动 (8080)' -ForegroundColor Green
+    Wait-Port 8081 180 '后端'
+    Write-Host '[2/3] 后端已启动 (8081, JSP/Tomcat)' -ForegroundColor Green
 }
 
 function Start-Frontend {
@@ -93,7 +119,7 @@ try {
     Write-Host ''
     Write-Host '全部启动完成：' -ForegroundColor Green
     Write-Host '  前端  http://localhost:5173'
-    Write-Host '  后端  http://localhost:8080/api'
+    Write-Host '  后端  http://localhost:8081/api'
     Write-Host "  日志  $logDir"
     Write-Host ''
     Write-Host '关闭请运行 stop.cmd' -ForegroundColor DarkGray

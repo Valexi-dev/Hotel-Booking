@@ -14,12 +14,13 @@ services:
       retries: 10
 
   backend:
-    build: ./backend
+    build: ./backend-jsp
     restart: unless-stopped
     environment:
-      SPRING_DATASOURCE_URL: "jdbc:mysql://db:3306/${DB_NAME:-luxury_resort_db}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
-      SPRING_DATASOURCE_USERNAME: "root"
-      SPRING_DATASOURCE_PASSWORD: "${DB_ROOT_PASSWORD:-Khaviya@2003}"
+      DB_URL: "jdbc:mysql://db:3306/${DB_NAME:-luxury_resort_db}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      DB_USER: "root"
+      DB_PASSWORD: "${DB_ROOT_PASSWORD:-Khaviya@2003}"
+      APP_INIT_SCHEMA: "true"
       APP_CORS_ALLOWED_ORIGINS: "${APP_CORS_ALLOWED_ORIGINS:-*}"
     depends_on:
       db:

@@ -1,6 +1,8 @@
 node_modules/
 dist/
 backend/target/
+backend-jsp/target/
+uploads/
 tools/
 .m2/
 .maven/
