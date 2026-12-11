@@ -11,3 +11,5 @@ tools/
 .pip-cache/
 .tmp/
 *.log
+.env
+.env.local
