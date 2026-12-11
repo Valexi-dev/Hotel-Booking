@@ -20,7 +20,8 @@
 <div class="card">
     <div class="code">5<span class="gold">0</span>0</div>
     <p>服务暂时不可用，请稍后重试。</p>
-    <a href="${pageContext.request.contextPath}/status">查看服务状态</a>
+    <a href="${pageContext.request.contextPath}/home">返回首页</a>
+    <div style="margin-top:14px;font-size:12px;"><a href="${pageContext.request.contextPath}/status" style="background:none;color:#806645;padding:0;">查看服务状态</a></div>
 </div>
 </body>
 </html>

@@ -16,6 +16,8 @@ services:
   backend:
     build: ./backend-jsp
     restart: unless-stopped
+    ports:
+      - "${APP_PORT:-80}:8080"
     environment:
       DB_URL: "jdbc:mysql://db:3306/${DB_NAME:-luxury_resort_db}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
       DB_USER: "root"
@@ -26,11 +28,13 @@ services:
       db:
         condition: service_healthy
 
+  # React 版本仅用于验收对照，默认不启动；需要时：docker compose --profile react up -d
   frontend:
     build: ./frontend
     restart: unless-stopped
+    profiles: ["react"]
     ports:
-      - "${APP_PORT:-80}:80"
+      - "5173:80"
     depends_on:
       - backend
 

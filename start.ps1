@@ -1,4 +1,7 @@
-# 一键启动：MariaDB -> 后端 JSP/Tomcat -> 前端 Vite
+# 一键启动：MariaDB -> JSP/Tomcat（默认入口）。加 -WithFrontend 可同时启动 React 对照站点
+param(
+    [switch]$WithFrontend
+)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $root
@@ -28,7 +31,7 @@ function Show-Tail([string]$Path, [int]$Lines = 15) {
 
 function Start-Db {
     if (Test-Port 3306) {
-        Write-Host '[1/3] 数据库已在运行 (3306)，跳过' -ForegroundColor Yellow
+        Write-Host '[1/2] 数据库已在运行 (3306)，跳过' -ForegroundColor Yellow
         return
     }
     $exe = Join-Path $root 'tools\mariadb-11.4.2-winx64\bin\mariadbd.exe'
@@ -41,12 +44,12 @@ function Start-Db {
         -RedirectStandardError (Join-Path $logDir 'mariadb.err.log') `
         -WindowStyle Hidden | Out-Null
     Wait-Port 3306 60 '数据库'
-    Write-Host '[1/3] 数据库已启动 (3306)' -ForegroundColor Green
+    Write-Host '[1/2] 数据库已启动 (3306)' -ForegroundColor Green
 }
 
 function Start-Backend {
     if (Test-Port 8081) {
-        Write-Host '[2/3] 后端已在运行 (8081)，跳过' -ForegroundColor Yellow
+        Write-Host '[2/2] JSP 站点已在运行 (8081)，跳过' -ForegroundColor Yellow
         return
     }
     $javaHome = 'C:\Program Files\Microsoft\jdk-21.0.12.101-hotspot'
@@ -62,7 +65,7 @@ function Start-Backend {
         if ($newer) { $needsBuild = $true }
     }
     if ($needsBuild) {
-        Write-Host '[2/3] 开始用 Maven 打包 backend-jsp...' -ForegroundColor Yellow
+        Write-Host '[2/2] 开始用 Maven 打包 JSP 站点...' -ForegroundColor Yellow
         $mvn = Join-Path $root 'tools\apache-maven-3.9.9\bin\mvn.cmd'
         if (-not (Test-Path $mvn)) { throw "找不到 Maven：$mvn" }
         $env:JAVA_HOME = $javaHome
@@ -89,13 +92,13 @@ function Start-Backend {
         -RedirectStandardOutput (Join-Path $logDir 'backend.out.log') `
         -RedirectStandardError (Join-Path $logDir 'backend.err.log') `
         -WindowStyle Hidden | Out-Null
-    Wait-Port 8081 180 '后端'
-    Write-Host '[2/3] 后端已启动 (8081, JSP/Tomcat)' -ForegroundColor Green
+    Wait-Port 8081 180 'JSP 站点'
+    Write-Host '[2/2] JSP 站点已启动 (8081, Tomcat)' -ForegroundColor Green
 }
 
 function Start-Frontend {
     if (Test-Port 5173) {
-        Write-Host '[3/3] 前端已在运行 (5173)，跳过' -ForegroundColor Yellow
+        Write-Host '[对照] React 站点已在运行 (5173)，跳过' -ForegroundColor Yellow
         return
     }
     $npm = (Get-Command npm.cmd -ErrorAction SilentlyContinue).Source
@@ -107,20 +110,21 @@ function Start-Frontend {
         -RedirectStandardOutput (Join-Path $logDir 'frontend.out.log') `
         -RedirectStandardError (Join-Path $logDir 'frontend.err.log') `
         -WindowStyle Hidden | Out-Null
-    Wait-Port 5173 60 '前端'
-    Write-Host '[3/3] 前端已启动 (5173)' -ForegroundColor Green
+    Wait-Port 5173 60 'React 对照站点'
+    Write-Host '[对照] React 站点已启动 (5173)' -ForegroundColor Green
 }
 
 try {
-    Write-Host '=== 启动 Hotel Booking ===' -ForegroundColor Cyan
+    Write-Host '=== 启动 Hotel Booking（JSP 主界面） ===' -ForegroundColor Cyan
     Start-Db
     Start-Backend
-    Start-Frontend
+    if ($WithFrontend) { Start-Frontend }
     Write-Host ''
     Write-Host '全部启动完成：' -ForegroundColor Green
-    Write-Host '  前端  http://localhost:5173'
-    Write-Host '  后端  http://localhost:8081/api'
-    Write-Host "  日志  $logDir"
+    Write-Host '  主界面  http://localhost:8081'
+    Write-Host '  API     http://localhost:8081/api'
+    if ($WithFrontend) { Write-Host '  对照前端 http://localhost:5173（仅用于验收对照）' }
+    Write-Host "  日志    $logDir"
     Write-Host ''
     Write-Host '关闭请运行 stop.cmd' -ForegroundColor DarkGray
 }

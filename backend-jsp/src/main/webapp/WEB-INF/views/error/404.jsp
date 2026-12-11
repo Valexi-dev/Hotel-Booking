@@ -20,7 +20,8 @@
 <div class="card">
     <div class="code">4<span class="gold">0</span>4</div>
     <p>你访问的页面不存在，或已被移动。</p>
-    <a href="${pageContext.request.contextPath}/status">返回服务状态</a>
+    <a href="${pageContext.request.contextPath}/home">返回首页</a>
+    <div style="margin-top:14px;font-size:12px;"><a href="${pageContext.request.contextPath}/status" style="background:none;color:#806645;padding:0;">查看服务状态</a></div>
 </div>
 </body>
 </html>

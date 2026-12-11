@@ -1,0 +1,163 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-luxury-bg text-luxury-text;
+    font-family: 'Inter', sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Playfair Display', serif;
+  }
+
+  svg:where(.icon) {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+}
+
+@layer utilities {
+  .glass {
+    background: rgba(243, 239, 230, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+  }
+
+  .dark .glass {
+    background: rgba(27, 38, 33, 0.82);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F3EFE6;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #806645;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #665033;
+}
+
+@keyframes luxIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes luxSlideIn {
+  from { opacity: 0; transform: translateX(90px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes luxShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-10px); }
+  40% { transform: translateX(10px); }
+  60% { transform: translateX(-10px); }
+  80% { transform: translateX(10px); }
+}
+
+@keyframes luxPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .5; }
+}
+
+.lux-enter { animation: luxIn .5s ease both; }
+.lux-toast { animation: luxSlideIn .25s ease both; }
+.lux-shake { animation: luxShake .4s ease both; }
+.lux-pulse { animation: luxPulse 1.6s ease-in-out infinite; }
+.lux-hero-img { animation: luxHero 9s ease-out both; }
+@keyframes luxHero {
+  from { transform: scale(1.0); }
+  to { transform: scale(1.05); }
+}
+
+/* Source-parity motion: hero stagger, card reveal, modal scale, wizard steps. */
+@keyframes luxRise {
+  from { opacity: 0; transform: translateY(var(--lux-y, 20px)); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.lux-hero-badge { --lux-y: 15px; animation: luxRise .6s ease both; }
+.lux-hero-title { --lux-y: 20px; animation: luxRise .8s ease .15s both; }
+.lux-hero-sub { --lux-y: 20px; animation: luxRise .8s ease .3s both; }
+.lux-hero-form { --lux-y: 30px; animation: luxRise .8s ease .45s both; }
+
+@keyframes luxCardIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+html.lux-motion .lux-reveal { opacity: 0; transform: translateY(30px); }
+html.lux-motion .lux-reveal.lux-in {
+  animation: luxCardIn .5s ease both;
+  animation-delay: var(--lux-delay, 0ms);
+}
+
+@keyframes luxScaleIn {
+  from { opacity: 0; transform: scale(.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.lux-scale-in { animation: luxScaleIn .3s ease both; }
+.lux-modal { animation: luxScaleIn .2s ease both; }
+
+@keyframes luxStepNext {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes luxStepPrev {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.lux-step-next { animation: luxStepNext .3s ease both; }
+.lux-step-prev { animation: luxStepPrev .3s ease both; }
+
+@keyframes luxFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.lux-fade-in { animation: luxFadeIn .25s ease both; }
+
+@keyframes luxDropdown {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.lux-dropdown { animation: luxDropdown .2s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+  html.lux-motion .lux-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
