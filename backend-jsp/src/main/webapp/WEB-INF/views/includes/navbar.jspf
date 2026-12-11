@@ -1,0 +1,104 @@
+<nav class="sticky top-0 z-50 w-full glass shadow-sm">
+  <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+    <a href="${ctx}/home" class="flex items-center gap-2 group">
+      <img src="${ctx}/brand/logo-mark.webp" alt="" aria-hidden="true" class="w-8 h-8 object-contain transition-transform duration-300 group-hover:scale-105" />
+      <div>
+        <span class="font-serif text-xl font-bold tracking-wide text-primary">${msg.t('brand.name')}</span>
+        <span class="block text-[9px] uppercase tracking-[0.25em] font-medium text-secondary">${msg.t('brand.sub')}</span>
+      </div>
+    </a>
+
+    <div class="flex items-center gap-4">
+      <div class="hidden md:flex items-center gap-6">
+        <a href="${ctx}/home" class="text-sm font-semibold hover:text-primary transition">${msg.t('nav.home')}</a>
+        <a href="${ctx}/about" class="text-sm font-semibold hover:text-primary transition">${msg.t('nav.about')}</a>
+        <a href="${ctx}/contact" class="text-sm font-semibold hover:text-primary transition">${msg.t('nav.contact')}</a>
+
+        <c:choose>
+          <c:when test="${viewUser != null}">
+            <div class="flex items-center gap-5">
+              <div class="relative">
+                <button type="button" data-notif-toggle class="relative p-2 text-gray-600 hover:text-primary transition" aria-label="${msg.t('nav.notifications')}" aria-expanded="false">
+                  <svg class="icon w-5 h-5"><use href="#i-bell"/></svg>
+                  <span data-notif-badge class="absolute top-1 right-1 w-4 h-4 bg-secondary text-white text-[9px] font-bold flex items-center justify-center rounded-full ${unreadCount > 0 ? '' : 'hidden'}">${unreadCount}</span>
+                </button>
+
+                <div id="notif-dropdown" class="hidden absolute right-0 mt-3 w-80 bg-white border border-gray-100 rounded-xl shadow-xl overflow-hidden z-[100]">
+                  <div class="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                    <span class="font-serif font-bold text-gray-800">${msg.t('nav.notifications')}</span>
+                    <button type="button" data-notif-clear data-notif-mark-all class="${unreadCount > 0 ? '' : 'hidden'} text-[10px] text-primary hover:text-primary-dark font-bold uppercase tracking-wider transition">${msg.t('nav.clearAll')}</button>
+                    <span data-notif-zero class="${unreadCount > 0 ? 'hidden' : ''} text-xs text-gray-400 font-semibold">${msg.t('nav.noNewCount')}</span>
+                  </div>
+                  <div class="max-h-60 overflow-y-auto" data-notif-list>
+                    <c:set var="freshCount" value="0" />
+                    <c:forEach var="n" items="${notifications}">
+                      <c:if test="${not n.readStatus}">
+                        <c:set var="freshCount" value="${freshCount + 1}" />
+                        <div class="p-4 border-b border-gray-50 text-xs flex justify-between items-center gap-3 hover:bg-luxury-bg transition bg-primary/5 font-semibold">
+                          <div class="flex-1">
+                            <div class="text-gray-800 font-bold mb-0.5"><c:out value="${msg.notificationTitle(n.title)}" /></div>
+                            <div class="text-gray-500 font-normal"><c:out value="${msg.notificationMessage(n.message)}" /></div>
+                          </div>
+                          <button type="button" data-notif-id="${n.notificationId}" class="p-1.5 hover:bg-primary/10 text-primary hover:text-primary-dark rounded-full transition shrink-0" title="${msg.t('nav.markAsRead')}">
+                            <svg class="icon w-4 h-4"><use href="#i-check"/></svg>
+                          </button>
+                        </div>
+                      </c:if>
+                    </c:forEach>
+                    <c:if test="${freshCount == 0}">
+                      <div class="p-6 text-center text-xs text-gray-400">${msg.t('nav.noNewMessages')}</div>
+                    </c:if>
+                  </div>
+                </div>
+              </div>
+
+              <a href="${ctx}${viewUser.dashboardPath}" class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-full text-xs font-bold hover:bg-primary-dark transition">
+                <svg class="icon w-4 h-4"><use href="#i-user"/></svg>
+                <span>${msg.t('nav.dashboard')} (<c:out value="${msg.name(viewUser.firstName, viewUser.lastName)}" />)</span>
+              </a>
+
+              <a href="${ctx}/logout" class="text-gray-600 hover:text-red-500 transition p-2" title="${msg.t('nav.logout')}">
+                <svg class="icon w-5 h-5"><use href="#i-log-out"/></svg>
+              </a>
+            </div>
+          </c:when>
+          <c:otherwise>
+            <div class="flex items-center gap-4">
+              <a href="${ctx}/login" class="text-sm font-semibold text-gray-700 hover:text-primary transition">${msg.t('nav.signIn')}</a>
+              <a href="${ctx}/register" class="px-5 py-2.5 bg-secondary text-white rounded-full text-xs font-bold hover:bg-secondary-dark transition-all duration-300 shadow-md hover:shadow-lg">${msg.t('nav.bookNow')}</a>
+            </div>
+          </c:otherwise>
+        </c:choose>
+      </div>
+
+      <button type="button" data-lang-toggle="${lang eq 'zh' ? 'en' : 'zh'}" class="flex items-center gap-1.5 px-3 py-2 border border-gray-200 rounded-full text-xs font-bold text-gray-600 hover:text-primary hover:border-primary/30 hover:bg-primary/5 transition" title="${msg.t('nav.langSwitch')}" aria-label="${msg.t('nav.langSwitch')}">
+        <svg class="icon w-4 h-4"><use href="#i-globe"/></svg>
+        <span>${lang eq 'zh' ? 'EN' : '中文'}</span>
+      </button>
+
+      <button type="button" data-mobile-toggle class="md:hidden p-2 text-gray-700" aria-label="Menu" aria-expanded="false">
+        <svg data-icon-open class="icon w-6 h-6"><use href="#i-menu"/></svg>
+        <svg data-icon-close class="icon w-6 h-6 hidden"><use href="#i-x"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" data-mobile-panel class="hidden md:hidden overflow-hidden max-h-0 opacity-0 transition-all duration-300 ease-out border-t border-gray-100 bg-white">
+    <div class="px-6 py-4 flex flex-col gap-4">
+      <a href="${ctx}/home" class="text-sm font-semibold hover:text-primary">${msg.t('nav.home')}</a>
+      <a href="${ctx}/about" class="text-sm font-semibold hover:text-primary">${msg.t('nav.about')}</a>
+      <a href="${ctx}/contact" class="text-sm font-semibold hover:text-primary">${msg.t('nav.contact')}</a>
+      <c:choose>
+        <c:when test="${viewUser != null}">
+          <a href="${ctx}${viewUser.dashboardPath}" class="text-sm font-semibold text-primary">${msg.t('nav.dashboard')}</a>
+          <a href="${ctx}/logout" class="text-left text-sm font-semibold text-red-500">${msg.t('nav.signOut')}</a>
+        </c:when>
+        <c:otherwise>
+          <a href="${ctx}/login" class="text-sm font-semibold">${msg.t('nav.signIn')}</a>
+          <a href="${ctx}/register" class="py-2.5 bg-primary text-white rounded-xl text-center text-xs font-bold">${msg.t('nav.registerNow')}</a>
+        </c:otherwise>
+      </c:choose>
+    </div>
+  </div>
+</nav>
+<main class="flex-grow">

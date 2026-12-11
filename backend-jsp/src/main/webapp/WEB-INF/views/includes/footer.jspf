@@ -1,0 +1,68 @@
+</main>
+<footer class="bg-luxury-darkBg text-gray-400 pt-16 pb-8 border-t border-gray-800">
+  <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+    <div class="flex flex-col gap-4">
+      <a href="${ctx}/home" class="flex items-center gap-2 group">
+        <span class="flex items-center justify-center w-12 h-12 rounded-xl bg-luxury-bg shrink-0">
+          <img src="${ctx}/brand/logo-mark.webp" alt="" aria-hidden="true" class="w-8 h-8 object-contain" />
+        </span>
+        <div>
+          <span class="font-serif text-2xl font-bold tracking-wide text-white">${msg.t('brand.name')}</span>
+          <span class="block text-[9px] uppercase tracking-[0.25em] font-medium text-accent-gold">${msg.t('brand.sub')}</span>
+        </div>
+      </a>
+      <p class="text-xs leading-relaxed mt-2">${msg.t('footer.tagline')}</p>
+      <div class="flex gap-4 mt-2">
+        <a href="#" aria-label="小红书" title="小红书" class="hover:opacity-80 transition"><svg class="icon w-5 h-5"><use href="#i-xiaohongshu"/></svg></a>
+        <a href="#" aria-label="抖音" title="抖音" class="hover:opacity-80 transition"><svg class="icon w-5 h-5"><use href="#i-douyin"/></svg></a>
+        <a href="#" aria-label="哔哩哔哩" title="哔哩哔哩" class="hover:opacity-80 transition"><svg class="icon w-5 h-5"><use href="#i-bilibili"/></svg></a>
+      </div>
+    </div>
+
+    <div>
+      <h4 class="font-serif text-lg font-bold text-white mb-6">${msg.t('footer.quickLinks')}</h4>
+      <ul class="flex flex-col gap-3 text-sm">
+        <li><a href="${ctx}/home" class="hover:text-white transition">${msg.t('nav.home')}</a></li>
+        <li><a href="${ctx}/about" class="hover:text-white transition">${msg.t('footer.aboutBrand')}</a></li>
+        <li><a href="${ctx}/contact" class="hover:text-white transition">${msg.t('footer.contactReservations')}</a></li>
+        <li><a href="${ctx}/login" class="hover:text-white transition">${msg.t('footer.signIn')}</a></li>
+        <li><a href="${ctx}/register" class="hover:text-white transition">${msg.t('footer.createAccount')}</a></li>
+      </ul>
+    </div>
+
+    <div>
+      <h4 class="font-serif text-lg font-bold text-white mb-6">${msg.t('footer.reservations')}</h4>
+      <ul class="flex flex-col gap-4 text-xs">
+        <li class="flex items-center gap-3">
+          <svg class="icon w-5 h-5 text-primary-light shrink-0"><use href="#i-map-pin"/></svg>
+          <span>${msg.t('footer.address')}</span>
+        </li>
+        <li class="flex items-center gap-3">
+          <svg class="icon w-5 h-5 text-primary-light shrink-0"><use href="#i-phone"/></svg>
+          <span>+86 138 6888 7722</span>
+        </li>
+        <li class="flex items-center gap-3">
+          <svg class="icon w-5 h-5 text-primary-light shrink-0"><use href="#i-mail"/></svg>
+          <a href="mailto:reservations@lantinghotel.com" class="hover:text-white transition">reservations@lantinghotel.com</a>
+        </li>
+      </ul>
+    </div>
+
+    <div>
+      <h4 class="font-serif text-lg font-bold text-white mb-6">${msg.t('footer.newsletter')}</h4>
+      <p class="text-xs leading-relaxed mb-4">${msg.t('footer.newsletterDesc')}</p>
+      <form data-newsletter class="flex gap-2">
+        <input type="email" required placeholder="${msg.t('footer.emailPlaceholder')}" class="flex-1 px-4 py-2.5 bg-gray-900 border border-gray-800 rounded-xl text-xs text-white focus:outline-none focus:border-primary-light" />
+        <button type="submit" class="px-4 py-2.5 bg-primary text-white rounded-xl text-xs font-bold hover:bg-primary-dark transition">${msg.t('footer.join')}</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-6 border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-xs">
+    <span>${msg.fmt('footer.copyright', msg.year())}</span>
+    <div class="flex gap-6 mt-4 md:mt-0">
+      <a href="#" class="hover:text-white transition">${msg.t('footer.privacy')}</a>
+      <a href="#" class="hover:text-white transition">${msg.t('footer.terms')}</a>
+    </div>
+  </div>
+</footer>

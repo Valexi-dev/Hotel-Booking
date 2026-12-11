@@ -26,11 +26,37 @@ foreach ($n in ($nodeTargets | Sort-Object ProcessId -Unique)) {
     $stopped++
 }
 
-# 后端：匹配本项目 JAR
-$java = Get-CimInstance Win32_Process -Filter "Name='java.exe'" |
-    Where-Object { $_.CommandLine -like '*resort-management-0.0.1-SNAPSHOT.jar*' }
-foreach ($j in $java) {
-    Write-Host "关闭后端 PID=$($j.ProcessId)" -ForegroundColor Yellow
+# 后端：优先优雅关闭 Tomcat，失败再结束进程
+if (Test-Port 8081) {
+    $tomcat = Join-Path $root 'tools\tomcat\apache-tomcat-10.1.34'
+    $javaHome = 'C:\Program Files\Microsoft\jdk-21.0.12.101-hotspot'
+    if ((Test-Path $tomcat) -and (Test-Path $javaHome)) {
+        $env:JAVA_HOME = $javaHome
+        $env:CATALINA_HOME = $tomcat
+        $env:CATALINA_BASE = $tomcat
+        & (Join-Path $tomcat 'bin\catalina.bat') stop 2>$null | Out-Null
+        Start-Sleep -Seconds 5
+    }
+    if (Test-Port 8081) {
+        $java = Get-CimInstance Win32_Process -Filter "Name='java.exe'" |
+            Where-Object { $_.CommandLine -like "*$root*" -and $_.CommandLine -like '*catalina*' }
+        foreach ($j in $java) {
+            Write-Host "关闭后端 PID=$($j.ProcessId)" -ForegroundColor Yellow
+            Stop-Process -Id $j.ProcessId -Force -ErrorAction SilentlyContinue
+            $stopped++
+        }
+        Start-Sleep -Seconds 2
+    } else {
+        Write-Host '后端已正常关闭 (8081)' -ForegroundColor Yellow
+        $stopped++
+    }
+}
+
+# 清理残留的 Tomcat JVM（优雅关闭后仍可能因驱动线程驻留）
+$leftover = Get-CimInstance Win32_Process -Filter "Name='java.exe'" |
+    Where-Object { $_.CommandLine -like "*$root*" -and $_.CommandLine -like '*catalina*' }
+foreach ($j in $leftover) {
+    Write-Host "清理残留后端进程 PID=$($j.ProcessId)" -ForegroundColor Yellow
     Stop-Process -Id $j.ProcessId -Force -ErrorAction SilentlyContinue
     $stopped++
 }
@@ -66,7 +92,7 @@ if ($stopped -eq 0) {
     Write-Host '没有发现运行中的服务' -ForegroundColor DarkGray
 } else {
     Write-Host ''
-    foreach ($p in 3306, 8080, 5173) {
+    foreach ($p in 3306, 8081, 5173) {
         $state = if (Test-Port $p) { '仍在监听' } else { '已释放' }
         Write-Host "端口 $p : $state"
     }
