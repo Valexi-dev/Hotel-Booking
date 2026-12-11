@@ -139,15 +139,15 @@ D:\nodejs\node.exe frontend\node_modules\tailwindcss\lib\cli.js `
 
 ## 🐳 Docker 部署（云服务器）
 
-默认由 Tomcat 容器直接提供 JSP 页面，不再依赖 Nginx/React 构建。
+默认由 Tomcat 容器直接提供 JSP 页面，不再依赖 Nginx/React 构建；数据库默认使用**宿主机 MySQL**。
 
 ```
-浏览器 ──▶ backend (JSP/Tomcat :8080) ──JDBC──▶ db (MariaDB)
+浏览器 ──▶ backend (JSP/Tomcat :8080) ──JDBC──▶ 宿主机 MySQL 8.x :3306
 ```
 
 ```bash
-export DB_ROOT_PASSWORD='请替换为强密码'
 export APP_PORT=80
+export DB_PASSWORD='请替换为强密码'
 
 docker compose up -d --build
 docker compose ps
@@ -163,11 +163,32 @@ docker compose --profile react up -d --build
 | 变量 | 默认值 | 说明 |
 |---|---|---|
 | `APP_PORT` | `80` | JSP 主站对外端口（映射容器 8080） |
-| `DB_ROOT_PASSWORD` | `Khaviya@2003` | 数据库 root 密码，**上线前务必修改** |
+| `DB_HOST` | `host.docker.internal` | 宿主机地址（Linux 由 `extra_hosts` 的 `host-gateway` 提供） |
+| `DB_PORT` | `3306` | 宿主机 MySQL 端口 |
 | `DB_NAME` | `luxury_resort_db` | 数据库名称 |
+| `DB_USER` | `hotel` | 应用数据库账号 |
+| `DB_PASSWORD` | `Khaviya@2003` | 应用数据库密码，**上线前务必修改** |
 | `APP_CORS_ALLOWED_ORIGINS` | `*` | 后端允许的跨域来源，同源访问时一般无需修改 |
 
-数据库数据保存在命名卷 `db_data` 中，重建容器不会丢失。
+宿主机 MySQL 初始化（仅首次）：
+
+```sql
+CREATE DATABASE IF NOT EXISTS luxury_resort_db
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS 'hotel'@'%' IDENTIFIED BY '你的密码';
+GRANT ALL PRIVILEGES ON luxury_resort_db.* TO 'hotel'@'%';
+FLUSH PRIVILEGES;
+```
+
+首次启动时若库为空，后端会自动执行 `schema.sql` 并导入 `seed.sql`；已有数据则跳过。
+
+若宿主机没有 MySQL，可启用内置 MariaDB 备选（需同时设置 `DB_HOST=db`）：
+
+```bash
+docker compose --profile docker-db up -d
+```
+
+内置库数据保存在命名卷 `db_data` 中，重建容器不会丢失。
 
 ---
 
