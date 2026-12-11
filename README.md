@@ -13,7 +13,7 @@
 - **控制：** `ViewServlet` 统一处理 `/home`、`/hotels/*`（酒店详情，静态图片自动交由 Tomcat 默认 Servlet）、`/book`、`/login`、`/register`、`/dashboard`、`/staff`、`/admin` 等页面路由
 - **交互：** 原生 JavaScript（预订向导、标签页、通知轮询、弹窗表单、上传、支付模拟）
 - **样式：** Tailwind CSS 构建产物 `assets/app.css` + `assets/icons.svg`（Lucide 图标内联精灵）
-- **图表：** 服务端计算坐标，原生 SVG 折线图与 conic-gradient 入住率环图
+- **图表：** 服务端计算 Recharts 兼容刻度，原生 SVG 折线图（单调曲线、悬停提示）与 SVG 入住率环图（5° 切口、悬停提示）
 - **国际化：** `Messages` JavaBean 读取与 React 同源的词典，支持 `?lang=zh|en` 与会话/Cookie 持久化
 - **运行容器：** Apache Tomcat 10.1（WAR 部署，`finalName=ROOT`，端口 `8081`）
 - **数据访问：** 原生 JDBC + HikariCP 连接池、MariaDB/MySQL 8.0+
