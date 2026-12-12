@@ -17,7 +17,8 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Analytics queries backed by plain JDBC. Mirrors the former Spring service.
+ * 后台数据看板的统计查询，全部通过原生 JDBC 实现。
+ * 负责汇总总量指标、累计营收、近 6 个月营收趋势以及当前房态分布。
  */
 public class AnalyticsService {
 

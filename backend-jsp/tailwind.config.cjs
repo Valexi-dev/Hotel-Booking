@@ -1,9 +1,11 @@
-/** Tailwind build for the JSP presentation layer (shares the React brand theme). */
+/** JSP 表现层的 Tailwind 构建配置（与 React 对照版共用品牌主题）。 */
 module.exports = {
   content: [
     './backend-jsp/src/main/webapp/**/*.jsp',
     './backend-jsp/src/main/webapp/**/*.jspf',
-    './backend-jsp/src/main/webapp/assets/*.js'
+    './backend-jsp/src/main/webapp/assets/*.js',
+    // 拆分后的独立脚本（看板、预订向导）也要参与扫描，避免重新构建时丢样式
+    './backend-jsp/src/main/webapp/assets/js/*.js'
   ],
   darkMode: 'class',
   theme: {

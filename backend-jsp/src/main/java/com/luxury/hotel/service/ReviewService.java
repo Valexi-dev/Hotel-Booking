@@ -16,8 +16,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Review business logic backed by plain JDBC. Mirrors the former Spring service,
- * including the hotel star-rating recalculation.
+ * 评价业务逻辑。关键规则：
+ * 只有在该酒店存在 COMPLETED 订单的用户才能发表评价；
+ * 新增或删除评价后都会在同一事务内重算该酒店的平均星级（保留一位小数）。
  */
 public class ReviewService {
 
@@ -208,7 +209,7 @@ public class ReviewService {
         try {
             connection.rollback();
         } catch (SQLException ignored) {
-            // ignored
+            // 回滚本身可能再抛异常，这里忽略，避免掩盖原始业务异常
         }
     }
 }

@@ -4,7 +4,8 @@ import java.math.BigDecimal;
 import java.util.Map;
 
 /**
- * JavaBean matching the analytics payload returned by the former Spring Boot API.
+ * 后台数据看板的返回对象，字段结构与原 Spring Boot 接口保持一致：
+ * 既包含总量指标，也包含近 6 个月营收与当前房态分布。
  */
 public class DashboardAnalyticsDTO {
 

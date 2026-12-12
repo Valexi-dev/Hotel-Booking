@@ -1,7 +1,7 @@
 package com.luxury.hotel.dto;
 
 /**
- * JavaBean for POST /api/auth/login.
+ * 登录（POST /api/auth/login）的请求体。
  */
 public class LoginRequest {
 

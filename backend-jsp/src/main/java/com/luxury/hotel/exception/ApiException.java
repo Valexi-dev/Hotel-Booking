@@ -1,7 +1,8 @@
 package com.luxury.hotel.exception;
 
 /**
- * Checked-in-convenience exception carrying the HTTP status to return.
+ * 业务异常：携带希望返回给前端的 HTTP 状态码与错误信息，
+ * 由 Servlet 统一捕获后转成 JSON 错误响应，无需每个方法重复处理。
  */
 public class ApiException extends RuntimeException {
 

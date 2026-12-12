@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * JDBC access for the "users" table.
+ * users 表的 JDBC 访问：包含登录查库、注册入库、资料修改以及后台客户列表。
  */
 public class UserDao {
 
@@ -141,7 +141,7 @@ public class UserDao {
     }
 
     /**
-     * Full row including the password hash; never serialised directly.
+     * 数据库完整行（含密码哈希），仅供服务层校验密码使用，绝不直接返回给前端。
      */
     public static final class UserRecord {
 

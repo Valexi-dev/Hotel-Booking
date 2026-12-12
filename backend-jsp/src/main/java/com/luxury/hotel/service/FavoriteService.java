@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Favorite business logic backed by plain JDBC.
+ * 收藏（心愿单）业务逻辑：按用户邮箱维护其收藏的酒店，重复收藏视为幂等成功。
  */
 public class FavoriteService {
 

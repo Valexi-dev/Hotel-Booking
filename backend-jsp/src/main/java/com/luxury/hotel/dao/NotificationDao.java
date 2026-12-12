@@ -14,8 +14,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * JDBC access for the "notifications" table. Phase D only needs the insert and
- * cleanup helpers used as side effects of booking/payment flows.
+ * notifications 表的 JDBC 访问。主要用于预订/支付流程结束后写入站内通知，
+ * 以及查询、标记已读等通知中心功能。
  */
 public class NotificationDao {
 
@@ -62,8 +62,7 @@ public class NotificationDao {
     }
 
     /**
-     * Mirrors the cleanup performed after payment: removes the pending-payment
-     * notification for this user / room number.
+     * 与支付完成后的清理动作保持一致：删除该用户针对该房号的「待支付」通知。
      */
     public void deletePendingPaymentNotifications(Connection connection, long userId, String roomNumber)
             throws SQLException {

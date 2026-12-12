@@ -14,6 +14,7 @@ import com.luxury.hotel.dto.RegisterRequest;
 import com.luxury.hotel.dto.ReviewDTO;
 import com.luxury.hotel.dto.RoomDTO;
 import com.luxury.hotel.dto.StaffDTO;
+import com.luxury.hotel.exception.ApiException;
 import com.luxury.hotel.security.JwtUtil;
 import com.luxury.hotel.service.AnalyticsService;
 import com.luxury.hotel.service.BookingService;
@@ -32,24 +33,29 @@ import org.mindrot.jbcrypt.BCrypt;
 
 import javax.sql.DataSource;
 import java.io.IOException;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
- * Server-side controller for the JSP presentation layer. It loads data with the
- * existing JDBC DAOs / services and forwards to real JSP views. The REST API is
- * left untouched for browser-side actions (booking, payments, CRUD forms).
+ * JSP 表现层的服务端控制器。
+ *
+ * <p>职责：把 URL 路由到对应的 JSP 视图，并用现有 DAO / Service 组装页面数据。
+ * 浏览器端的下单、支付、增删改等交互仍然调用原有 REST API，这里只负责首屏
+ * 渲染、登录注册表单和页面守卫（未登录跳登录页、角色不符跳回首页）。</p>
+ *
+ * <p>图表刻度等计算已抽到 {@link DashboardCharts}，本类只负责取数与转发。</p>
  */
 public class ViewServlet extends HttpServlet {
 
@@ -92,6 +98,7 @@ public class ViewServlet extends HttpServlet {
             throws ServletException, IOException {
         String path = request.getServletPath();
         try {
+            // /hotels/* 同时承载详情页和酒店图片，带扩展名的请求交回 Tomcat 默认 Servlet。
             if ("/hotel".equals(path) || "/hotels".equals(path)) {
                 String pathInfo = request.getPathInfo();
                 if (pathInfo != null && pathInfo.lastIndexOf('.') > pathInfo.lastIndexOf('/')) {
@@ -210,24 +217,57 @@ public class ViewServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/home");
             return;
         }
-        Long roomId = parseId(request.getParameter("roomId"));
+        Long requestedBookingId = parseId(request.getParameter("bookingId"));
+        BookingDTO pendingBooking = null;
+        if (requestedBookingId != null) {
+            try {
+                pendingBooking = bookingService.getBookingById(requestedBookingId);
+            } catch (ApiException e) {
+                pendingBooking = null;
+            }
+            if (pendingBooking == null
+                    || !user.getEmail().equalsIgnoreCase(pendingBooking.getUserEmail())
+                    || !"PENDING".equals(pendingBooking.getBookingStatus())) {
+                response.sendRedirect(request.getContextPath() + "/dashboard");
+                return;
+            }
+        }
+        Long roomId = pendingBooking != null
+                ? pendingBooking.getRoomId() : parseId(request.getParameter("roomId"));
         RoomDTO room = roomId == null ? null : roomDao.findById(roomId).orElse(null);
         if (room == null) {
             response.sendRedirect(request.getContextPath() + "/home");
             return;
         }
         HotelDTO hotel = hotelDao.findById(room.getHotelId()).orElse(null);
-        String checkIn = validDate(request.getParameter("checkIn"));
-        String checkOut = validDate(request.getParameter("checkOut"));
-        if (!checkIn.isEmpty() && !checkOut.isEmpty()
-                && !LocalDate.parse(checkOut).isAfter(LocalDate.parse(checkIn))) {
-            checkOut = "";
+        String checkIn;
+        String checkOut;
+        int guests;
+        if (pendingBooking != null) {
+            checkIn = pendingBooking.getCheckInDate() == null ? "" : pendingBooking.getCheckInDate().toString();
+            checkOut = pendingBooking.getCheckOutDate() == null ? "" : pendingBooking.getCheckOutDate().toString();
+            guests = pendingBooking.getGuestCount() == null ? 1 : pendingBooking.getGuestCount();
+            request.setAttribute("bookingId", pendingBooking.getBookingId());
+            request.setAttribute("bookingTotal", pendingBooking.getTotalAmount());
+            request.setAttribute("bookingExpired", pendingBooking.getCheckInDate() != null
+                    && pendingBooking.getCheckInDate().isBefore(LocalDate.now()));
+        } else {
+            checkIn = validDate(request.getParameter("checkIn"));
+            checkOut = validDate(request.getParameter("checkOut"));
+            if (!checkIn.isEmpty() && !checkOut.isEmpty()
+                    && !LocalDate.parse(checkOut).isAfter(LocalDate.parse(checkIn))) {
+                checkOut = "";
+            }
+            guests = Math.max(1, parseInt(request.getParameter("guests"), 1));
+            if (room.getCapacity() != null && guests > room.getCapacity()) {
+                guests = Math.max(1, room.getCapacity());
+            }
         }
         request.setAttribute("room", room);
         request.setAttribute("hotel", hotel);
         request.setAttribute("checkIn", checkIn);
         request.setAttribute("checkOut", checkOut);
-        request.setAttribute("guests", Math.max(1, parseInt(request.getParameter("guests"), 1)));
+        request.setAttribute("guests", guests);
         request.setAttribute("today", LocalDate.now().toString());
         request.setAttribute("wizardSteps", List.of("book.steps.verify", "book.steps.guest",
                 "book.steps.promo", "book.steps.payment", "book.steps.scan", "book.steps.confirm"));
@@ -248,7 +288,17 @@ public class ViewServlet extends HttpServlet {
             return;
         }
         List<BookingDTO> bookings = bookingService.getBookingsByUserId(user.getUserId());
+        Set<Long> expiredPendingIds = new HashSet<>();
+        LocalDate today = LocalDate.now();
+        for (BookingDTO booking : bookings) {
+            if ("PENDING".equals(booking.getBookingStatus())
+                    && booking.getCheckInDate() != null
+                    && booking.getCheckInDate().isBefore(today)) {
+                expiredPendingIds.add(booking.getBookingId());
+            }
+        }
         request.setAttribute("bookings", bookings);
+        request.setAttribute("expiredPendingIds", expiredPendingIds);
         request.setAttribute("avatarSeeds", List.of("Felix", "Aneka", "Liliana", "Jack", "Sophia", "Milo"));
         request.setAttribute("pageTitle", msg.t("customer.yourReservations") + " | " + msg.t("brand.name"));
         request.getRequestDispatcher("/WEB-INF/views/customer-dashboard.jsp").forward(request, response);
@@ -285,16 +335,41 @@ public class ViewServlet extends HttpServlet {
 
         List<BookingDTO> checkInList = new ArrayList<>();
         List<BookingDTO> checkOutList = new ArrayList<>();
+        Set<Long> occupiedRoomIds = new HashSet<>();
         for (BookingDTO booking : bookings) {
             if ("CONFIRMED".equals(booking.getBookingStatus())) {
                 checkInList.add(booking);
             } else if ("CHECKED_IN".equals(booking.getBookingStatus())) {
                 checkOutList.add(booking);
+                occupiedRoomIds.add(booking.getRoomId());
+            }
+        }
+
+        Map<Long, String> roomStatuses = new HashMap<>();
+        for (RoomDTO room : roomDao.findAll()) {
+            roomStatuses.put(room.getRoomId(), room.getRoomStatus());
+        }
+        LocalDate today = LocalDate.now();
+        Map<Long, String> checkInBlocked = new HashMap<>();
+        for (BookingDTO booking : checkInList) {
+            String reason = null;
+            if ("MAINTENANCE".equals(roomStatuses.get(booking.getRoomId()))) {
+                reason = msg.t("staff.checkInBlockedMaintenance");
+            } else if (booking.getCheckInDate() != null && today.isBefore(booking.getCheckInDate())) {
+                reason = msg.t("staff.checkInBlockedEarly");
+            } else if (booking.getCheckOutDate() != null && !today.isBefore(booking.getCheckOutDate())) {
+                reason = msg.t("staff.checkInBlockedExpired");
+            } else if (occupiedRoomIds.contains(booking.getRoomId())) {
+                reason = msg.t("staff.checkInBlockedOccupied");
+            }
+            if (reason != null) {
+                checkInBlocked.put(booking.getBookingId(), reason);
             }
         }
         request.setAttribute("accessDenied", accessDenied);
         request.setAttribute("checkInList", checkInList);
         request.setAttribute("checkOutList", checkOutList);
+        request.setAttribute("checkInBlocked", checkInBlocked);
         request.setAttribute("pageTitle", msg.t("staff.title") + " | " + msg.t("brand.name"));
         request.getRequestDispatcher("/WEB-INF/views/staff-dashboard.jsp").forward(request, response);
     }
@@ -313,16 +388,19 @@ public class ViewServlet extends HttpServlet {
         }
 
         DashboardAnalyticsDTO analytics = analyticsService.getDashboardAnalytics();
+        // 图表所需的刻度、比例和环形分段统一由 DashboardCharts 计算，便于单测。
+        List<Map<String, Object>> occupancyRows =
+                DashboardCharts.occupancyRows(analytics.getOccupancyRates(), msg::data);
         request.setAttribute("analytics", analytics);
         request.setAttribute("hotels", hotelDao.findAll());
         request.setAttribute("rooms", roomDao.findAll());
         request.setAttribute("staff", staffService.getAllStaff());
         request.setAttribute("promos", promotionService.getAllPromotions());
-        request.setAttribute("revenuePoints", revenuePoints(analytics, msg));
-        request.setAttribute("revenueAxis", revenueAxis(analytics));
-        request.setAttribute("revenueTickMax", revenueTickMax(analytics));
-        request.setAttribute("occupancy", occupancy(analytics, msg));
-        request.setAttribute("occupancySegments", occupancySegments(analytics, msg));
+        request.setAttribute("revenuePoints", DashboardCharts.revenuePoints(analytics.getRevenueByMonth(), msg::data));
+        request.setAttribute("revenueAxis", DashboardCharts.revenueAxis(analytics.getRevenueByMonth()));
+        request.setAttribute("revenueTickMax", DashboardCharts.revenueTickMax(analytics.getRevenueByMonth()));
+        request.setAttribute("occupancy", occupancyRows);
+        request.setAttribute("occupancySegments", DashboardCharts.occupancySegments(occupancyRows));
         request.setAttribute("categories", categories());
         request.setAttribute("pageTitle", msg.t("admin.title") + " | " + msg.t("brand.name"));
         request.getRequestDispatcher("/WEB-INF/views/admin-dashboard.jsp").forward(request, response);
@@ -358,6 +436,10 @@ public class ViewServlet extends HttpServlet {
         request.getRequestDispatcher("/WEB-INF/views/register.jsp").forward(request, response);
     }
 
+    /**
+     * 处理登录表单。校验顺序为：必填 → 账号密码 → 账号状态，任一失败都回到
+     * 登录页并保留邮箱，成功后按角色跳转到对应控制台。
+     */
     private void loginSubmit(HttpServletRequest request, HttpServletResponse response)
             throws SQLException, ServletException, IOException {
         Messages msg = prepare(request, response, "nav.signIn");
@@ -365,10 +447,7 @@ public class ViewServlet extends HttpServlet {
         String password = request.getParameter("password");
 
         if (email.isEmpty() || password == null || password.isEmpty()) {
-            request.setAttribute("loginError", msg.t("login.missing"));
-            request.setAttribute("email", email);
-            request.setAttribute("pageTitle", msg.t("login.title") + " | " + msg.t("brand.name"));
-            request.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(request, response);
+            forwardLoginError(request, response, msg, email, msg.t("login.missing"));
             return;
         }
 
@@ -381,18 +460,9 @@ public class ViewServlet extends HttpServlet {
                 valid = false;
             }
         }
-        if (found.isEmpty() || !valid) {
-            request.setAttribute("loginError", msg.t("auth.loginFailed"));
-            request.setAttribute("email", email);
-            request.setAttribute("pageTitle", msg.t("login.title") + " | " + msg.t("brand.name"));
-            request.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(request, response);
-            return;
-        }
-        if (!found.get().isActive()) {
-            request.setAttribute("loginError", msg.t("auth.loginFailed"));
-            request.setAttribute("email", email);
-            request.setAttribute("pageTitle", msg.t("login.title") + " | " + msg.t("brand.name"));
-            request.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(request, response);
+        if (found.isEmpty() || !valid || !found.get().isActive()) {
+            // 账号不存在、密码错误、账号停用使用同一条提示，避免泄露账号状态。
+            forwardLoginError(request, response, msg, email, msg.t("auth.loginFailed"));
             return;
         }
 
@@ -410,6 +480,19 @@ public class ViewServlet extends HttpServlet {
         response.sendRedirect(request.getContextPath() + withFlag(target, "login"));
     }
 
+    private void forwardLoginError(HttpServletRequest request, HttpServletResponse response,
+                                   Messages msg, String email, String error)
+            throws ServletException, IOException {
+        request.setAttribute("loginError", error);
+        request.setAttribute("email", email);
+        request.setAttribute("pageTitle", msg.t("login.title") + " | " + msg.t("brand.name"));
+        request.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(request, response);
+    }
+
+    /**
+     * 处理注册表单。后端校验通过后写入 CUSTOMER 账号并直接建立会话；
+     * 邮箱唯一性同时由应用层检查与数据库唯一索引兜底。
+     */
     private void registerSubmit(HttpServletRequest request, HttpServletResponse response)
             throws SQLException, ServletException, IOException {
         Messages msg = prepare(request, response, "nav.registerNow");
@@ -423,19 +506,13 @@ public class ViewServlet extends HttpServlet {
         Map<String, String> errors = ValidationUtil.validate(body);
         if (!errors.isEmpty()) {
             String firstError = errors.values().iterator().next();
-            request.setAttribute("registerError", translateValidation(firstError, msg));
-            retainRegisterForm(request, body);
-            request.setAttribute("pageTitle", msg.t("register.title") + " | " + msg.t("brand.name"));
-            request.getRequestDispatcher("/WEB-INF/views/register.jsp").forward(request, response);
+            forwardRegisterError(request, response, msg, body, translateValidation(firstError, msg));
             return;
         }
 
         try {
             if (userDao.existsByEmail(body.getEmail())) {
-                request.setAttribute("registerError", "Error: Email is already in use!");
-                retainRegisterForm(request, body);
-                request.setAttribute("pageTitle", msg.t("register.title") + " | " + msg.t("brand.name"));
-                request.getRequestDispatcher("/WEB-INF/views/register.jsp").forward(request, response);
+                forwardRegisterError(request, response, msg, body, "Error: Email is already in use!");
                 return;
             }
             String hash = BCrypt.hashpw(body.getPassword(), BCrypt.gensalt());
@@ -446,11 +523,17 @@ public class ViewServlet extends HttpServlet {
             }
             response.sendRedirect(request.getContextPath() + withFlag("/home", "register"));
         } catch (SQLIntegrityConstraintViolationException e) {
-            request.setAttribute("registerError", "Error: Email is already in use!");
-            retainRegisterForm(request, body);
-            request.setAttribute("pageTitle", msg.t("register.title") + " | " + msg.t("brand.name"));
-            request.getRequestDispatcher("/WEB-INF/views/register.jsp").forward(request, response);
+            forwardRegisterError(request, response, msg, body, "Error: Email is already in use!");
         }
+    }
+
+    private void forwardRegisterError(HttpServletRequest request, HttpServletResponse response,
+                                      Messages msg, RegisterRequest body, String error)
+            throws ServletException, IOException {
+        request.setAttribute("registerError", error);
+        retainRegisterForm(request, body);
+        request.setAttribute("pageTitle", msg.t("register.title") + " | " + msg.t("brand.name"));
+        request.getRequestDispatcher("/WEB-INF/views/register.jsp").forward(request, response);
     }
 
     private void logout(HttpServletRequest request, HttpServletResponse response) throws IOException {
@@ -467,7 +550,7 @@ public class ViewServlet extends HttpServlet {
         ViewUser viewUser = new ViewUser(user.getId(), user.getEmail(), user.getFirstName(), user.getLastName(),
                 user.getPhone(), user.getProfileImage(), user.getRole(), accessToken, refreshToken);
         HttpSession session = request.getSession(true);
-        // Rotate the session identifier on successful authentication.
+        // 登录成功后更换会话 ID，防止会话固定攻击。
         request.changeSessionId();
         session.setAttribute(SESSION_USER, viewUser);
         session.setMaxInactiveInterval(30 * 60);
@@ -487,8 +570,7 @@ public class ViewServlet extends HttpServlet {
 
         ViewUser user = viewUser(request);
         if (user != null) {
-            // Keep the session view in sync with the database so profile changes
-            // are visible immediately after a reload.
+            // 每次渲染都用数据库中的最新资料刷新会话视图，改完个人资料刷新即可见。
             Optional<UserDao.UserRecord> fresh = userDao.findByEmail(user.getEmail());
             if (fresh.isPresent()) {
                 UserDao.UserRecord record = fresh.get();
@@ -581,165 +663,6 @@ public class ViewServlet extends HttpServlet {
         return values.stream().anyMatch(value -> value.toLowerCase(Locale.ROOT).contains(keyword));
     }
 
-    private List<Map<String, Object>> revenuePoints(DashboardAnalyticsDTO analytics, Messages msg) {
-        List<Map<String, Object>> points = new ArrayList<>();
-        Map<String, BigDecimal> data = analytics.getRevenueByMonth();
-        if (data == null || data.isEmpty()) {
-            return points;
-        }
-        for (Map.Entry<String, BigDecimal> entry : data.entrySet()) {
-            Map<String, Object> point = new LinkedHashMap<>();
-            point.put("month", msg.data(entry.getKey()));
-            point.put("revenue", entry.getValue() == null ? BigDecimal.ZERO : entry.getValue());
-            points.add(point);
-        }
-        return points;
-    }
-
-    private List<Map<String, Object>> revenueAxis(DashboardAnalyticsDTO analytics) {
-        List<Map<String, Object>> axis = new ArrayList<>();
-        List<Double> ticks = revenueTickValues(analytics);
-        // Top-down order reads naturally in the SVG renderer.
-        for (int i = ticks.size() - 1; i >= 0; i--) {
-            Map<String, Object> row = new LinkedHashMap<>();
-            row.put("value", ticks.get(i));
-            row.put("label", formatTick(ticks.get(i)));
-            axis.add(row);
-        }
-        return axis;
-    }
-
-    private double revenueTickMax(DashboardAnalyticsDTO analytics) {
-        List<Double> ticks = revenueTickValues(analytics);
-        return ticks.isEmpty() ? 1 : ticks.get(ticks.size() - 1);
-    }
-
-    private List<Double> revenueTickValues(DashboardAnalyticsDTO analytics) {
-        double max = 0;
-        if (analytics.getRevenueByMonth() != null) {
-            for (BigDecimal value : analytics.getRevenueByMonth().values()) {
-                if (value != null) {
-                    max = Math.max(max, value.doubleValue());
-                }
-            }
-        }
-        if (max <= 0) {
-            max = 1000;
-        }
-        return niceTicks(max, 5);
-    }
-
-    /**
-     * Recharts-compatible nice ticks for a [0, max] domain, so the JSP axis shows
-     * the same 0/1500/3000/4500/6000 sequence for the same data instead of a
-     * hard-coded maximum.
-     */
-    private List<Double> niceTicks(double max, int tickCount) {
-        List<Double> ticks = new ArrayList<>();
-        if (max <= 0) {
-            ticks.add(0d);
-            return ticks;
-        }
-        int correction = 0;
-        double step = niceStep(max / (tickCount - 1), correction);
-        while (true) {
-            double up = Math.ceil(max / step - 1e-9);
-            double scaleCount = up + 1;
-            if (scaleCount > tickCount) {
-                step = niceStep(max / (tickCount - 1), ++correction);
-                continue;
-            }
-            if (scaleCount < tickCount) {
-                up += tickCount - scaleCount;
-            }
-            for (int i = 0; i <= (int) Math.round(up); i++) {
-                ticks.add(round(step * i));
-            }
-            return ticks;
-        }
-    }
-
-    private double niceStep(double rough, int correction) {
-        if (rough <= 0) {
-            return 1;
-        }
-        int digitCount = (int) Math.floor(Math.log10(Math.abs(rough))) + 1;
-        double digitValue = Math.pow(10, digitCount);
-        double ratio = rough / digitValue;
-        double scale = digitCount != 1 ? 0.05 : 0.1;
-        return (Math.ceil(ratio / scale) + correction) * scale * digitValue;
-    }
-
-    private String formatTick(double value) {
-        if (Math.abs(value - Math.rint(value)) < 1e-9) {
-            return String.valueOf((long) Math.rint(value));
-        }
-        return BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
-    }
-
-    private List<Map<String, Object>> occupancy(DashboardAnalyticsDTO analytics, Messages msg) {
-        List<Map<String, Object>> rows = new ArrayList<>();
-        Map<String, Long> data = analytics.getOccupancyRates();
-        String[] colors = {"#263D35", "#806645", "#B49A72", "#6B7F73"};
-        if (data == null) {
-            return rows;
-        }
-        long total = 0;
-        for (Long value : data.values()) {
-            total += value == null ? 0 : value;
-        }
-        // Keep the same iteration order as the map rendered by the React chart,
-        // with colors assigned by position.
-        int index = 0;
-        for (Map.Entry<String, Long> entry : data.entrySet()) {
-            long value = entry.getValue() == null ? 0 : entry.getValue();
-            Map<String, Object> row = new LinkedHashMap<>();
-            row.put("key", entry.getKey());
-            row.put("label", msg.data(entry.getKey()));
-            row.put("value", value);
-            row.put("percent", total == 0 ? 0 : Math.round(value * 1000.0 / total) / 10.0);
-            row.put("color", colors[index % colors.length]);
-            rows.add(row);
-            index++;
-        }
-        return rows;
-    }
-
-    /**
-     * Donut arcs for the Recharts-equivalent ring (inner 60 / outer 80 on a
-     * 200-unit viewBox, i.e. radius 70 with a 20-unit stroke). A 5-degree gap
-     * mirrors the original paddingAngle.
-     */
-    private List<Map<String, Object>> occupancySegments(DashboardAnalyticsDTO analytics, Messages msg) {
-        List<Map<String, Object>> rows = occupancy(analytics, msg);
-        List<Map<String, Object>> segments = new ArrayList<>();
-        long total = 0;
-        for (Map<String, Object> row : rows) {
-            total += ((Number) row.get("value")).longValue();
-        }
-        if (total <= 0) {
-            return segments;
-        }
-        double circumference = 2 * Math.PI * 70;
-        double gap = circumference * 5.0 / 360.0;
-        double cursor = 0;
-        for (Map<String, Object> row : rows) {
-            long value = ((Number) row.get("value")).longValue();
-            if (value <= 0) {
-                continue;
-            }
-            double arc = circumference * value / (double) total;
-            double length = Math.max(0, arc - gap);
-            Map<String, Object> segment = new LinkedHashMap<>();
-            segment.put("color", row.get("color"));
-            segment.put("dash", round(length) + " " + round(circumference - length));
-            segment.put("offset", round(-cursor));
-            segments.add(segment);
-            cursor += arc;
-        }
-        return segments;
-    }
-
     private List<Map<String, Object>> categories() {
         List<Map<String, Object>> rows = new ArrayList<>();
         String[] names = {"Standard Room", "Deluxe Room", "Family Suite", "Executive Suite", "Presidential Penthouse"};
@@ -750,10 +673,6 @@ public class ViewServlet extends HttpServlet {
             rows.add(row);
         }
         return rows;
-    }
-
-    private double round(double value) {
-        return Math.round(value * 10.0) / 10.0;
     }
 
     private String safeNext(String next) {
@@ -816,7 +735,7 @@ public class ViewServlet extends HttpServlet {
         return value == null ? "" : value.trim();
     }
 
-    /** Accept only real ISO dates from query parameters; anything else is dropped. */
+    /** 只接受真正的 ISO 日期参数，格式不对一律按空值处理。 */
     private String validDate(String value) {
         String text = trim(value);
         if (text.isEmpty()) {

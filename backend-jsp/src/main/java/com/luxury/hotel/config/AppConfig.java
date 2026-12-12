@@ -1,8 +1,8 @@
 package com.luxury.hotel.config;
 
 /**
- * Central place for environment/system-property based configuration.
- * Values are intentionally read lazily so tests and containers can override them.
+ * 全部运行期配置的统一读取入口：先读 JVM 系统属性，再读环境变量，最后回落到默认值。
+ * 有意采用「用到时才读取」的方式，方便测试和容器在启动前覆盖配置。
  */
 public final class AppConfig {
 

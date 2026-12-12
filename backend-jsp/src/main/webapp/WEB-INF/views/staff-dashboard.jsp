@@ -43,6 +43,7 @@
         </div>
       </div>
 
+      <!-- 入住面板：checkInList 由服务端传入，checkInBlocked 标记不可办理的订单及原因 -->
       <div data-staff-panel="check-in" class="flex flex-col gap-6">
         <c:if test="${empty checkInList}">
           <div class="text-center py-20 bg-white rounded-3xl border border-dashed border-gray-100 flex flex-col items-center gap-3">
@@ -54,6 +55,7 @@
         <div class="flex flex-col gap-6" data-staff-list>
           <c:forEach var="b" items="${checkInList}">
             <c:set var="guestName" value="${empty b.userFirstName ? b.userName : msg.name(b.userFirstName, b.userLastName)}" />
+            <c:set var="checkInBlock" value="${checkInBlocked[b.bookingId]}" />
             <div data-staff-card data-search="${fn:toLowerCase(fn:escapeXml(guestName))} ${fn:toLowerCase(fn:escapeXml(b.userEmail))} ${fn:escapeXml(b.roomNumber)}"
                  class="bg-white rounded-3xl border border-gray-100 hover:shadow-lg transition p-6 flex flex-col md:flex-row justify-between items-center gap-6 shadow-sm">
               <div class="flex items-start gap-4">
@@ -71,9 +73,13 @@
                 <div class="text-right">
                   <span class="block font-bold text-gray-900 text-sm">¥${b.totalAmount}</span>
                   <span class="text-[10px] uppercase font-bold tracking-wider text-primary">${msg.data(b.bookingStatus)}</span>
+                  <c:if test="${not empty checkInBlock}">
+                    <span class="block text-[10px] font-semibold text-red-500 mt-1">${checkInBlock}</span>
+                  </c:if>
                 </div>
                 <button type="button" data-staff-action="${b.bookingId}" data-next-status="CHECKED_IN"
-                        class="px-5 py-2.5 bg-primary hover:bg-primary-dark text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                        ${not empty checkInBlock ? 'disabled' : ''}
+                        class="px-5 py-2.5 bg-primary hover:bg-primary-dark disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
                   <svg class="icon w-3.5 h-3.5"><use href="#i-check-circle"/></svg>
                   <span>${msg.t('staff.checkInBtn')}</span>
                 </button>
@@ -88,6 +94,7 @@
         </div>
       </div>
 
+      <!-- 退房面板：checkOutList 由服务端传入，按钮把订单状态改为 COMPLETED -->
       <div data-staff-panel="check-out" class="hidden flex-col gap-6">
         <c:if test="${empty checkOutList}">
           <div class="text-center py-20 bg-white rounded-3xl border border-dashed border-gray-100 flex flex-col items-center gap-3">

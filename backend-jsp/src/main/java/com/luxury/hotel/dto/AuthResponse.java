@@ -1,7 +1,7 @@
 package com.luxury.hotel.dto;
 
 /**
- * JavaBean returned by login and refresh, field-compatible with the old backend.
+ * 登录与刷新令牌后返回的认证信息，字段结构与原后端保持一致，前端可直接复用。
  */
 public class AuthResponse {
 

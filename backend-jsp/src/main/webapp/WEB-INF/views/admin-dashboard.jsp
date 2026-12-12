@@ -22,7 +22,7 @@
   <script type="application/json" id="revenue-data">${msg.json(revenuePoints)}</script>
   <script type="application/json" id="revenue-axis">${msg.json(revenueAxis)}</script>
 
-  <!-- OVERVIEW -->
+  <!-- 概览面板：5 个 KPI 指标卡、营收折线图、入住率环图；数据来自 analytics 与下面三个 JSON 脚本块 -->
   <div data-admin-panel="overview" class="flex flex-col gap-10">
     <div class="grid grid-cols-2 md:grid-cols-5 gap-6">
       <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
@@ -53,6 +53,7 @@
           <svg class="icon w-5 h-5 text-primary"><use href="#i-trending-up"/></svg>
           <span>${msg.t('admin.chart.revenue')}</span>
         </h3>
+        <!-- 营收折线图容器：曲线由 admin-dashboard.js 用 SVG 绘制，点位与纵轴刻度取自上面的两个 JSON 脚本块 -->
         <div class="w-full h-80 text-xs relative" id="revenue-chart" data-tick-max="${revenueTickMax}">
           <svg id="revenue-svg" class="w-full h-full" role="img" aria-label="${msg.t('admin.chart.revenue')}"></svg>
           <div id="revenue-tooltip" role="tooltip"
@@ -67,6 +68,7 @@
         </h3>
         <div class="w-full h-64 text-xs flex flex-col items-center justify-center gap-1">
           <div class="relative flex-1 w-full flex items-center justify-center">
+            <!-- 入住率环图：每一段圆弧的角度与偏移由服务端在 occupancySegments 中算好 -->
             <svg id="occupancy-ring" width="200" height="200" viewBox="0 0 200 200"
                  class="max-h-full w-auto" role="img" aria-label="${msg.t('admin.chart.occupancy')}">
               <circle cx="100" cy="100" r="70" fill="none" stroke="#e5e7eb" stroke-width="20" />
@@ -91,7 +93,7 @@
     </div>
   </div>
 
-  <!-- HOTELS -->
+  <!-- 酒店管理面板：hotels 列表与新增/编辑/删除入口，操作统一走实体弹窗 -->
   <div data-admin-panel="hotels" class="hidden flex-col gap-6">
     <div class="flex justify-between items-center bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
       <div>
@@ -137,7 +139,7 @@
     </div>
   </div>
 
-  <!-- ROOMS -->
+  <!-- 房型管理面板：rooms 列表，状态徽章按 roomStatus（AVAILABLE/BOOKED/MAINTENANCE）区分配色 -->
   <div data-admin-panel="rooms" class="hidden flex-col gap-6">
     <div class="flex justify-between items-center bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
       <div>
@@ -184,7 +186,7 @@
     </div>
   </div>
 
-  <!-- STAFF -->
+  <!-- 员工管理面板：staff 列表，含所属酒店与薪资 -->
   <div data-admin-panel="staff" class="hidden flex-col gap-6">
     <div class="flex justify-between items-center bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
       <div>
@@ -229,7 +231,7 @@
     </div>
   </div>
 
-  <!-- PROMOTIONS -->
+  <!-- 优惠券管理面板：promos 列表，状态徽章按 status（ACTIVE/EXPIRED）区分配色 -->
   <div data-admin-panel="promotions" class="hidden flex-col gap-6">
     <div class="flex justify-between items-center bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
       <div>
@@ -290,7 +292,7 @@
   <script type="application/json" data-entity-json="promo-${p.promotionId}">${msg.json(p)}</script>
 </c:forEach>
 
-<!-- ENTITY MODAL -->
+<!-- 实体弹窗：酒店 / 房型 / 员工 / 优惠四类表单共用一个容器，由 admin-dashboard.js 依据实体类型切换显隐 -->
 <div id="entity-modal" class="hidden fixed inset-0 z-50 items-center justify-center p-6 bg-black/50 backdrop-blur-sm">
   <div class="w-full max-w-lg bg-white p-8 rounded-3xl shadow-2xl relative max-h-[85vh] overflow-y-auto text-xs lux-modal">
     <button type="button" id="modal-close" class="absolute top-6 right-6 text-gray-400 hover:text-gray-600 transition">
@@ -298,7 +300,7 @@
     </button>
     <h3 id="modal-title" class="font-serif text-2xl font-bold text-gray-900 mb-6"></h3>
 
-    <!-- HOTEL FORM -->
+    <!-- 酒店表单：中英文两组字段，通过上方语言切换按钮控制显隐 -->
     <form id="hotel-form" class="hidden flex-col gap-4">
       <div class="flex gap-2 p-1 bg-gray-50 rounded-xl">
         <button type="button" data-hotel-lang="zh" class="flex-1 py-2 rounded-lg font-bold transition bg-primary text-white shadow">中文</button>
@@ -373,7 +375,7 @@
       <button type="submit" class="py-3 bg-primary text-white rounded-xl font-bold mt-2 hover:bg-primary-dark transition shadow">${msg.t('admin.form.saveHotel')}</button>
     </form>
 
-    <!-- ROOM FORM -->
+    <!-- 房型表单：所属酒店与房型分类的下拉选项由服务端 hotels / categories 渲染 -->
     <form id="room-form" class="hidden flex-col gap-4">
       <div class="flex flex-col gap-1">
         <label class="text-[9px] uppercase font-bold text-gray-400">${msg.t('admin.form.branch')}</label>
@@ -426,7 +428,7 @@
       <button type="submit" class="py-3 bg-primary text-white rounded-xl font-bold mt-2 hover:bg-primary-dark transition shadow">${msg.t('admin.form.saveRoom')}</button>
     </form>
 
-    <!-- STAFF FORM -->
+    <!-- 员工表单：角色为固定枚举，所属酒店下拉同样由服务端 hotels 渲染 -->
     <form id="staff-form" class="hidden flex-col gap-4">
       <div class="grid grid-cols-2 gap-4">
         <div class="flex flex-col gap-1">
@@ -465,7 +467,7 @@
       <button type="submit" class="py-3 bg-primary text-white rounded-xl font-bold mt-2 hover:bg-primary-dark transition shadow">${msg.t('admin.form.saveStaff')}</button>
     </form>
 
-    <!-- PROMO FORM -->
+    <!-- 优惠券表单：有效期区间与状态（ACTIVE/EXPIRED） -->
     <form id="promo-form" class="hidden flex-col gap-4">
       <div class="flex flex-col gap-1">
         <label class="text-[9px] uppercase font-bold text-gray-400">${msg.t('admin.form.couponTitle')}</label>
@@ -497,487 +499,7 @@
   </div>
 </div>
 
-<script>
-  (function () {
-    const revenueCard = document.getElementById('revenue-chart');
-    const revenueDataNode = document.getElementById('revenue-data');
-    const revenueAxisNode = document.getElementById('revenue-axis');
-    const revenueSvg = document.getElementById('revenue-svg');
-    const revenueTip = document.getElementById('revenue-tooltip');
-    const SVG_NS = 'http://www.w3.org/2000/svg';
-
-    function svgNode(name, attrs) {
-      const node = document.createElementNS(SVG_NS, name);
-      Object.keys(attrs).forEach(function (key) { node.setAttribute(key, attrs[key]); });
-      return node;
-    }
-
-    // Fritsch-Carlson monotone cubic interpolation: like Recharts' "monotone",
-    // it never overshoots, so long zero runs stay perfectly flat.
-    function monotonePath(points) {
-      if (!points.length) return '';
-      if (points.length === 1) return 'M' + points[0].x + ' ' + points[0].y;
-      const n = points.length;
-      const dx = [];
-      const slope = [];
-      for (let i = 0; i < n - 1; i++) {
-        dx[i] = points[i + 1].x - points[i].x;
-        slope[i] = dx[i] === 0 ? 0 : (points[i + 1].y - points[i].y) / dx[i];
-      }
-      const tangent = new Array(n);
-      tangent[0] = slope[0];
-      tangent[n - 1] = slope[n - 2];
-      for (let i = 1; i < n - 1; i++) {
-        tangent[i] = slope[i - 1] * slope[i] <= 0 ? 0 : (slope[i - 1] + slope[i]) / 2;
-      }
-      for (let i = 0; i < n - 1; i++) {
-        if (slope[i] === 0) {
-          tangent[i] = 0;
-          tangent[i + 1] = 0;
-        } else {
-          const a = tangent[i] / slope[i];
-          const b = tangent[i + 1] / slope[i];
-          const squared = a * a + b * b;
-          if (squared > 9) {
-            const scale = 3 / Math.sqrt(squared);
-            tangent[i] = scale * a * slope[i];
-            tangent[i + 1] = scale * b * slope[i];
-          }
-        }
-      }
-      let d = 'M' + points[0].x + ' ' + points[0].y;
-      for (let i = 0; i < n - 1; i++) {
-        const third = dx[i] / 3;
-        d += ' C ' + (points[i].x + third) + ' ' + (points[i].y + tangent[i] * third)
-          + ', ' + (points[i + 1].x - third) + ' ' + (points[i + 1].y - tangent[i + 1] * third)
-          + ', ' + points[i + 1].x + ' ' + points[i + 1].y;
-      }
-      return d;
-    }
-
-    function showRevenueTip(point) {
-      if (!revenueTip) return;
-      revenueTip.textContent = point.month + ' · ' + LUX.money(point.value);
-      revenueTip.classList.remove('hidden');
-      const rect = revenueSvg.getBoundingClientRect();
-      revenueTip.style.left = Math.max(4, Math.min(rect.width - revenueTip.offsetWidth - 4, point.x - revenueTip.offsetWidth / 2)) + 'px';
-      revenueTip.style.top = Math.max(4, point.y - revenueTip.offsetHeight - 12) + 'px';
-    }
-
-    function renderRevenue() {
-      if (!revenueCard || !revenueSvg || !revenueDataNode || !revenueAxisNode) return;
-      const points = JSON.parse(revenueDataNode.textContent || '[]');
-      const ticks = JSON.parse(revenueAxisNode.textContent || '[]');
-      if (!points.length) return;
-      const tickMax = Number(revenueCard.dataset.tickMax) || 1;
-      const width = revenueSvg.clientWidth || revenueCard.clientWidth;
-      const height = revenueSvg.clientHeight || revenueCard.clientHeight;
-      if (!width || !height) return;
-      while (revenueSvg.firstChild) revenueSvg.removeChild(revenueSvg.firstChild);
-
-      // Recharts margins: YAxis 60 + chart margin 5 on the left, 5 on the
-      // right, and the axis/legend space at the bottom. Points use the full
-      // plot width, so the first and last month sit on the plot boundaries.
-      const left = 65;
-      const right = 5;
-      const top = 6;
-      const bottom = 51;
-      const plotW = Math.max(10, width - left - right);
-      const plotH = Math.max(10, height - top - bottom);
-      const yOf = function (value) {
-        return top + plotH * (1 - Math.min(Math.max(Number(value), 0), tickMax) / tickMax);
-      };
-      const coords = points.map(function (point, index) {
-        const ratio = points.length === 1 ? 0.5 : index / (points.length - 1);
-        return {
-          x: left + plotW * ratio,
-          y: yOf(point.revenue),
-          month: point.month,
-          value: Number(point.revenue || 0)
-        };
-      });
-
-      ticks.forEach(function (tick) {
-        const y = yOf(tick.value);
-        revenueSvg.appendChild(svgNode('line', {
-          x1: left, y1: y, x2: left + plotW, y2: y, stroke: '#f0f0f0', 'stroke-dasharray': '3 3'
-        }));
-        const label = svgNode('text', {
-          x: left - 8, y: y + 4, 'text-anchor': 'end', fill: '#666666', 'font-size': 12, 'font-weight': 400
-        });
-        label.textContent = tick.label;
-        revenueSvg.appendChild(label);
-      });
-      coords.forEach(function (point) {
-        revenueSvg.appendChild(svgNode('line', {
-          x1: point.x, y1: top, x2: point.x, y2: top + plotH, stroke: '#f0f0f0', 'stroke-dasharray': '3 3'
-        }));
-      });
-      revenueSvg.appendChild(svgNode('line', {
-        x1: left, y1: top, x2: left, y2: top + plotH, stroke: '#666666'
-      }));
-      revenueSvg.appendChild(svgNode('path', {
-        d: monotonePath(coords), fill: 'none', stroke: '#263D35', 'stroke-width': 3,
-        'stroke-linejoin': 'round', 'stroke-linecap': 'round'
-      }));
-      coords.forEach(function (point) {
-        revenueSvg.appendChild(svgNode('circle', {
-          cx: point.x, cy: point.y, r: 5, fill: '#ffffff', stroke: '#263D35', 'stroke-width': 2
-        }));
-        const label = svgNode('text', {
-          x: point.x, y: top + plotH + 18, 'text-anchor': 'middle', fill: '#666666', 'font-size': 12, 'font-weight': 400
-        });
-        label.textContent = point.month;
-        revenueSvg.appendChild(label);
-        const hit = svgNode('circle', {
-          cx: point.x, cy: point.y, r: 14, fill: 'transparent',
-          'data-month': point.month, 'data-value': point.value, class: 'revenue-hit'
-        });
-        hit.addEventListener('mouseenter', function () { showRevenueTip(point); });
-        hit.addEventListener('mouseleave', function () { if (revenueTip) revenueTip.classList.add('hidden'); });
-        revenueSvg.appendChild(hit);
-      });
-
-      const legendY = height - 9;
-      const legend = svgNode('g', {});
-      legend.appendChild(svgNode('line', {
-        x1: 0, y1: legendY, x2: 18, y2: legendY, stroke: '#263D35', 'stroke-width': 3
-      }));
-      legend.appendChild(svgNode('circle', {
-        cx: 9, cy: legendY, r: 4, fill: '#ffffff', stroke: '#263D35', 'stroke-width': 2
-      }));
-      const legendLabel = svgNode('text', {
-        x: 26, y: legendY + 4, fill: '#666666', 'font-size': 12, 'font-weight': 400
-      });
-      legendLabel.textContent = LUX.t('admin.chart.revenueName');
-      legend.appendChild(legendLabel);
-      revenueSvg.appendChild(legend);
-      try {
-        const box = legend.getBBox();
-        legend.setAttribute('transform', 'translate(' + (width / 2 - (box.x + box.width / 2)) + ',0)');
-      } catch (e) {
-        // getBBox is unavailable while the panel is hidden; keep the default position.
-      }
-    }
-
-    if (revenueCard) {
-      renderRevenue();
-      if ('ResizeObserver' in window) {
-        let scheduled = false;
-        new ResizeObserver(function () {
-          if (scheduled) return;
-          scheduled = true;
-          requestAnimationFrame(function () {
-            scheduled = false;
-            renderRevenue();
-          });
-        }).observe(revenueCard);
-      }
-    }
-
-    // Occupancy ring hover: map the pointer angle to a segment and show its value.
-    const ring = document.getElementById('occupancy-ring');
-    const ringWrap = ring ? ring.parentElement : null;
-    const occupancyTip = document.getElementById('occupancy-tooltip');
-    const occupancyNode = document.getElementById('occupancy-data');
-    if (ring && ringWrap && occupancyTip && occupancyNode) {
-      const rows = JSON.parse(occupancyNode.textContent || '[]');
-      const total = rows.reduce(function (sum, row) { return sum + Number(row.value || 0); }, 0);
-      ring.addEventListener('mousemove', function (event) {
-        if (!total || !rows.length) return;
-        const rect = ring.getBoundingClientRect();
-        const wrapRect = ringWrap.getBoundingClientRect();
-        const dx = event.clientX - (rect.left + rect.width / 2);
-        const dy = event.clientY - (rect.top + rect.height / 2);
-        let angle = Math.atan2(dy, dx) * 180 / Math.PI;
-        if (angle < 0) angle += 360;
-        let accumulated = 0;
-        let hit = rows[rows.length - 1];
-        for (let i = 0; i < rows.length; i++) {
-          accumulated += Number(rows[i].value || 0) / total * 360;
-          if (angle <= accumulated) { hit = rows[i]; break; }
-        }
-        occupancyTip.textContent = hit.label + ' · ' + hit.value + ' (' + hit.percent + '%)';
-        occupancyTip.classList.remove('hidden');
-        const x = event.clientX - rect.left + (rect.left - wrapRect.left);
-        const y = event.clientY - rect.top + (rect.top - wrapRect.top);
-        occupancyTip.style.left = Math.max(4, Math.min(wrapRect.width - occupancyTip.offsetWidth - 4, x + 12)) + 'px';
-        occupancyTip.style.top = Math.max(4, Math.min(wrapRect.height - occupancyTip.offsetHeight - 4, y - occupancyTip.offsetHeight - 8)) + 'px';
-      });
-      ring.addEventListener('mouseleave', function () { occupancyTip.classList.add('hidden'); });
-    }
-
-    const tabs = document.querySelectorAll('[data-admin-tab]');
-    const panels = document.querySelectorAll('[data-admin-panel]');
-    tabs.forEach(function (tab) {
-      tab.addEventListener('click', function () {
-        tabs.forEach(function (other) {
-          other.className = 'px-4 py-2.5 rounded-xl transition bg-gray-50 text-gray-600 hover:bg-gray-100';
-        });
-        tab.className = 'px-4 py-2.5 rounded-xl transition bg-primary text-white';
-        panels.forEach(function (panel) {
-          const active = panel.dataset.adminPanel === tab.dataset.adminTab;
-          panel.classList.toggle('hidden', !active);
-          panel.classList.toggle('flex', active);
-          if (active) {
-            panel.classList.remove('lux-fade-in');
-            void panel.offsetWidth;
-            panel.classList.add('lux-fade-in');
-          }
-        });
-      });
-    });
-
-    const modal = document.getElementById('entity-modal');
-    const title = document.getElementById('modal-title');
-    const forms = {
-      hotel: document.getElementById('hotel-form'),
-      room: document.getElementById('room-form'),
-      staff: document.getElementById('staff-form'),
-      promo: document.getElementById('promo-form')
-    };
-    let currentType = null;
-    let editingId = null;
-
-    function value(id) { return document.getElementById(id).value; }
-    function setValue(id, val) { document.getElementById(id).value = val == null ? '' : val; }
-    function show(type) {
-      currentType = type;
-      Object.keys(forms).forEach(function (key) {
-        const form = forms[key];
-        form.classList.toggle('hidden', key !== type);
-        form.classList.toggle('flex', key === type);
-      });
-      title.textContent = (editingId ? LUX.t('admin.form.edit') : LUX.t('admin.form.add')) + ' ' + LUX.t('admin.entity.' + type);
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function close() {
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      currentType = null;
-      editingId = null;
-    }
-    document.getElementById('modal-close').addEventListener('click', close);
-
-    function hotelLang(lang) {
-      document.querySelectorAll('[data-hotel-lang]').forEach(function (button) {
-        button.className = button.dataset.hotelLang === lang
-          ? 'flex-1 py-2 rounded-lg font-bold transition bg-primary text-white shadow'
-          : 'flex-1 py-2 rounded-lg font-bold transition text-gray-500 hover:bg-gray-100';
-      });
-      document.getElementById('hotel-fields-zh').classList.toggle('hidden', lang !== 'zh');
-      document.getElementById('hotel-fields-en').classList.toggle('hidden', lang !== 'en');
-      document.getElementById('hotel-fields-zh').classList.toggle('flex', lang === 'zh');
-      document.getElementById('hotel-fields-en').classList.toggle('flex', lang === 'en');
-      // Hidden native `required` fields must not block submitting in the other language.
-      ['hotel-name-zh', 'hotel-city-zh', 'hotel-country-zh', 'hotel-address-zh'].forEach(function (id) {
-        const field = document.getElementById(id);
-        if (field) field.required = lang === 'zh';
-      });
-    }
-    document.querySelectorAll('[data-hotel-lang]').forEach(function (button) {
-      button.addEventListener('click', function () { hotelLang(button.dataset.hotelLang); });
-    });
-
-    function openHotel(entity) {
-      editingId = entity ? entity.hotelId : null;
-      setValue('hotel-name', entity ? (entity.hotelName || '') : '');
-      setValue('hotel-name-zh', entity ? (entity.hotelNameZh || LUX.data(entity.hotelName)) : '');
-      setValue('hotel-description', entity ? (entity.description || '') : '');
-      setValue('hotel-description-zh', entity ? (entity.descriptionZh || LUX.data(entity.description)) : '');
-      setValue('hotel-city', entity ? (entity.city || '') : '');
-      setValue('hotel-city-zh', entity ? (entity.cityZh || LUX.data(entity.city)) : '');
-      setValue('hotel-country', entity ? (entity.country || '') : '');
-      setValue('hotel-country-zh', entity ? (entity.countryZh || LUX.data(entity.country)) : '');
-      setValue('hotel-address', entity ? (entity.address || '') : '');
-      setValue('hotel-address-zh', entity ? (entity.addressZh || LUX.data(entity.address)) : '');
-      setValue('hotel-rating', entity ? entity.starRating : 5);
-      setValue('hotel-phone', entity ? (entity.contactNumber || '') : '');
-      setValue('hotel-email', entity ? (entity.email || '') : '');
-      setValue('hotel-image', entity ? (entity.image || '') : '');
-      hotelLang('zh');
-      show('hotel');
-    }
-
-    function openRoom(entity) {
-      editingId = entity ? entity.roomId : null;
-      setValue('room-hotel-id', entity ? entity.hotelId : (document.querySelector('#room-hotel-id option') || {}).value);
-      setValue('room-number', entity ? entity.roomNumber : '');
-      setValue('room-floor', entity ? entity.floorNumber : 1);
-      setValue('room-category', entity ? entity.categoryId : 1);
-      setValue('room-price', entity ? entity.pricePerNight : 300);
-      setValue('room-capacity', entity ? entity.capacity : 2);
-      setValue('room-size', entity ? entity.roomSize : 300);
-      setValue('room-status', entity ? entity.roomStatus : 'AVAILABLE');
-      setValue('room-image', entity ? (entity.image || '') : '');
-      show('room');
-    }
-
-    function openStaff(entity) {
-      editingId = entity ? entity.staffId : null;
-      setValue('staff-first-name', entity ? entity.firstName : '');
-      setValue('staff-last-name', entity ? entity.lastName : '');
-      setValue('staff-email', entity ? entity.email : '');
-      setValue('staff-role', entity ? entity.role : '');
-      setValue('staff-salary', entity ? entity.salary : '');
-      setValue('staff-hotel-id', entity ? entity.assignedHotelId : (document.querySelector('#staff-hotel-id option') || {}).value);
-      show('staff');
-    }
-
-    function openPromo(entity) {
-      editingId = entity ? entity.promotionId : null;
-      setValue('promo-title', entity ? entity.title : '');
-      setValue('promo-discount', entity ? entity.discountPercentage : 10);
-      setValue('promo-start', entity ? entity.startDate : '');
-      setValue('promo-end', entity ? entity.endDate : '');
-      setValue('promo-status', entity ? entity.status : 'ACTIVE');
-      show('promo');
-    }
-
-    function entityJson(type, id) {
-      const node = document.querySelector('script[data-entity-json="' + type + '-' + id + '"]');
-      return node ? JSON.parse(node.textContent) : null;
-    }
-
-    document.querySelectorAll('[data-add-entity]').forEach(function (button) {
-      button.addEventListener('click', function () {
-        const type = button.dataset.addEntity;
-        if (type === 'hotel') openHotel(null);
-        else if (type === 'room') openRoom(null);
-        else if (type === 'staff') openStaff(null);
-        else openPromo(null);
-      });
-    });
-
-    document.querySelectorAll('[data-edit-entity]').forEach(function (button) {
-      button.addEventListener('click', function () {
-        const type = button.dataset.editEntity;
-        const entity = entityJson(type, button.dataset.entityId);
-        if (!entity) return;
-        if (type === 'hotel') openHotel(entity);
-        else if (type === 'room') openRoom(entity);
-        else if (type === 'staff') openStaff(entity);
-        else openPromo(entity);
-      });
-    });
-
-    forms.hotel.addEventListener('submit', async function (event) {
-      event.preventDefault();
-      const payload = {
-        hotelName: value('hotel-name'),
-        hotelNameZh: value('hotel-name-zh'),
-        description: value('hotel-description'),
-        descriptionZh: value('hotel-description-zh'),
-        address: value('hotel-address'),
-        addressZh: value('hotel-address-zh'),
-        city: value('hotel-city'),
-        cityZh: value('hotel-city-zh'),
-        country: value('hotel-country'),
-        countryZh: value('hotel-country-zh'),
-        starRating: parseFloat(value('hotel-rating')) || 5,
-        contactNumber: value('hotel-phone'),
-        email: value('hotel-email'),
-        image: value('hotel-image')
-      };
-      ['hotelName', 'description', 'address', 'city', 'country'].forEach(function (field) {
-        if (!payload[field]) payload[field] = payload[field + 'Zh'] || '';
-      });
-      try {
-        await LUX.api(editingId ? 'PUT' : 'POST', '/hotels' + (editingId ? '/' + editingId : ''), payload);
-        LUX.toast(LUX.t(editingId ? 'admin.toast.hotelUpdated' : 'admin.toast.hotelCreated'), 'success');
-        close();
-        setTimeout(function () { window.location.reload(); }, 600);
-      } catch (e) {
-        LUX.toast(LUX.t('admin.toast.failed'), 'error');
-      }
-    });
-
-    forms.room.addEventListener('submit', async function (event) {
-      event.preventDefault();
-      const payload = {
-        hotelId: Number(value('room-hotel-id')),
-        categoryId: Number(value('room-category')),
-        roomNumber: value('room-number'),
-        floorNumber: Number(value('room-floor')),
-        capacity: Number(value('room-capacity')),
-        pricePerNight: Number(value('room-price')),
-        roomSize: Number(value('room-size')),
-        image: value('room-image'),
-        roomStatus: value('room-status')
-      };
-      try {
-        await LUX.api(editingId ? 'PUT' : 'POST', '/rooms' + (editingId ? '/' + editingId : ''), payload);
-        LUX.toast(LUX.t(editingId ? 'admin.toast.roomUpdated' : 'admin.toast.roomCreated'), 'success');
-        close();
-        setTimeout(function () { window.location.reload(); }, 600);
-      } catch (e) {
-        LUX.toast(LUX.t('admin.toast.failed'), 'error');
-      }
-    });
-
-    forms.staff.addEventListener('submit', async function (event) {
-      event.preventDefault();
-      const payload = {
-        firstName: value('staff-first-name'),
-        lastName: value('staff-last-name'),
-        email: value('staff-email'),
-        role: value('staff-role'),
-        salary: Number(value('staff-salary')),
-        assignedHotelId: Number(value('staff-hotel-id'))
-      };
-      try {
-        await LUX.api(editingId ? 'PUT' : 'POST', '/staff' + (editingId ? '/' + editingId : ''), payload);
-        LUX.toast(LUX.t(editingId ? 'admin.toast.staffUpdated' : 'admin.toast.staffCreated'), 'success');
-        close();
-        setTimeout(function () { window.location.reload(); }, 600);
-      } catch (e) {
-        LUX.toast(e.message || LUX.t('admin.toast.failed'), 'error');
-      }
-    });
-
-    forms.promo.addEventListener('submit', async function (event) {
-      event.preventDefault();
-      const payload = {
-        title: value('promo-title').toUpperCase(),
-        discountPercentage: Number(value('promo-discount')),
-        startDate: value('promo-start'),
-        endDate: value('promo-end'),
-        status: value('promo-status')
-      };
-      try {
-        await LUX.api(editingId ? 'PUT' : 'POST', '/promotions' + (editingId ? '/' + editingId : ''), payload);
-        LUX.toast(LUX.t(editingId ? 'admin.toast.promoUpdated' : 'admin.toast.promoCreated'), 'success');
-        close();
-        setTimeout(function () { window.location.reload(); }, 600);
-      } catch (e) {
-        LUX.toast(LUX.t('admin.toast.failed'), 'error');
-      }
-    });
-
-    const deleteConfig = {
-      hotel: { path: '/hotels/', confirm: 'admin.confirm.deleteHotel', done: 'admin.toast.hotelDeleted' },
-      room: { path: '/rooms/', confirm: 'admin.confirm.deleteRoom', done: 'admin.toast.roomDeleted' },
-      staff: { path: '/staff/', confirm: 'admin.confirm.deleteStaff', done: 'admin.toast.staffRemoved' },
-      promo: { path: '/promotions/', confirm: 'admin.confirm.deletePromo', done: 'admin.toast.promoDeleted' }
-    };
-    document.querySelectorAll('[data-delete-entity]').forEach(function (button) {
-      button.addEventListener('click', async function () {
-        const type = button.dataset.deleteEntity;
-        const config = deleteConfig[type];
-        if (!window.confirm(LUX.t(config.confirm))) return;
-        try {
-          await LUX.api('DELETE', config.path + button.dataset.entityId);
-          LUX.toast(LUX.t(config.done), 'success');
-          setTimeout(function () { window.location.reload(); }, 600);
-        } catch (e) {
-          LUX.toast(LUX.t('admin.toast.deleteFailed'), 'error');
-        }
-      });
-    });
-  })();
-</script>
+<script src="${ctx}/assets/js/admin-dashboard.js"></script>
 
 <%@ include file="includes/footer.jspf" %>
 </body>

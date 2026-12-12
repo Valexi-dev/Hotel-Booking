@@ -16,7 +16,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Servlet implementation of /api/hotels/*.
+ * /api/hotels/* 接口：酒店的查询（含按城市/国家/关键字搜索、附带最低房价）
+ * 与维护操作。新增、修改、删除仅限 ADMIN。
  */
 public class HotelServlet extends BaseApiServlet {
 

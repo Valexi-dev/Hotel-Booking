@@ -5,7 +5,7 @@
 
 <c:set var="displayName" value="${msg.name(viewUser.firstName, viewUser.lastName)}" />
 <div class="max-w-7xl mx-auto px-6 py-12 min-h-screen">
-  <!-- HEADER -->
+  <!-- 页头：头像/欢迎语，右侧两个标签页按钮（我的预订、编辑资料）的点击由本页内联脚本处理 -->
   <div class="flex flex-col md:flex-row items-center justify-between gap-6 mb-12 bg-white p-8 rounded-3xl border border-gray-100 shadow-sm">
     <div class="flex items-center gap-4">
       <div id="header-avatar-box" class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center overflow-hidden border border-primary/10">
@@ -30,7 +30,7 @@
     </div>
   </div>
 
-  <!-- BOOKINGS -->
+  <!-- 预订面板：bookings 由服务端传入；状态徽章用 bookingStatus（PENDING/CONFIRMED/COMPLETED 等） -->
   <div data-dash-panel="bookings" class="flex flex-col gap-6">
     <div class="flex justify-between items-center">
       <h3 class="font-serif text-2xl font-bold text-gray-900">${msg.t('customer.yourReservations')}</h3>
@@ -49,6 +49,7 @@
       <c:otherwise>
         <div class="flex flex-col gap-6">
           <c:forEach var="booking" items="${bookings}">
+            <c:set var="expiredPending" value="${expiredPendingIds.contains(booking.bookingId)}" />
             <div class="bg-white rounded-3xl border border-gray-100 hover:shadow-lg transition p-6 flex flex-col md:flex-row justify-between gap-6 shadow-sm">
               <div class="flex items-start gap-4">
                 <div class="w-12 h-12 bg-primary/10 rounded-2xl flex items-center justify-center text-primary shrink-0"><svg class="icon w-6 h-6"><use href="#i-calendar"/></svg></div>
@@ -78,8 +79,15 @@
                   </c:if>
 
                   <c:if test="${booking.bookingStatus eq 'PENDING'}">
-                    <a href="${ctx}/book?roomId=${booking.roomId}&checkIn=${booking.checkInDate}&checkOut=${booking.checkOutDate}&guests=${booking.guestCount}"
-                       class="px-4 py-2 bg-secondary hover:bg-secondary-dark text-white rounded-full text-xs font-bold transition">${msg.t('customer.payNow')}</a>
+                    <c:choose>
+                      <c:when test="${expiredPending}">
+                        <span class="px-4 py-2 bg-red-50 text-red-500 rounded-full text-xs font-bold">${msg.t('customer.expired')}</span>
+                      </c:when>
+                      <c:otherwise>
+                        <a href="${ctx}/book?bookingId=${booking.bookingId}"
+                           class="px-4 py-2 bg-secondary hover:bg-secondary-dark text-white rounded-full text-xs font-bold transition">${msg.t('customer.payNow')}</a>
+                      </c:otherwise>
+                    </c:choose>
                   </c:if>
 
                   <c:if test="${booking.bookingStatus eq 'PENDING' or booking.bookingStatus eq 'CONFIRMED'}">
@@ -98,7 +106,7 @@
     </c:choose>
   </div>
 
-  <!-- PROFILE -->
+  <!-- 资料面板：表单初值来自 viewUser，头像候选由服务端生成的 avatarSeeds 渲染 -->
   <div data-dash-panel="profile" class="hidden max-w-2xl bg-white p-8 rounded-3xl border border-gray-100 shadow-xl">
     <div class="mb-6">
       <h3 class="font-serif text-2xl font-bold text-gray-900">${msg.t('customer.editProfileTitle')}</h3>
@@ -160,7 +168,7 @@
   </div>
 </div>
 
-<!-- REVIEW MODAL -->
+<!-- 评价弹窗：从已完成订单的「评价」按钮打开，提交到评价接口后关闭 -->
 <div id="review-modal" class="hidden fixed inset-0 z-50 items-center justify-center p-6 bg-black/50 backdrop-blur-sm">
   <div class="w-full max-w-md bg-white p-8 rounded-3xl shadow-2xl relative lux-modal">
     <button type="button" id="review-close" class="absolute top-6 right-6 text-gray-400 hover:text-gray-600 transition">
@@ -230,7 +238,7 @@
       });
     });
 
-    // Profile
+    // 资料：头像选择、图片上传与资料保存
     const imageInput = document.getElementById('profile-image');
     document.querySelectorAll('[data-avatar]').forEach(function (button) {
       button.addEventListener('click', function () {
@@ -282,12 +290,11 @@
           LUX.saveUser(user);
         }
         LUX.toast(LUX.t('customer.profileUpdated'), 'success');
-        // Re-render from the database so the refreshed page shows the persisted
-        // values, then return to the same profile ("control") tab.
+        // 重新从数据库渲染，让页面显示保存后的真实值，并回到「编辑资料」标签页。
         try {
           sessionStorage.setItem('lux:active-tab', 'profile');
         } catch (e) {
-          // ignore
+          // 忽略异常：页签还原失败不影响已完成的保存。
         }
         setTimeout(function () { window.location.reload(); }, 500);
         return;
@@ -299,7 +306,7 @@
       }
     });
 
-    // Review modal
+    // 评价弹窗：星级点选、提交与关闭
     const modal = document.getElementById('review-modal');
     const stars = document.querySelectorAll('[data-star]');
     let rating = 5;

@@ -16,7 +16,9 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * CORS filter equivalent to the former Spring CorsConfigurationSource.
+ * 跨域过滤器：作用等同于原 Spring 的 CorsConfigurationSource。
+ * 允许来源取自配置项 APP_CORS_ALLOWED_ORIGINS（可用逗号分隔多个，或配置为 *），
+ * 同时处理浏览器的 OPTIONS 预检请求。
  */
 public class CorsFilter implements Filter {
 

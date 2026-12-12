@@ -13,7 +13,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
- * Servlet implementation of /api/users/*.
+ * /api/users/* 接口：管理员查看客户列表、登录用户读取与修改个人资料、管理员删除用户。
  */
 public class UsersServlet extends BaseApiServlet {
 

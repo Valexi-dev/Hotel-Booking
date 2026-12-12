@@ -33,7 +33,7 @@ function ConvertTo-Canonical($Node) {
     if ($Node -is [System.Collections.IEnumerable] -and $Node -isnot [string]) {
         $items = @()
         foreach ($item in $Node) { $items += ,(ConvertTo-Canonical $item) }
-        # String-only arrays (amenities) are sets, so order is not part of the contract.
+        # 仅字符串数组（如 amenities）按集合比较，顺序不属于契约的一部分
         if ($items.Count -gt 0 -and ($items | Where-Object { $_ -isnot [string] }).Count -eq 0) {
             return @($items | Sort-Object)
         }
@@ -49,7 +49,7 @@ function Normalize([string]$Text) {
         try {
             return ConvertTo-Canonical ($trimmed | ConvertFrom-Json) | ConvertTo-Json -Depth 30 -Compress
         } catch {
-            # fall through to raw comparison
+            # 解析失败时退回原始文本比较
         }
     }
     return ($Text -replace 'http://localhost:\d+', '{backend}').Trim()

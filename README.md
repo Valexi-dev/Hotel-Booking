@@ -45,7 +45,7 @@ Hotel-Booking/
 │       │   └── view/              # ViewServlet、ViewUser、Messages（JSP 视图层）
 │       ├── resources/             # schema.sql、seed.sql、translations.json、logback.xml
 │       └── webapp/
-│           ├── assets/            # app.css、app.js、icons.svg、hero 图片
+│           ├── assets/            # app.css、app.js、js/（看板与预订向导）、icons.svg、hero 图片
 │           ├── brand/ hotels/ rooms/   # 原始品牌/酒店/房型静态资源
 │           ├── WEB-INF/views/     # 首页、详情、预订、登录注册、三种控制台及共用 include
 │           ├── WEB-INF/web.xml
@@ -98,9 +98,13 @@ Hotel-Booking/
 # 1) 启动 MariaDB
 .\tools\mariadb-11.4.2-winx64\bin\mariadbd.exe --defaults-file=".\tools\mariadb-data\my.ini" --console
 
-# 2) 构建并部署 JSP 站点
-$env:JAVA_HOME='C:\Program Files\Microsoft\jdk-21.0.12.101-hotspot'
-.\tools\apache-maven-3.9.9\bin\mvn.cmd -s tools\maven-settings.xml -f backend-jsp\pom.xml clean package -DskipTests
+# 2) 构建并部署 JSP 站点（先确认 java -version 为 21）
+$env:JAVA_HOME = Split-Path -Parent (Split-Path -Parent (Get-Command java).Source)
+$mvnArgs = @('-f', 'backend-jsp\pom.xml', 'clean', 'package', '-DskipTests',
+  "-Dmaven.repo.local=$PWD\.m2")
+if (Test-Path 'tools\maven-settings.xml') { $mvnArgs = @('-s', 'tools\maven-settings.xml') + $mvnArgs }
+$env:MAVEN_USER_HOME = "$PWD\.maven"
+.\tools\apache-maven-3.9.9\bin\mvn.cmd @mvnArgs
 Remove-Item -Recurse -Force .\tools\tomcat\apache-tomcat-10.1.34\webapps\ROOT -ErrorAction SilentlyContinue
 Copy-Item .\backend-jsp\target\ROOT.war .\tools\tomcat\apache-tomcat-10.1.34\webapps\ROOT.war -Force
 $env:CATALINA_HOME="$PWD\tools\tomcat\apache-tomcat-10.1.34"

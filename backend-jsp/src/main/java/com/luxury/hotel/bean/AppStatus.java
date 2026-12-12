@@ -1,7 +1,8 @@
 package com.luxury.hotel.bean;
 
 /**
- * Simple JavaBean exposed to JSP through the ServletContext.
+ * 应用状态 JavaBean：保存应用名称、版本号和启动时间，
+ * 由 DataSourceListener 创建后放入 ServletContext，供 JSP 页面直接展示。
  */
 public class AppStatus {
 

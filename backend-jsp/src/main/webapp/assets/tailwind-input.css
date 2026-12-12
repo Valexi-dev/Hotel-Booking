@@ -92,7 +92,7 @@ html {
   to { transform: scale(1.05); }
 }
 
-/* Source-parity motion: hero stagger, card reveal, modal scale, wizard steps. */
+/* 与设计稿一致的动效：首屏元素渐次入场、卡片浮现、弹窗缩放、向导步骤切换。 */
 @keyframes luxRise {
   from { opacity: 0; transform: translateY(var(--lux-y, 20px)); }
   to { opacity: 1; transform: translateY(0); }

@@ -10,8 +10,8 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 /**
- * Servlet implementation of /api/analytics/*. Access is restricted to ADMIN by
- * the JWT authorization rules.
+ * /api/analytics/* 接口：目前提供后台看板所需的统计数据。
+ * 访问权限由 JWT 授权规则限制为 ADMIN。
  */
 public class AnalyticsServlet extends BaseApiServlet {
 

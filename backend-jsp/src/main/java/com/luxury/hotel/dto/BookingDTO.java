@@ -5,7 +5,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
- * JavaBean matching the booking payload returned by the former Spring Boot API.
+ * 预订展示对象：包含订单本身、入住人信息以及房间/酒店的冗余字段，
+ * 字段结构与原 Spring Boot 接口返回的预订数据保持一致。
  */
 public class BookingDTO {
 
@@ -25,6 +26,7 @@ public class BookingDTO {
     private Integer guestCount;
     private BigDecimal totalAmount;
     private LocalDateTime bookingDate;
+    /** bookingStatus 取值：PENDING / CONFIRMED / CHECKED_IN / CANCELLED / COMPLETED。 */
     private String bookingStatus;
 
     public Long getBookingId() {

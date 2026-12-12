@@ -4,7 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * JavaBean matching the payment payload returned by the former Spring Boot API.
+ * 支付记录展示对象，字段结构与原 Spring Boot 接口一致；
+ * paymentStatus 取值：PENDING / COMPLETED / FAILED / REFUNDED。
  */
 public class PaymentDTO {
 

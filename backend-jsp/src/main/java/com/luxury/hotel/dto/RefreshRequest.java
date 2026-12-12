@@ -1,7 +1,7 @@
 package com.luxury.hotel.dto;
 
 /**
- * JavaBean for POST /api/auth/refresh.
+ * 刷新令牌（POST /api/auth/refresh）的请求体。
  */
 public class RefreshRequest {
 

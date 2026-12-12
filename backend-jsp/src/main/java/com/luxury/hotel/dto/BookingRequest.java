@@ -3,7 +3,8 @@ package com.luxury.hotel.dto;
 import java.time.LocalDate;
 
 /**
- * Request body for POST /api/bookings.
+ * 创建预订（POST /api/bookings）的请求体。
+ * 日期区间采用左闭右开语义：入住日计入住宿、离店日不计入。
  */
 public class BookingRequest {
 

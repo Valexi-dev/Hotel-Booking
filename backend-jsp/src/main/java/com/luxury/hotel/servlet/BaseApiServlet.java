@@ -17,7 +17,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Base class that centralises JSON handling and exception-to-JSON conversion.
+ * 所有 JSON API Servlet 的基类：统一处理请求/响应 JSON 读写，
+ * 并把业务异常 {@link ApiException} 转换成统一格式的错误响应体。
  */
 public abstract class BaseApiServlet extends HttpServlet {
 
@@ -45,7 +46,7 @@ public abstract class BaseApiServlet extends HttpServlet {
     }
 
     /**
-     * HttpServlet does not dispatch PATCH; subclasses may override this method.
+     * 标准的 HttpServlet 不会把 PATCH 请求分发给子类，这里提供统一入口，子类可覆盖。
      */
     protected void doPatch(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
@@ -72,7 +73,7 @@ public abstract class BaseApiServlet extends HttpServlet {
     }
 
     /**
-     * Error payload used by the old GlobalExceptionHandler ({timestamp,status,error,message}).
+     * 通用错误响应体，字段结构沿用原 Spring 全局异常处理器的 {timestamp,status,error,message}。
      */
     protected void writeErrorBody(HttpServletResponse response, int status, String error, String message)
             throws IOException {
@@ -85,7 +86,7 @@ public abstract class BaseApiServlet extends HttpServlet {
     }
 
     /**
-     * Validation failure payload matching the old MethodArgumentNotValidException handler.
+     * 参数校验失败的响应体，结构与原 Spring 的参数校验异常处理器保持一致。
      */
     protected void writeValidationError(HttpServletResponse response, Map<String, String> errors) throws IOException {
         Map<String, Object> body = new LinkedHashMap<>();
@@ -101,7 +102,7 @@ public abstract class BaseApiServlet extends HttpServlet {
     }
 
     /**
-     * Reason phrases used by the old GlobalExceptionHandler payloads.
+     * HTTP 状态码对应的原因短语，供错误响应体使用。
      */
     private static String reasonPhrase(int status) {
         return switch (status) {

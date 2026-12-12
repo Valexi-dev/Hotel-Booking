@@ -13,7 +13,7 @@ import java.sql.SQLException;
 import java.util.Map;
 
 /**
- * Servlet implementation of /api/reviews/*.
+ * /api/reviews/* 接口：按酒店查询评价（公开）、登录用户提交评价、管理员删除评价。
  */
 public class ReviewServlet extends BaseApiServlet {
 

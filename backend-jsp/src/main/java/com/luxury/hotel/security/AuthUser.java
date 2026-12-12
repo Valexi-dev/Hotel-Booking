@@ -1,7 +1,8 @@
 package com.luxury.hotel.security;
 
 /**
- * Lightweight authenticated principal stored on the request by JwtAuthFilter.
+ * 轻量级登录主体对象：由 JwtAuthFilter 校验令牌后放入请求属性 authUser，
+ * 供各 Servlet 获取当前用户身份，注意其中不包含密码哈希。
  */
 public class AuthUser {
 

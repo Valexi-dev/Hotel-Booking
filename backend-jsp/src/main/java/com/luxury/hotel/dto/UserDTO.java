@@ -1,7 +1,8 @@
 package com.luxury.hotel.dto;
 
 /**
- * JavaBean matching the user payload returned by the former Spring Boot API.
+ * 用户展示对象，字段结构与原 Spring Boot 接口一致。
+ * 有意不包含密码哈希，避免敏感信息被序列化返回给前端。
  */
 public class UserDTO {
 

@@ -4,7 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 /**
- * JavaBean matching the promotion payload returned by the former Spring Boot API.
+ * 优惠活动展示对象，字段结构与原 Spring Boot 接口一致。
+ * status 可能在读取时按日期推导为 UPCOMING / EXPIRED，其余情况沿用数据库存储值。
  */
 public class PromotionDTO {
 

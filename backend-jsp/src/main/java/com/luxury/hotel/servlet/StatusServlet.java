@@ -16,7 +16,8 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Server-rendered status page demonstrating JSP + JavaBean usage.
+ * 服务端渲染的状态页：向 JSP 传应用信息与数据库连通状态，
+ * 用于演示 JSP + JavaBean 的取数方式。
  */
 public class StatusServlet extends HttpServlet {
 

@@ -6,7 +6,8 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 /**
- * Shared Jackson configuration for Servlet request/response bodies.
+ * 全局共享的 Jackson 配置：统一处理 Servlet 请求/响应体的 JSON 序列化。
+ * 开启了 Java 8 时间类型支持，日期按 ISO 字符串输出，并忽略请求中多余的未知字段。
  */
 public final class JsonUtil {
 

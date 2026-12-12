@@ -16,7 +16,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Promotion business logic backed by plain JDBC.
+ * 优惠活动业务逻辑：管理活动的新增、修改、删除，并提供促销码校验。
+ * 促销码以活动标题为准（忽略大小写），只有状态为 ACTIVE 的活动可用。
  */
 public class PromotionService {
 
@@ -157,7 +158,8 @@ public class PromotionService {
         Date endDate = rs.getDate("end_date");
         dto.setEndDate(endDate == null ? null : endDate.toLocalDate());
 
-        // Derived status mirrors the old convertToDto behaviour.
+        // 展示状态按日期实时推导：未开始显示 UPCOMING，已过期显示 EXPIRED，
+        // 其余沿用数据库中的存储值（如 ACTIVE / INACTIVE）。
         String storedStatus = rs.getString("status");
         LocalDate today = LocalDate.now();
         if (dto.getStartDate() != null && today.isBefore(dto.getStartDate())) {

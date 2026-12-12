@@ -8,7 +8,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 /**
- * Returns JSON instead of an HTML 404 for unmapped /api/* paths.
+ * 兜底 Servlet：未映射的 /api/* 路径统一返回 JSON 格式的 404，而不是 Tomcat 默认的 HTML 错误页。
  */
 public class ApiNotFoundServlet extends HttpServlet {
 

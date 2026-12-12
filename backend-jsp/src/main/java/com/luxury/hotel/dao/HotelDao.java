@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * JDBC access for the "hotels" table.
+ * hotels 表的 JDBC 访问：列表查询会额外带出该酒店的最低房价（min_price）用于展示。
  */
 public class HotelDao {
 

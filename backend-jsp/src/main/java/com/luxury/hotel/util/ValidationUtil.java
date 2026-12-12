@@ -9,7 +9,8 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Replicates the Bean Validation rules previously declared on the DTOs.
+ * 请求参数校验工具：替代原先 DTO 上的 Bean Validation 注解，
+ * 返回「字段名 -> 错误提示」的有序 Map（字段顺序即报错展示顺序），空 Map 表示校验通过。
  */
 public final class ValidationUtil {
 

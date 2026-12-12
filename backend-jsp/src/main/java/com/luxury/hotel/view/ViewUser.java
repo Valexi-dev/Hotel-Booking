@@ -3,8 +3,8 @@ package com.luxury.hotel.view;
 import java.io.Serializable;
 
 /**
- * Session-scoped authenticated user for server-rendered JSP pages. It also
- * carries the JWT pair so the browser can call the unchanged REST API.
+ * 服务端渲染页面使用的登录用户对象，存放在 Session 中。
+ * 同时携带 JWT 令牌对，使浏览器端的脚本仍能直接调用原有的 REST API。
  */
 public class ViewUser implements Serializable {
 
