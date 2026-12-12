@@ -7,7 +7,7 @@
   const ui = window.LUX_I18N || {};
   const dataI18n = window.LUX_DATA || {};
 
-  // Motion is opt-in through this class so content stays visible without JS.
+  // 动效改为按需启用：只有脚本执行后才挂上这个类，保证禁用 JS 时内容依然可见。
   document.documentElement.classList.add('lux-motion');
   const reducedMotion = window.matchMedia
     && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -23,6 +23,8 @@
     }
   }
 
+  // 找出当前处于激活状态的标签页按钮（普通页签、用户中心、管理后台三种标记），
+  // 供语言切换刷新后重新点回同一个页签。
   function captureActiveTab() {
     const candidates = document.querySelectorAll('[data-tab],[data-dash-tab],[data-admin-tab]');
     for (let i = 0; i < candidates.length; i++) {
@@ -37,6 +39,8 @@
     return null;
   }
 
+  // 语言切换前保存现场：当前路径、滚动位置、已填写的表单字段、激活页签，
+  // 以及预订向导暴露出来的向导状态。
   function saveLanguageSnapshot() {
     const fields = {};
     document.querySelectorAll('input[id],select[id],textarea[id]').forEach(function (el) {
@@ -60,22 +64,24 @@
     try {
       sessionStorage.setItem(RESTORE_KEY, JSON.stringify(snapshot));
     } catch (e) {
-      // sessionStorage may be unavailable; language switch still works.
+      // sessionStorage 可能不可用；此时跳过快照，语言切换本身的跳转仍照常进行。
     }
   }
 
+  // 刷新后还原现场：仅当仍停留在同一路径、且快照生成时间在 30 秒内才生效，
+  // 避免用户后续的正常访问被旧快照干扰。
   function restoreLanguageSnapshot() {
     const snapshot = readRestore();
     if (!snapshot) return;
     try {
       sessionStorage.removeItem(RESTORE_KEY);
     } catch (e) {
-      // ignore
+      // 忽略异常：清理失败不影响后续流程。
     }
     if (snapshot.path !== window.location.pathname || Date.now() - (snapshot.ts || 0) > 30000) {
       return;
     }
-    // Keep the restored scroll position from being overridden by page auto-scroll.
+    // 暂时抑制页面的自动滚动，避免刚恢复的滚动位置被其它脚本覆盖。
     window.LUX_SUPPRESS_AUTO_SCROLL = true;
     Object.keys(snapshot.fields || {}).forEach(function (id) {
       const el = document.getElementById(id);
@@ -96,7 +102,7 @@
       try {
         window.LUX_WIZARD_RESTORE(snapshot.wizard);
       } catch (e) {
-        // ignore
+        // 忽略异常：向导状态还原失败时保持默认步骤与空表单。
       }
     }
     const top = Number(snapshot.scrollY) || 0;
@@ -127,6 +133,8 @@
     }
   }
 
+  // LUX：全站共用的小工具对象，提供国际化文案、数据字典翻译、JSON 接口调用、
+  // 提示条、按钮忙碌态等能力。文案与数据字典由 head.jspf 内联注入。
   const LUX = window.LUX = {
     ctx,
     lang,
@@ -271,8 +279,8 @@
     }
   };
 
-  // Persist the JWT pair issued by the server-side login into localStorage so
-  // page scripts can call the unchanged REST API.
+  // 把服务端登录后下发的 JWT 写回 localStorage，这样各页面脚本仍可继续调用
+  // 原有的 REST 接口，无需改动请求逻辑。
   if (body.dataset.accessToken && body.dataset.userId) {
     LUX.saveUser({
       userId: Number(body.dataset.userId),
@@ -286,8 +294,8 @@
       refreshToken: body.dataset.refreshToken || ''
     });
   } else if (!body.dataset.userId) {
-    // The server session is authoritative: an anonymous render clears stale
-    // identity/JWT left in localStorage by a previous login or logout.
+    // 以服务端会话为准：渲染为未登录状态时，清掉上一次登录/登出残留在
+    // localStorage 中的身份信息和 JWT。
     LUX.saveUser(null);
   }
 
@@ -361,7 +369,7 @@
       const list = await LUX.api('GET', '/notifications/user/' + user.userId);
       renderNotifications(Array.isArray(list) ? list : []);
     } catch (e) {
-      // silent: the server-rendered list stays visible
+      // 静默失败：服务端已渲染的通知列表继续显示，不弹错误提示。
     }
   }
 
@@ -449,8 +457,8 @@
 
     document.querySelectorAll('[data-lang-toggle]').forEach(function (button) {
       button.addEventListener('click', function () {
-        // Preserve the current page position and in-progress business state
-        // across the full page reload used by language switching.
+        // 语言切换会整页跳转，先保存当前滚动位置和填写中的业务状态，
+        // 刷新后由 restoreLanguageSnapshot 还原。
         saveLanguageSnapshot();
         const url = new URL(window.location.href);
         url.searchParams.set('lang', button.dataset.langToggle);
@@ -458,8 +466,8 @@
       });
     });
 
-    // Clear identity and JWTs as soon as logout is requested; the anonymous
-    // redirect target also clears them from localStorage on load.
+    // 一旦点击退出就立即清空身份与 JWT；跳转后的匿名渲染会再清一次
+    // localStorage，作为兜底。
     document.addEventListener('click', function (event) {
       const link = event.target.closest('a[href$="/logout"]');
       if (!link) return;
@@ -467,7 +475,7 @@
       try {
         localStorage.removeItem('user');
       } catch (e) {
-        // ignore
+        // 忽略异常：localStorage 清理失败不影响跳转到退出地址。
       }
     }, true);
 

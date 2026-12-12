@@ -13,7 +13,9 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Creates the shared HikariCP pool and exposes application metadata to JSP pages.
+ * 应用启动/停止监听器：职责是创建全局共享的 HikariCP 连接池，
+ * 并把应用元信息（名称、版本、启动时间）放入 ServletContext 供 JSP 直接读取。
+ * 若 APP_INIT_SCHEMA 为 true，首次启动时还会自动建表并灌入演示数据。
  */
 public class DataSourceListener implements ServletContextListener {
 
@@ -64,8 +66,8 @@ public class DataSourceListener implements ServletContextListener {
             hikari.close();
             log.info("Database pool closed.");
         }
-        // Stops the MySQL driver's non-daemon cleanup thread and unregisters the
-        // driver, otherwise Tomcat's JVM can hang after shutdown.
+        // 关闭 MySQL 驱动的非守护清理线程并注销驱动，
+        // 否则 Tomcat 停机后 JVM 无法正常退出（应用重启时会挂住）。
         try {
             Class<?> cleanup = Class.forName("com.mysql.cj.jdbc.AbandonedConnectionCleanupThread");
             cleanup.getMethod("checkedShutdown").invoke(null);

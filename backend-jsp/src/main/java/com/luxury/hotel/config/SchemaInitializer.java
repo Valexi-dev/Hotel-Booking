@@ -15,8 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Applies schema.sql and seed.sql on a fresh database. Existing installations are
- * left untouched.
+ * 数据库初始化器：仅在空库（users 表不存在）时执行 schema.sql 与 seed.sql。
+ * 已存在数据的库会被跳过，避免重复建表或覆盖演示数据。
  */
 public final class SchemaInitializer {
 
@@ -77,6 +77,7 @@ public final class SchemaInitializer {
         }
     }
 
+    // 去掉脚本中的 SQL 注释与 LOCK/UNLOCK TABLES 等导出残留语句，只保留可执行的 DDL/DML。
     private static String stripComments(String script) {
         StringBuilder cleaned = new StringBuilder(script.length());
         for (String line : script.split("\\R")) {
@@ -95,6 +96,8 @@ public final class SchemaInitializer {
         return cleaned.toString();
     }
 
+    // 按分号切分语句，同时跟踪单引号/双引号/反引号与转义字符，
+    // 避免把字符串字面量里的分号误判成语句结束。
     private static List<String> splitStatements(String script) {
         List<String> statements = new ArrayList<>();
         StringBuilder current = new StringBuilder();

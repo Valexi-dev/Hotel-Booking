@@ -28,7 +28,7 @@
     </properties>
 
     <dependencies>
-        <!-- Servlet / JSP APIs are provided by Tomcat -->
+        <!-- Servlet / JSP API 由 Tomcat 提供，打包时不放入 WAR -->
         <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
@@ -42,7 +42,7 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- JSTL (Tomcat does not bundle it) -->
+        <!-- JSTL（Tomcat 不自带，需要显式打包） -->
         <dependency>
             <groupId>jakarta.servlet.jsp.jstl</groupId>
             <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
@@ -54,7 +54,7 @@
             <version>3.0.1</version>
         </dependency>
 
-        <!-- JDBC pool and driver -->
+        <!-- JDBC 连接池与 MySQL 驱动 -->
         <dependency>
             <groupId>com.zaxxer</groupId>
             <artifactId>HikariCP</artifactId>
@@ -67,7 +67,7 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- JSON -->
+        <!-- JSON 序列化 -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
@@ -79,7 +79,7 @@
             <version>${jackson.version}</version>
         </dependency>
 
-        <!-- JWT -->
+        <!-- JWT 令牌 -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-api</artifactId>
@@ -98,14 +98,14 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Password hashing (compatible with existing BCrypt hashes) -->
+        <!-- 密码哈希（兼容已有的 BCrypt 密文） -->
         <dependency>
             <groupId>org.mindrot</groupId>
             <artifactId>jbcrypt</artifactId>
             <version>0.4</version>
         </dependency>
 
-        <!-- Logging -->
+        <!-- 日志 -->
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
@@ -117,7 +117,7 @@
             <version>${logback.version}</version>
         </dependency>
 
-        <!-- Tests -->
+        <!-- 单元测试 -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>

@@ -12,8 +12,8 @@ import java.sql.SQLException;
 import java.util.Map;
 
 /**
- * Servlet implementation of /api/staff/*. Access is restricted to ADMIN by the
- * JWT authorization rules, mirroring the old SecurityConfig.
+ * /api/staff/* 接口：员工信息的查询与维护。
+ * 权限由 JWT 授权规则限制为 ADMIN，与原 Spring SecurityConfig 的约定一致。
  */
 public class StaffServlet extends BaseApiServlet {
 

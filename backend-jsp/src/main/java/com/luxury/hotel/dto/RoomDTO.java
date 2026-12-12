@@ -5,7 +5,8 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * JavaBean matching the room payload returned by the former Spring Boot API.
+ * 房间展示对象，字段结构与原 Spring Boot 接口保持一致。
+ * roomStatus 为读取时实时推导的房态：AVAILABLE / BOOKED / OCCUPIED / MAINTENANCE。
  */
 public class RoomDTO {
 

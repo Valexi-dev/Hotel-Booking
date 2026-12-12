@@ -20,9 +20,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Server-side bilingual message catalogue plus small view helpers shared by the
- * JSP pages. The catalogue is generated from the same dictionary used by the
- * React frontend so both presentation layers stay in sync.
+ * 服务端的中英双语文案表，以及各 JSP 页面共用的小工具方法。
+ * 文案来自与 React 前端相同的字典文件，保证两套界面的措辞保持一致。
  */
 public class Messages {
 
@@ -53,7 +52,7 @@ public class Messages {
                 }
             }
         } catch (Exception ignored) {
-            // The dictionary is generated at build time; an empty catalogue still renders keys.
+            // 字典在构建期生成；即使为空也不影响页面，此时直接显示原始 key。
         }
 
         IMAGE_VARIANTS.put("/hotels/heguangli.jpg", new int[]{800, 1600});
@@ -290,7 +289,7 @@ public class Messages {
                 }
             }
         } catch (Exception ignored) {
-            // fall through to null
+            // 读取失败时不做处理，继续走到末尾返回 null
         }
         return null;
     }

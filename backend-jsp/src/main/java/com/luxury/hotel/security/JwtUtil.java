@@ -10,8 +10,8 @@ import javax.crypto.SecretKey;
 import java.util.Date;
 
 /**
- * JWT helper compatible with the tokens issued by the previous Spring Boot backend:
- * subject = email, HMAC-SHA with the same Base64 secret.
+ * JWT 工具类：与原 Spring Boot 后端签发的令牌格式兼容，
+ * 载荷以邮箱作为 subject，使用同一 Base64 密钥进行 HMAC-SHA 签名。
  */
 public class JwtUtil {
 

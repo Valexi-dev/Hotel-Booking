@@ -22,7 +22,8 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
- * Parses the Bearer token, loads the user through JDBC and enforces route policies.
+ * JWT 认证过滤器：解析 Authorization 头中的 Bearer 令牌，通过 JDBC 查出用户身份，
+ * 把 AuthUser 放入请求属性，然后交给 {@link AuthorizationRules} 做路由级授权。
  */
 public class JwtAuthFilter implements Filter {
 

@@ -4,7 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
- * JavaBean matching the hotel payload returned by the former Spring Boot API.
+ * 酒店展示对象，字段结构与原 Spring Boot 接口返回的酒店数据保持一致。
+ * minPrice 为该酒店所有房间中的最低房价，仅在列表查询时填充。
  */
 public class HotelDTO {
 

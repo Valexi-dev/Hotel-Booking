@@ -3,7 +3,8 @@ package com.luxury.hotel.dto;
 import java.time.LocalDateTime;
 
 /**
- * JavaBean matching the notification payload returned by the former Spring Boot API.
+ * 站内通知展示对象，字段结构与原 Spring Boot 接口保持一致；
+ * readStatus 为 true 表示已读。
  */
 public class NotificationDTO {
 

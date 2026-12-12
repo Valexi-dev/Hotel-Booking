@@ -3,7 +3,8 @@ package com.luxury.hotel.dto;
 import java.math.BigDecimal;
 
 /**
- * Request body for POST /api/payments.
+ * 支付（POST /api/payments）的请求体。amount 必须与订单总额一致；
+ * 选择 UnionPay 时需要额外校验卡号与 CVV 的基本格式。
  */
 public class PaymentRequest {
 

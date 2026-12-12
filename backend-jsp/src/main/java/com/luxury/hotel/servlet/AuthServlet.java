@@ -22,7 +22,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Servlet implementation of /api/auth/*.
+ * /api/auth/* 接口：负责注册、登录、刷新令牌与登出。
+ * 密码使用 BCrypt 加密存储与校验；登录成功后签发 access token 与 refresh token。
  */
 public class AuthServlet extends BaseApiServlet {
 

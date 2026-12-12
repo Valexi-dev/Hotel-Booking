@@ -17,7 +17,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Servlet implementation of /api/users/profile-image/*.
+ * /api/users/profile-image/* 接口：处理头像图片的上传与读取。
+ * 上传时用 UUID 重命名文件并按 UPLOAD_DIR 落盘；读取时校验路径归一化结果仍在
+ * 上传目录内，防止通过 ../ 做目录穿越。
  */
 public class ProfileImageServlet extends BaseApiServlet {
 

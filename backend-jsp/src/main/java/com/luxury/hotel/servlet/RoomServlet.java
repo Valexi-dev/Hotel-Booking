@@ -18,7 +18,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Servlet implementation of /api/rooms/*.
+ * /api/rooms/* 接口：房间的查询与维护。新增、修改、删除仅限 ADMIN；
+ * 单独的房态修改（PATCH /{id}/status）允许 ADMIN 与 STAFF 操作。
  */
 public class RoomServlet extends BaseApiServlet {
 

@@ -10,7 +10,8 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
- * Minimal JDBC lookup used by the authentication filter.
+ * 认证过滤器专用的精简查询：只按邮箱取出身份与权限所需的字段，
+ * 不加载完整用户信息，避免把密码哈希带进请求上下文。
  */
 public class UserAuthDao {
 

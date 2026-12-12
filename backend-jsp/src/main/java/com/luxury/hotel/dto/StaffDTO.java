@@ -3,7 +3,8 @@ package com.luxury.hotel.dto;
 import java.math.BigDecimal;
 
 /**
- * JavaBean matching the staff payload returned by the former Spring Boot API.
+ * 员工展示对象，字段结构与原 Spring Boot 接口一致；
+ * assignedHotelId/assignedHotelName 表示该员工所属（可操作）的酒店。
  */
 public class StaffDTO {
 

@@ -17,8 +17,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Staff business logic backed by plain JDBC. Creating / deleting staff also
- * manages the matching STAFF login account, mirroring the old service.
+ * 员工管理业务逻辑。关键规则：新增/删除员工时，会同步创建或删除对应的
+ * STAFF 登录账号（初始密码固定为 staff123，使用 BCrypt 加密），两步在同一事务中完成。
  */
 public class StaffService {
 
@@ -248,7 +248,7 @@ public class StaffService {
         try {
             connection.rollback();
         } catch (SQLException ignored) {
-            // ignored
+            // 回滚本身可能再抛异常，这里忽略，避免掩盖原始业务异常
         }
     }
 }

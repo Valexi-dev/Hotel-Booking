@@ -3,7 +3,8 @@ package com.luxury.hotel.dto;
 import java.time.LocalDateTime;
 
 /**
- * JavaBean matching the review payload returned by the former Spring Boot API.
+ * 评价展示对象，字段结构与原 Spring Boot 接口一致；
+ * 除评价本身外还带上评价人的姓名与头像，便于前端直接渲染。
  */
 public class ReviewDTO {
 

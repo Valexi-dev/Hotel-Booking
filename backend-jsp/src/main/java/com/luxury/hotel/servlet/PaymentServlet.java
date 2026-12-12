@@ -14,7 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Servlet implementation of /api/payments/*.
+ * /api/payments/* 接口：提交支付、按订单查询支付记录、管理员查看全部支付与退款。
  */
 public class PaymentServlet extends BaseApiServlet {
 
@@ -116,7 +116,7 @@ public class PaymentServlet extends BaseApiServlet {
             return;
         }
         try {
-            writeJson(response, HttpServletResponse.SC_CREATED, paymentService.processPayment(body));
+            writeJson(response, HttpServletResponse.SC_CREATED, paymentService.processPayment(body, authUser));
         } catch (SQLException e) {
             throw new ServletException(e);
         }

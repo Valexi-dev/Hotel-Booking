@@ -8,7 +8,8 @@ import java.io.IOException;
 import java.util.Map;
 
 /**
- * Mirrors the route rules previously declared in Spring SecurityConfig.
+ * 路由级授权规则：与原 Spring SecurityConfig 中声明的访问策略保持一致。
+ * 先放行公开路径，再要求已认证身份，最后按角色判断是否允许访问。
  */
 public final class AuthorizationRules {
 
@@ -50,6 +51,7 @@ public final class AuthorizationRules {
                 || path.startsWith("/api/rooms")
                 || path.startsWith("/api/reviews/hotel/")
                 || path.equals("/api/bookings/check")
+                || path.equals("/api/bookings/availability")
                 || path.startsWith("/api/users/profile-image/");
     }
 
@@ -72,7 +74,7 @@ public final class AuthorizationRules {
         if (path.startsWith("/api/promotions/") || path.equals("/api/promotions")) {
             return "ADMIN".equals(normalized) || "CUSTOMER".equals(normalized);
         }
-        // Bookings, notifications, favorites, users and any other authenticated route.
+        // 预订、通知、收藏、用户等其余接口：只要已登录即放行，具体归属由业务层再校验。
         return true;
     }
 

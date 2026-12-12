@@ -12,7 +12,7 @@ import java.sql.SQLException;
 import java.util.Optional;
 
 /**
- * Servlet implementation of /api/notifications/*.
+ * /api/notifications/* 接口：按用户查询站内通知、单条标记已读以及全部标记已读。
  */
 public class NotificationServlet extends BaseApiServlet {
 

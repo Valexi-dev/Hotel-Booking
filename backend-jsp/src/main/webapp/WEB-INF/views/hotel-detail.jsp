@@ -12,7 +12,7 @@
   </c:when>
   <c:otherwise>
     <div class="w-full min-h-screen">
-      <!-- BANNER -->
+      <!-- 顶部横幅：酒店大图与名称/星级/评价数，右上角为收藏、分享按钮 -->
       <div class="relative h-[50vh] w-full">
         <c:set var="bannerImage" value="${empty hotel.image ? 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1600&q=75' : hotel.image}" />
         <img src="${fn:escapeXml(msg.img(bannerImage))}" alt="${fn:escapeXml(msg.hotelField(hotel, 'hotelName'))}"
@@ -54,7 +54,7 @@
 
       <div class="max-w-7xl mx-auto px-6 py-12 grid grid-cols-1 lg:grid-cols-3 gap-12">
         <div class="lg:col-span-2 flex flex-col gap-8">
-          <!-- TABS -->
+          <!-- 标签页按钮：data-tab 与下方 data-panel 一一对应，切换逻辑在本页内联脚本中 -->
           <div id="rooms-section" class="flex border-b border-gray-100 gap-6 text-sm font-bold pb-2 overflow-x-auto">
             <button type="button" data-tab="rooms" class="pb-3 transition-all shrink-0 border-b-2 border-primary text-primary">${msg.t('detail.tab.rooms')}</button>
             <button type="button" data-tab="overview" class="pb-3 transition-all shrink-0 text-gray-400 hover:text-gray-800">${msg.t('detail.tab.overview')}</button>
@@ -62,7 +62,7 @@
             <button type="button" data-tab="reviews" class="pb-3 transition-all shrink-0 text-gray-400 hover:text-gray-800">${msg.t('detail.tab.reviews')}</button>
           </div>
 
-          <!-- ROOMS -->
+          <!-- 房型面板：rooms 由服务端传入；状态徽章与预订按钮会按可订查询结果实时改写 -->
           <div data-panel="rooms" class="flex flex-col gap-6">
             <h3 class="font-serif text-2xl font-bold text-gray-900">${msg.t('detail.roomsTitle')}</h3>
             <c:choose>
@@ -104,10 +104,13 @@
                       </div>
 
                       <div class="flex justify-between items-center border-t border-gray-50 pt-4">
-                        <span class="text-[10px] font-bold uppercase tracking-wider ${room.roomStatus eq 'AVAILABLE' ? 'text-primary' : 'text-amber-500'}">${msg.data(room.roomStatus)}</span>
-                        <button type="button" data-book-room="${room.roomId}" ${room.roomStatus ne 'AVAILABLE' ? 'disabled' : ''}
+                        <span data-room-status-label="${room.roomId}" data-initial-status="${room.roomStatus}"
+                              class="text-[10px] font-bold uppercase tracking-wider ${room.roomStatus eq 'AVAILABLE' ? 'text-primary' : 'text-amber-500'}">${msg.data(room.roomStatus)}</span>
+                        <button type="button" data-book-room="${room.roomId}" data-room-capacity="${room.capacity}"
+                                data-maintenance="${room.roomStatus eq 'MAINTENANCE'}"
+                                ${room.roomStatus eq 'MAINTENANCE' ? 'disabled' : ''}
                                 class="px-6 py-2 bg-secondary hover:bg-secondary-dark disabled:bg-gray-200 text-white rounded-full text-xs font-bold transition shadow-sm">
-                          ${room.roomStatus eq 'AVAILABLE' ? msg.t('detail.bookRoom') : msg.t('detail.unavailable')}
+                          <span data-room-button-label="${room.roomId}">${room.roomStatus eq 'MAINTENANCE' ? msg.t('detail.unavailable') : msg.t('detail.bookRoom')}</span>
                         </button>
                       </div>
                     </div>
@@ -117,7 +120,7 @@
             </c:choose>
           </div>
 
-          <!-- OVERVIEW -->
+          <!-- 概览面板：酒店简介与地址/电话/邮箱，文字均按当前语言做字典翻译 -->
           <div data-panel="overview" class="hidden flex-col gap-6 text-sm text-gray-600 leading-relaxed bg-white p-8 rounded-3xl border border-gray-50">
             <h3 class="font-serif text-2xl font-bold text-gray-900">${msg.t('detail.aboutTitle')}</h3>
             <p><c:out value="${msg.hotelField(hotel, 'description')}" /></p>
@@ -141,7 +144,7 @@
             </div>
           </div>
 
-          <!-- AMENITIES -->
+          <!-- 设施面板：amenityHighlights 为服务端从各房型设施汇总出的亮点列表 -->
           <div data-panel="amenities" class="hidden bg-white p-8 rounded-3xl border border-gray-50">
             <h3 class="font-serif text-2xl font-bold text-gray-900 mb-6">${msg.t('detail.amenitiesTitle')}</h3>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-xs text-gray-700">
@@ -154,7 +157,7 @@
             </div>
           </div>
 
-          <!-- REVIEWS -->
+          <!-- 评价面板：reviews 列表，按 rating 渲染星级，昵称取不到姓名时回退为用户名 -->
           <div data-panel="reviews" class="hidden flex-col gap-6">
             <h3 class="font-serif text-2xl font-bold text-gray-900">${msg.t('detail.reviewsTitle')}</h3>
             <c:choose>
@@ -193,7 +196,7 @@
           </div>
         </div>
 
-        <!-- BOOKING WIDGET -->
+        <!-- 侧栏查询框：选择日期与人数后调用可订接口，刷新各房型的状态徽章与预订按钮 -->
         <div class="lg:col-span-1">
           <div class="sticky top-24 p-6 bg-white rounded-3xl border border-gray-100 shadow-xl flex flex-col gap-6">
             <div>
@@ -201,7 +204,7 @@
               <p class="text-xs text-gray-500 mt-1">${msg.t('detail.bestPrice')}</p>
             </div>
 
-            <form id="availability-form" data-first-room="${rooms.isEmpty() ? '' : rooms[0].roomId}" class="flex flex-col gap-4">
+            <form id="availability-form" data-hotel-id="${hotel.hotelId}" class="flex flex-col gap-4">
               <div class="flex flex-col gap-1.5">
                 <label class="text-[10px] uppercase font-bold tracking-wider text-gray-400">${msg.t('detail.checkIn')}</label>
                 <div class="flex items-center gap-2 px-4 py-3 bg-gray-50 rounded-xl border border-gray-100">
@@ -328,36 +331,141 @@
         const button = document.getElementById('availability-btn');
         const checkIn = document.getElementById('check-in');
         const checkOut = document.getElementById('check-out');
+        const guestsSelect = document.getElementById('guests');
+
+        function setResult(state, html) {
+          const base = 'p-4 rounded-2xl text-center text-xs font-semibold border';
+          if (state === 'ok') {
+            result.className = base + ' bg-primary/5 text-primary border-primary/20';
+          } else if (state === 'off') {
+            result.className = base + ' bg-red-50 text-red-500 border-red-100';
+          } else if (state === 'error') {
+            result.className = base + ' bg-amber-50 text-amber-600 border-amber-100';
+          } else {
+            result.className = 'hidden ' + base;
+          }
+          result.innerHTML = html;
+        }
+
+        function reasonLabel(reason) {
+          if (reason === 'MAINTENANCE') return LUX.t('detail.reasonMaintenance');
+          if (reason === 'CAPACITY') return LUX.t('detail.reasonCapacity');
+          return LUX.t('detail.reasonBooked');
+        }
+
+        function applyRoomState(room) {
+          const label = document.querySelector('[data-room-status-label="' + room.roomId + '"]');
+          const bookButton = document.querySelector('[data-book-room="' + room.roomId + '"]');
+          if (!label || !bookButton) return;
+          const text = bookButton.querySelector('[data-room-button-label]');
+          if (room.available) {
+            label.textContent = LUX.t('detail.roomAvailable');
+            label.className = 'text-[10px] font-bold uppercase tracking-wider text-primary';
+            bookButton.disabled = false;
+            if (text) text.textContent = LUX.t('detail.bookRoom');
+          } else {
+            label.textContent = reasonLabel(room.reason);
+            label.className = 'text-[10px] font-bold uppercase tracking-wider text-red-500';
+            bookButton.disabled = true;
+            if (text) text.textContent = LUX.t('detail.unavailable');
+          }
+        }
+
+        function resetRooms() {
+          document.querySelectorAll('[data-room-status-label]').forEach(function (label) {
+            const initial = label.dataset.initialStatus || 'AVAILABLE';
+            label.textContent = LUX.data(initial);
+            label.className = 'text-[10px] font-bold uppercase tracking-wider ' +
+              (initial === 'AVAILABLE' ? 'text-primary' : 'text-amber-500');
+          });
+          document.querySelectorAll('[data-book-room]').forEach(function (bookButton) {
+            const maintenance = bookButton.dataset.maintenance === 'true';
+            bookButton.disabled = maintenance;
+            const text = bookButton.querySelector('[data-room-button-label]');
+            if (text) text.textContent = LUX.t(maintenance ? 'detail.unavailable' : 'detail.bookRoom');
+          });
+        }
+
+        // 请求失败时不能显示成「有房」，必须标记为可订状态未知。
+        function markRoomsUnknown() {
+          document.querySelectorAll('[data-room-status-label]').forEach(function (label) {
+            if (label.dataset.initialStatus === 'MAINTENANCE') {
+              label.textContent = LUX.data('MAINTENANCE');
+              label.className = 'text-[10px] font-bold uppercase tracking-wider text-amber-500';
+            } else {
+              label.textContent = LUX.t('detail.availabilityUnknown');
+              label.className = 'text-[10px] font-bold uppercase tracking-wider text-gray-400';
+            }
+          });
+          document.querySelectorAll('[data-book-room]').forEach(function (bookButton) {
+            const maintenance = bookButton.dataset.maintenance === 'true';
+            bookButton.disabled = maintenance;
+            const text = bookButton.querySelector('[data-room-button-label]');
+            if (text) text.textContent = LUX.t(maintenance ? 'detail.unavailable' : 'detail.bookRoom');
+          });
+        }
+
+        let availabilitySeq = 0;
+
+        function invalidateAvailability() {
+          // 序号自增让所有在途请求立即失效：连它的 finally 也不能再启用按钮
+          // 或用旧结果覆盖更新的状态。
+          availabilitySeq++;
+          resetRooms();
+          setResult('hidden', '');
+          button.disabled = false;
+          button.textContent = LUX.t('detail.checkDates');
+        }
+
         if (checkOut && checkIn) {
-          checkIn.addEventListener('change', function () { checkOut.min = checkIn.value || '${today}'; });
+          checkIn.addEventListener('change', function () {
+            checkOut.min = checkIn.value || '${today}';
+            invalidateAvailability();
+          });
+        }
+        if (checkOut) {
+          checkOut.addEventListener('change', invalidateAvailability);
+        }
+        if (guestsSelect) {
+          guestsSelect.addEventListener('change', invalidateAvailability);
         }
         if (form) {
           form.addEventListener('submit', async function (event) {
             event.preventDefault();
             if (!checkIn.value || !checkOut.value) return;
-            const roomId = form.dataset.firstRoom;
+            const requestSeq = ++availabilitySeq;
             button.disabled = true;
             button.textContent = LUX.t('detail.checking');
-            result.className = 'hidden p-4 rounded-2xl text-center text-xs font-semibold border';
+            setResult('hidden', '');
             try {
-              let available = false;
-              if (roomId) {
-                try {
-                  available = await LUX.api('GET', '/bookings/check?roomId=' + encodeURIComponent(roomId) +
-                    '&checkIn=' + encodeURIComponent(checkIn.value) + '&checkOut=' + encodeURIComponent(checkOut.value));
-                } catch (e) {
-                  available = true;
-                }
+              const query = '/bookings/availability?hotelId=' + encodeURIComponent(form.dataset.hotelId) +
+                '&checkIn=' + encodeURIComponent(checkIn.value) +
+                '&checkOut=' + encodeURIComponent(checkOut.value) +
+                '&guests=' + encodeURIComponent(guestsSelect ? guestsSelect.value : '1');
+              const data = await LUX.api('GET', query);
+              if (requestSeq !== availabilitySeq) return;
+              if (!data || !Array.isArray(data.rooms)) {
+                throw new Error('Invalid availability response');
               }
-              result.innerHTML = available
-                ? '<div><span>' + LUX.escape(LUX.t('detail.availableMsg')) + '</span><span class="block font-normal text-[10px] text-gray-500 mt-0.5">' + LUX.escape(LUX.t('detail.availableSub')) + '</span></div>'
-                : '<span>' + LUX.escape(LUX.t('detail.notAvailableMsg')) + '</span>';
-              result.className = available
-                ? 'p-4 rounded-2xl text-center text-xs font-semibold border bg-primary/5 text-primary border-primary/20'
-                : 'p-4 rounded-2xl text-center text-xs font-semibold border bg-red-50 text-red-500 border-red-100';
+              data.rooms.forEach(applyRoomState);
+              if (data.availableRooms > 0) {
+                setResult('ok', '<div><span>' + LUX.escape(LUX.t('detail.availableSummary', {
+                  available: data.availableRooms,
+                  total: data.totalRooms
+                })) + '</span><span class="block font-normal text-[10px] text-gray-500 mt-0.5">' +
+                  LUX.escape(LUX.t('detail.availableSub')) + '</span></div>');
+              } else {
+                setResult('off', '<span>' + LUX.escape(LUX.t('detail.noneAvailableMsg')) + '</span>');
+              }
+            } catch (e) {
+              if (requestSeq !== availabilitySeq) return;
+              markRoomsUnknown();
+              setResult('error', '<span>' + LUX.escape(LUX.t('detail.availabilityFailed')) + '</span>');
             } finally {
-              button.disabled = false;
-              button.textContent = LUX.t('detail.checkDates');
+              if (requestSeq === availabilitySeq) {
+                button.disabled = false;
+                button.textContent = LUX.t('detail.checkDates');
+              }
             }
           });
         }
@@ -374,8 +482,8 @@
           });
         });
 
-        // Match the React detail page: once data is ready, glide to the room
-        // list after ~300 ms. A language-switch restore keeps its own position.
+        // 与 React 版详情页保持一致：数据就绪约 300 毫秒后平滑滚动到房型列表。
+        // 语言切换触发的还原会保留自己的滚动位置，此时跳过自动滚动。
         setTimeout(function () {
           if (window.LUX_SUPPRESS_AUTO_SCROLL) return;
           const section = document.getElementById('rooms-section');

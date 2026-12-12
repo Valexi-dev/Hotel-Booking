@@ -11,7 +11,7 @@ import java.io.IOException;
 import java.sql.SQLException;
 
 /**
- * Servlet implementation of /api/favorites/*.
+ * /api/favorites/* 接口：查询当前用户的收藏酒店、新增收藏与取消收藏，均需登录。
  */
 public class FavoriteServlet extends BaseApiServlet {
 

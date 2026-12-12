@@ -1,7 +1,7 @@
 package com.luxury.hotel.dto;
 
 /**
- * JavaBean for POST /api/auth/register.
+ * 注册（POST /api/auth/register）的请求体。
  */
 public class RegisterRequest {
 

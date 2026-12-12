@@ -4,7 +4,7 @@
 <%@ include file="includes/navbar.jspf" %>
 
 <div class="w-full">
-  <!-- HERO -->
+  <!-- 首屏横幅：背景大图 + 标题文案 + 城市/酒店名搜索表单，提交后回到本页并锚到酒店列表 -->
   <div class="relative h-[85vh] w-full flex items-center justify-center overflow-hidden">
     <div class="absolute inset-0">
       <img src="${ctx}/assets/hero-lobby-1920.webp"
@@ -52,7 +52,7 @@
     </div>
   </div>
 
-  <!-- PROMO -->
+  <!-- 促销横幅：文案与优惠码均取自 i18n，按钮引导用户注册 -->
   <section class="max-w-7xl mx-auto px-6 py-12">
     <div class="bg-secondary/15 border border-secondary/20 rounded-3xl p-8 flex flex-col md:flex-row justify-between items-center gap-6">
       <div>
@@ -69,7 +69,7 @@
     </div>
   </section>
 
-  <!-- HOTELS -->
+  <!-- 酒店列表：hotels 由服务端按城市/关键词过滤后传入；卡片用 lux-reveal 做入场动效 -->
   <section id="hotels-section" class="max-w-7xl mx-auto px-6 py-16">
     <div class="text-center md:text-left mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
       <div>
@@ -137,7 +137,7 @@
     </c:choose>
   </section>
 
-  <!-- VALUES -->
+  <!-- 服务优势四宫格：静态展示，图标复用 head.jspf 引入的 SVG 雪碧图 -->
   <section class="bg-primary/5 py-20 my-12 border-t border-b border-primary/10">
     <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8">
       <div class="text-center md:text-left flex flex-col items-center md:items-start gap-4">

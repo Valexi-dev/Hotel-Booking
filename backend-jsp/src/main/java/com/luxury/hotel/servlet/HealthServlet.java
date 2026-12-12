@@ -13,7 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Public health endpoint used by Docker and the status page.
+ * 公开的健康检查接口：探测数据库连通性并返回应用名称与版本，供状态页与部署探活使用。
  */
 public class HealthServlet extends BaseApiServlet {
 

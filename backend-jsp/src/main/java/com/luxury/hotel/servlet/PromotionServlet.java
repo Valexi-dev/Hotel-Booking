@@ -13,7 +13,8 @@ import java.sql.SQLException;
 import java.util.Map;
 
 /**
- * Servlet implementation of /api/promotions/*.
+ * /api/promotions/* 接口：包含促销码校验（GET /verify/{code}）以及管理员端的
+ * 活动增删改查。
  */
 public class PromotionServlet extends BaseApiServlet {
 
