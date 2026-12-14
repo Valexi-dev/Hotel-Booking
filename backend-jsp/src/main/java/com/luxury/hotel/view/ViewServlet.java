@@ -319,6 +319,7 @@ public class ViewServlet extends HttpServlet {
 
         boolean accessDenied = false;
         List<BookingDTO> bookings = List.of();
+        HotelDTO staffHotel = null;
         if (user.isAdmin()) {
             bookings = bookingService.findAll();
         } else {
@@ -330,6 +331,7 @@ public class ViewServlet extends HttpServlet {
                 accessDenied = true;
             } else {
                 bookings = bookingService.findBookingsByHotelId(staff.getAssignedHotelId());
+                staffHotel = hotelDao.findById(staff.getAssignedHotelId()).orElse(null);
             }
         }
 
@@ -367,6 +369,7 @@ public class ViewServlet extends HttpServlet {
             }
         }
         request.setAttribute("accessDenied", accessDenied);
+        request.setAttribute("staffHotel", staffHotel);
         request.setAttribute("checkInList", checkInList);
         request.setAttribute("checkOutList", checkOutList);
         request.setAttribute("checkInBlocked", checkInBlocked);

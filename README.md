@@ -63,11 +63,11 @@ Hotel-Booking/
 
 ## 🔑 默认测试账号
 
-| 角色 | 用户名（邮箱） | 密码 | 登录后首页 |
-|---|---|---|---|
-| **管理员** | `admin@luxury.com` | `admin123` | `/admin` |
-| **酒店员工** | `staff@luxury.com` | `staff123` | `/staff` |
-| **客户** | `customer@luxury.com` | `customer123` | `/dashboard` |
+| 角色       | 用户名（邮箱）               | 密码            | 登录后首页        |
+| -------- | --------------------- | ------------- | ------------ |
+| **管理员**  | `admin@luxury.com`    | `admin123`    | `/admin`     |
+| **酒店员工** | `staff@luxury.com`    | `staff123`    | `/staff`     |
+| **客户**   | `customer@luxury.com` | `customer123` | `/dashboard` |
 
 ---
 
