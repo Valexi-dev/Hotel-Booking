@@ -74,7 +74,7 @@
       <!-- 国际化切换：把当前语言取反后作为 ?lang= 参数整页跳转，跳转前由 app.js 保存并还原页面现场 -->
       <button type="button" data-lang-toggle="${lang eq 'zh' ? 'en' : 'zh'}" class="flex items-center gap-1.5 px-3 py-2 border border-gray-200 rounded-full text-xs font-bold text-gray-600 hover:text-primary hover:border-primary/30 hover:bg-primary/5 transition" title="${msg.t('nav.langSwitch')}" aria-label="${msg.t('nav.langSwitch')}">
         <svg class="icon w-4 h-4"><use href="#i-globe"/></svg>
-        <span>${lang eq 'zh' ? 'EN' : '中文'}</span>
+        <span>${lang eq 'zh' ? 'EN' : msg.t('nav.langButton')}</span>
       </button>
 
       <button type="button" data-mobile-toggle class="md:hidden p-2 text-gray-700" aria-label="Menu" aria-expanded="false">

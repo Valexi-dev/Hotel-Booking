@@ -19,6 +19,9 @@
         <div>
           <h1 class="font-serif text-3xl font-bold text-gray-900">${msg.t('staff.title')}</h1>
           <p class="text-xs text-gray-400 mt-1">${msg.t('staff.subtitle')}</p>
+          <c:if test="${not empty staffHotel}">
+            <p class="text-xs text-gray-500 mt-1 font-semibold">${msg.t('staff.assignedHotel')}<c:out value="${msg.hotelField(staffHotel, 'hotelName')}" /></p>
+          </c:if>
         </div>
         <button type="button" id="staff-refresh" class="p-3 border border-gray-200 rounded-full hover:bg-gray-50 text-gray-500 transition" title="${msg.t('staff.refresh')}">
           <svg class="icon w-4 h-4"><use href="#i-refresh-cw"/></svg>
