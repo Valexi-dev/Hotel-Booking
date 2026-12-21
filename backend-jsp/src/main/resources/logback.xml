@@ -1,14 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- 【文件导读】logback.xml 是 Logback 日志框架的配置文件，放在 src/main/resources 下，打包后位于 WAR 的 WEB-INF/classes/logback.xml，Tomcat 启动时被 logback-classic 自动加载（不需要 web.xml 声明）。 -->
+<!-- 谁在用：代码里通过 SLF4J 的 LoggerFactory.getLogger(类名) 拿到 Logger，再调用 log.info、warn、error、debug 写日志；底层由 Logback 按本文件的规则决定哪些日志、什么级别、输出到哪里。 -->
+<!-- 当前配置的效果：只输出到控制台（标准输出），不写文件；com.luxury.hotel 包下（本项目所有类）用 DEBUG 级别，HikariCP 连接池用 INFO 级别，其余日志用 INFO 级别。 -->
+<!-- 日志在部署环境里去哪：本地 Tomcat 会写进 logs/catalina.out 或控制台；Docker 里由 catalina.sh run 输出到容器标准输出，用 docker compose logs -f backend 查看。因为没有文件 appender，容器里不会堆积日志文件，但容器删除后日志也不保留，需要长期保存应交给 Docker 日志驱动或外部采集。 -->
+<!-- 为什么本项目的日志很重要：数据库连不上时 DataSourceListener 会打 Failed to initialise the JSP backend 并抛异常导致启动失败；JwtAuthFilter 查库失败会打错误日志；BaseApiServlet 把未处理异常记成 Unhandled API error，但返回给浏览器的只有通用提示，真正原因只在日志里。 -->
+<!-- 写错会怎样：XML 格式错误（比如标签没闭合）会让 Logback 在启动时报错并停用配置；class 名拼错导致 appender 创建失败；level 拼错（合法值从低到高是 TRACE、DEBUG、INFO、WARN、ERROR、OFF）会被忽略或报错。 -->
 <configuration>
+    <!-- 定义输出目的地（appender）：CONSOLE 是一个 ConsoleAppender，把日志写到标准输出 System.out；name 是给后面 appender-ref 引用的名字，class 是实现类。 -->
+    <!-- 只配了控制台没有配文件：这是有意的选择，Docker 部署时直接看容器日志即可，避免容器磁盘被日志写满。 -->
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
+            <!-- encoder 决定每条日志的格式，pattern 里的占位符：%d{yyyy-MM-dd HH:mm:ss.SSS} 是精确到毫秒的时间；%-5level 是日志级别并左对齐占 5 格（DEBUG、INFO 后补空格，方便对齐）；[%thread] 是处理该请求的线程名（如 http-nio-8080-exec-1，能看出是哪个请求线程）；%logger{36} 是日志器名（通常是类名，超过 36 个字符会缩写）；%msg 是日志内容；%n 是换行。 -->
+            <!-- 实际输出类似：2026-12-21 10:30:00.123 INFO  [http-nio-8080-exec-1] c.l.h.servlet.AuthServlet - User logged in。 -->
             <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n</pattern>
         </encoder>
     </appender>
 
+    <!-- com.luxury.hotel 设成 DEBUG：本项目包下所有类的 DEBUG 及以上日志都会输出，排查问题能看到更细的信息；不会影响第三方库的日志量。 -->
+    <!-- logger 默认是叠加（additive）到 root 的，所以这里不需要再写 appender-ref，日志会沿用 root 里挂的 CONSOLE 输出。 -->
     <logger name="com.luxury.hotel" level="DEBUG"/>
+    <!-- HikariCP 设成 INFO：连接池在 DEBUG 级别会为每次借还连接打印大量日志，演示或生产时容易刷屏；设成 INFO 只保留池启动、配置和泄漏警告等关键信息。 -->
     <logger name="com.zaxxer.hikari" level="INFO"/>
 
+    <!-- root 是根日志器：没有单独指定级别的日志器都继承它，级别 INFO 表示只输出 INFO、WARN、ERROR，忽略 DEBUG 和 TRACE；appender-ref 把 CONSOLE 挂到 root 上，如果没有这一行，所有日志都不会输出。 -->
+    <!-- 级别从低到高是 TRACE、DEBUG、INFO、WARN、ERROR、OFF；给某个类单独配 logger 可以只调它自己的级别，不改全局。 -->
     <root level="INFO">
         <appender-ref ref="CONSOLE"/>
     </root>

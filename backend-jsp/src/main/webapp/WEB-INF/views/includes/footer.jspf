@@ -1,7 +1,13 @@
+<%-- 【文件导读】footer.jspf 是主站页面的页脚片段，在各页面最后通过 <%@ include file="includes/footer.jspf" %> 静态包含。它第一行先输出 </main>，闭合 navbar.jspf 打开的 <main>；接着输出深色页脚，最后不含 </body></html>，由各个页面自己收尾。 --%>
+<%-- 它依赖的 request 属性（ViewServlet.prepare() 提供）：ctx（拼链接）、msg（取文案、格式化版权年份）。即使未登录也能正常渲染，因为这里不读取 viewUser。 --%>
+<%-- 页脚分四栏：品牌介绍与社交图标、快捷链接、预订联系方式、邮件订阅表单；底部是版权行以及隐私政策、服务条款链接。 --%>
+<%-- 用户看到：深色背景、品牌名“澜庭酒店”，快捷链接（首页、关于品牌、联系预订、登录、创建账号），地址、电话、邮箱，订阅输入框和“订阅”按钮，最下方是“© 当前年份 LANTING HOTEL. All rights reserved.”。 --%>
+<%-- 如实说明：社交图标、隐私政策、服务条款都是 href="#" 的占位链接；订阅表单没有后端接口，提交只在前端弹提示并清空输入框。 --%>
 </main>
 <footer class="bg-luxury-darkBg text-gray-400 pt-16 pb-8 border-t border-gray-800">
   <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
     <div class="flex flex-col gap-4">
+      <%-- 页脚品牌区：和导航栏一样链接到 ${ctx}/home，方便用户从页面底部回到首页。 --%>
       <a href="${ctx}/home" class="flex items-center gap-2 group">
         <span class="flex items-center justify-center w-12 h-12 rounded-xl bg-luxury-bg shrink-0">
           <img src="${ctx}/brand/logo-mark.webp" alt="" aria-hidden="true" class="w-8 h-8 object-contain" />
@@ -13,6 +19,7 @@
       </a>
       <p class="text-xs leading-relaxed mt-2">${msg.t('footer.tagline')}</p>
       <div class="flex gap-4 mt-2">
+        <%-- 三个社交图标都用 <svg><use href="#i-..."/></svg> 引用 head.jspf 里内联进来的图标符号；href="#" 表示点击后只是回到页面顶部，没有真正的外链，属于展示用的占位。 --%>
         <a href="#" aria-label="小红书" title="小红书" class="hover:opacity-80 transition"><svg class="icon w-5 h-5"><use href="#i-xiaohongshu"/></svg></a>
         <a href="#" aria-label="抖音" title="抖音" class="hover:opacity-80 transition"><svg class="icon w-5 h-5"><use href="#i-douyin"/></svg></a>
         <a href="#" aria-label="哔哩哔哩" title="哔哩哔哩" class="hover:opacity-80 transition"><svg class="icon w-5 h-5"><use href="#i-bilibili"/></svg></a>
@@ -22,6 +29,7 @@
     <div>
       <h4 class="font-serif text-lg font-bold text-white mb-6">${msg.t('footer.quickLinks')}</h4>
       <ul class="flex flex-col gap-3 text-sm">
+        <%-- 快捷链接栏：五个链接分别是首页 /home、关于我们 /about、联系我们 /contact、登录 /login、注册 /register，全部走 ViewServlet 的页面路由；文案来自词典，切换语言后会跟着变化。 --%>
         <li><a href="${ctx}/home" class="hover:text-white transition">${msg.t('nav.home')}</a></li>
         <li><a href="${ctx}/about" class="hover:text-white transition">${msg.t('footer.aboutBrand')}</a></li>
         <li><a href="${ctx}/contact" class="hover:text-white transition">${msg.t('footer.contactReservations')}</a></li>
@@ -33,6 +41,7 @@
     <div>
       <h4 class="font-serif text-lg font-bold text-white mb-6">${msg.t('footer.reservations')}</h4>
       <ul class="flex flex-col gap-4 text-xs">
+        <%-- 预订联系方式栏：地址来自词典 footer.address，电话和邮箱是写死在页面里的文本（邮箱用 mailto: 链接，点击会调起本机邮件客户端）；这些值不会从数据库读取。 --%>
         <li class="flex items-center gap-3">
           <svg class="icon w-5 h-5 text-primary-light shrink-0"><use href="#i-map-pin"/></svg>
           <span>${msg.t('footer.address')}</span>
@@ -51,6 +60,8 @@
     <div>
       <h4 class="font-serif text-lg font-bold text-white mb-6">${msg.t('footer.newsletter')}</h4>
       <p class="text-xs leading-relaxed mb-4">${msg.t('footer.newsletterDesc')}</p>
+      <%-- 订阅表单：只有 data-newsletter 标记，没有 method 和 action，也没有 name 属性。app.js 的 initToggles() 给所有 [data-newsletter] 表单绑定 submit 事件，调用 event.preventDefault() 阻止浏览器默认提交，然后弹一条“订阅成功”的 toast 并 form.reset() 清空输入框。 --%>
+      <%-- 也就是说订阅只是前端演示：不会把邮箱发给服务器，也不会写数据库；input 的 required 让空邮箱无法触发提交。 --%>
       <form data-newsletter class="flex gap-2">
         <input type="email" required placeholder="${msg.t('footer.emailPlaceholder')}" class="flex-1 px-4 py-2.5 bg-gray-900 border border-gray-800 rounded-xl text-xs text-white focus:outline-none focus:border-primary-light" />
         <button type="submit" class="px-4 py-2.5 bg-primary text-white rounded-xl text-xs font-bold hover:bg-primary-dark transition">${msg.t('footer.join')}</button>
@@ -59,8 +70,10 @@
   </div>
 
   <div class="max-w-7xl mx-auto px-6 border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-xs">
+    <%-- 版权行：msg.fmt(key, 参数...) 取出带占位符的文案，把 {year} 替换成 msg.year() 返回的当前年份（LocalDate.now().getYear()），所以跨年后不用手改年份。 --%>
     <span>${msg.fmt('footer.copyright', msg.year())}</span>
     <div class="flex gap-6 mt-4 md:mt-0">
+      <%-- 隐私政策和服务条款同样是 href="#" 的占位链接，系统没有对应的内容页面。 --%>
       <a href="#" class="hover:text-white transition">${msg.t('footer.privacy')}</a>
       <a href="#" class="hover:text-white transition">${msg.t('footer.terms')}</a>
     </div>

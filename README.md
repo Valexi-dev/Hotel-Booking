@@ -52,6 +52,7 @@ Hotel-Booking/
 │           └── index.jsp          # 转发到 /home
 ├── frontend/                      # React 验收对照版本（默认不启动）
 ├── backend/                       # 旧 Spring Boot 后端（契约对照/回滚）
+├── database/                      # 数据库初始化脚本 luxury_resort_db.sql（建表 + 初始数据）
 ├── tools/                         # 项目内便携工具（Maven、Tomcat、MariaDB，已忽略提交）
 ├── docker-compose.yml             # Docker 部署（默认 JSP 直出）
 ├── start.ps1 / stop.ps1           # 一键启动/关闭
@@ -113,6 +114,15 @@ $env:CATALINA_BASE=$env:CATALINA_HOME
 ```
 
 访问 `http://localhost:8081/`。数据库为 `luxury_resort_db`，首次启动自动执行 `schema.sql` 并在空库导入 `seed.sql`；连接可通过 `DB_URL`、`DB_USER`、`DB_PASSWORD` 覆盖。
+
+### 数据库初始化（手动导入）
+`database/luxury_resort_db.sql` 为完整的建表与初始数据脚本（MySQL 8.0+ / MariaDB 10.5+ 通用，可重复执行），包含全部 13 张表以及演示账号、酒店、房型、订单等初始数据：
+
+```powershell
+mysql -u root -p --default-character-set=utf8mb4 < database\luxury_resort_db.sql
+```
+
+脚本会自动创建数据库 `luxury_resort_db`（字符集 `utf8mb4`）并切换到该库，导入后即可直接启动应用。
 
 ### JSP 页面路由
 

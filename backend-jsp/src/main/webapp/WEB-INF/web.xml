@@ -1,15 +1,34 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- 【文件导读】web.xml 是 JSP 主站的“部署说明书”，放在 WEB-INF 下，由 Tomcat（Servlet 容器）启动时读取；本文件不写业务逻辑，只回答五件事： -->
+<!-- ① 应用启动时先通知谁（listener 指向 DataSourceListener 建连接池）；② 请求先过哪些过滤器（filter 与 filter-mapping）；③ 哪个 URL 交给哪个 Servlet（servlet 与 servlet-mapping）； -->
+<!-- ④ 出错时显示哪个页面（error-page）；⑤ 根路径默认打开谁、Session 多久过期（welcome-file-list、session-config）。 -->
+<!-- 为什么不用注解：各 Servlet 类上都没有写 @WebServlet，所有映射集中在这里，改路由不用改 Java 代码，答辩时也能一眼看清全部入口。 -->
+<!-- 启动顺序：listener 的 contextInitialized 最先执行，然后各 filter 执行 init，Servlet 默认在第一次被请求时才创建并调用 init（本文件没有配 load-on-startup）。所以 ViewServlet.init 里取连接池时，DataSourceListener 一定已经执行过。 -->
+<!-- 过滤器顺序：按 filter-mapping 在文件里出现的先后执行。先 CorsFilter（/*，所有请求）再 JwtAuthFilter（/api/*，只拦接口）；顺序写反会让跨域预检 OPTIONS 被当成未登录请求返回 401。 -->
+<!-- Servlet 匹配规则：精确路径优先，其次最长路径前缀，再其次扩展名，最后默认匹配。举例：/api/health 精确命中 HealthServlet，不会落到 /api/* 的 ApiNotFoundServlet；/api/users/profile-image/abc.png 同时匹配 /api/users/* 和 /api/users/profile-image/*，取更长的后者；没人认领的 /api/xxx 才落到 ApiNotFoundServlet。 -->
+<!-- 两条大分界线：/home、/login、/book、/admin 等页面地址由 ViewServlet 渲染 JSP，登录态看 Session；/api/* 由各 API Servlet 返回 JSON，登录态看请求头里的 JWT。 -->
+<!-- 和对照版本的关系：backend/ 的 Spring Boot 版没有 web.xml，路由靠 @RestController 注解、过滤器靠 Spring Security 配置；这里是纯 Servlet 容器的手工配置，等价但更直白。 -->
+<!-- 读法与坑：servlet 与 servlet-mapping 通过 servlet-name 配对，名字写错该地址就会 404；servlet-class 类名写错 Tomcat 启动就报 ClassNotFoundException，整个应用部署失败；url-pattern 重复也会部署失败。 -->
+<!-- 首行 XML 声明必须留在第一行（声明版本 1.0 与 UTF-8 编码），注释不能写在它前面。 -->
 <web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
          version="6.0">
 
+    <!-- display-name 是应用在 Tomcat 管理界面里显示的友好名称，只给人看，不参与路由。真正的上下文路径由部署时的 WAR 文件名决定：pom.xml 里 finalName 为 ROOT，所以应用部署在根路径 / 下。 -->
     <display-name>Luxury Hotel JSP Backend</display-name>
 
+    <!-- 监听器：应用启动（contextInitialized）时先于所有 Filter 和 Servlet 执行，调用 DataSourceListener 创建 HikariCP 连接池并以 dataSource 为名放进 ServletContext，同时放入 appStatus 并按需建表；应用停止时负责关闭连接池和清理驱动。 -->
+    <!-- 为什么必须排在最前：ViewServlet、各 API Servlet、JwtAuthFilter 的 init 都要从 ServletContext 取 dataSource，取不到会直接启动失败或让接口返回 503。 -->
+    <!-- 如果把这段 listener 注释掉：所有 Servlet 初始化时报 DataSource is not available，整个站点打不开。 -->
     <listener>
         <listener-class>com.luxury.hotel.config.DataSourceListener</listener-class>
     </listener>
 
+    <!-- 过滤器一：跨域过滤器 CorsFilter，url-pattern 为 /*，意思是所有请求（页面和接口）都先经过它。 -->
+    <!-- filter 标签声明过滤器类，filter-mapping 标签声明拦哪些地址，两者靠 filter-name 配对。 -->
+    <!-- 它做的事：给允许的来源回写 Access-Control-Allow-Origin 等响应头，遇到浏览器 OPTIONS 预检请求直接回 204。JSP 主站页面和接口同源，平时不依赖它；React 对照版在 5173 端口调接口时才需要。 -->
+    <!-- 为什么排第一：必须比 JwtAuthFilter 先执行，否则浏览器的 OPTIONS 预检会被 JWT 过滤器拦成 401，跨域请求直接失败。 -->
     <filter>
         <filter-name>corsFilter</filter-name>
         <filter-class>com.luxury.hotel.filter.CorsFilter</filter-class>
@@ -19,6 +38,10 @@
         <url-pattern>/*</url-pattern>
     </filter-mapping>
 
+    <!-- 过滤器二：JWT 认证过滤器 JwtAuthFilter，只拦截 /api/* 接口，不拦截页面。 -->
+    <!-- 流程：解析请求头 Authorization 里的 Bearer 令牌，验签并检查过期，再按邮箱查 users 表确认账号仍启用，把 AuthUser 放进 request 属性，最后交给 AuthorizationRules 按路径和角色决定放行、401 还是 403。 -->
+    <!-- 页面守卫不在这里：/home、/book、/dashboard、/admin 等由 ViewServlet 读 Session 里的 ViewUser 判断是否登录。 -->
+    <!-- 写错会怎样：如果 url-pattern 写成 /*，浏览器直接打开页面也会被要求带令牌而返回 401；如果漏掉这个过滤器，所有 /api/* 接口将没有鉴权。 -->
     <filter>
         <filter-name>jwtAuthFilter</filter-name>
         <filter-class>com.luxury.hotel.filter.JwtAuthFilter</filter-class>
@@ -28,6 +51,9 @@
         <url-pattern>/api/*</url-pattern>
     </filter-mapping>
 
+    <!-- 健康检查接口：精确路径 /api/health 映射到 HealthServlet（精确匹配优先于后面的 /api/*）。 -->
+    <!-- 探活工具或浏览器 GET 这个地址，它从连接池借一条连接执行 SELECT 1，返回 JSON：数据库正常时 HTTP 200 且 status、database 都是 UP，否则 503 且都是 DOWN。 -->
+    <!-- 它被 AuthorizationRules 列为公开路径，不需要登录；和页面 /status 的区别是：这里给程序看 JSON，/status 给浏览器看 HTML。 -->
     <servlet>
         <servlet-name>healthServlet</servlet-name>
         <servlet-class>com.luxury.hotel.servlet.HealthServlet</servlet-class>
@@ -37,6 +63,9 @@
         <url-pattern>/api/health</url-pattern>
     </servlet-mapping>
 
+    <!-- 服务状态页：/status 映射到 StatusServlet，由它准备应用信息（AppStatus）和数据库状态后转发 status.jsp 渲染 HTML。 -->
+    <!-- 为什么单独一个 Servlet 而不交给 ViewServlet：数据库挂掉时状态页仍要能打开，所以它不依赖 ViewServlet 的公共准备逻辑和翻译词典。 -->
+    <!-- 它不在 /api/* 下，所以不经过 JwtAuthFilter，也不需要登录。 -->
     <servlet>
         <servlet-name>statusServlet</servlet-name>
         <servlet-class>com.luxury.hotel.servlet.StatusServlet</servlet-class>
@@ -46,56 +75,83 @@
         <url-pattern>/status</url-pattern>
     </servlet-mapping>
 
+    <!-- 页面路由总入口：ViewServlet 负责所有服务端渲染页面，只返回 HTML，不返回 JSON。 -->
+    <!-- 它继承 HttpServlet，在 init 里从 ServletContext 取连接池并创建各个 DAO 和 Service；doGet 按 servletPath 分发到首页、酒店详情、预订向导、三个控制台、关于、联系、退出；doPost 只处理登录和注册两个表单。 -->
+    <!-- 下面连续十几个 servlet-mapping 都把同一个 servlet-name（viewServlet）指向不同地址，所以它们都由同一个类处理，具体走哪个方法看 ViewServlet.doGet 的 switch。 -->
+    <!-- 和 /api/* 的分工：页面首屏由它查库后 forward 到 /WEB-INF/views 下的 JSP；页面里的按钮（下单、支付、收藏、评价、后台增删改）再由浏览器脚本带 JWT 调 /api/* 的 Servlet。 -->
     <servlet>
         <servlet-name>viewServlet</servlet-name>
         <servlet-class>com.luxury.hotel.view.ViewServlet</servlet-class>
     </servlet>
+    <!-- /home 首页：由 ViewServlet.home() 处理，查 hotels 表并支持 city、search 两个查询参数过滤，转发 home.jsp。 -->
+    <!-- 浏览器直接访问根路径 / 时，由欢迎页 index.jsp 转发到 /home，所以根路径和 /home 看到的是同一个首页。 -->
     <servlet-mapping>
         <servlet-name>viewServlet</servlet-name>
         <url-pattern>/home</url-pattern>
     </servlet-mapping>
+    <!-- /hotel/* 与 /hotels/* 都映射给 ViewServlet，通配符 * 把后面的路径交给 request.getPathInfo 读取（例如 /hotels/3 得到 /3）。 -->
+    <!-- 它同时承担两种地址：/hotels/3 或 /hotel/3 是酒店详情页，由 ViewServlet.hotelDetail() 解析 id 后转发 hotel-detail.jsp；/hotels/xxx.jpg 这类带扩展名的图片请求会被 ViewServlet 识别后转交给 Tomcat 默认 Servlet 当静态文件返回。 -->
+    <!-- 一个 servlet-mapping 里可以写多个 url-pattern，这里两种写法等价，home.jsp 的链接用的是 /hotels/编号。 -->
     <servlet-mapping>
         <servlet-name>viewServlet</servlet-name>
         <url-pattern>/hotel/*</url-pattern>
         <url-pattern>/hotels/*</url-pattern>
     </servlet-mapping>
+    <!-- /book 预订向导页：ViewServlet.book() 先检查 Session 是否登录（未登录重定向到 /login?next=原地址），再判断角色只能是顾客或管理员；地址可带 roomId、checkIn、checkOut、guests 表示新预订，或带 bookingId 表示继续支付已有订单。 -->
+    <!-- 页面里的 6 步交互、优惠券校验、下单、支付由 booking-wizard.js 调 /api/bookings、/api/promotions、/api/payments 完成，这个页面路由本身不写库。 -->
     <servlet-mapping>
         <servlet-name>viewServlet</servlet-name>
         <url-pattern>/book</url-pattern>
     </servlet-mapping>
+    <!-- /login 登录页：GET 显示登录表单（ViewServlet.loginPage），POST 提交表单（ViewServlet.loginSubmit）；成功后把 ViewUser 写进 Session 并签发 JWT，再重定向回 next 参数或首页。 -->
+    <!-- 这里处理的是浏览器表单，和 /api/auth/login 的 JSON 登录是两条通道，底层复用同一套 UserDao、BCrypt 校验和 JwtUtil。 -->
     <servlet-mapping>
         <servlet-name>viewServlet</servlet-name>
         <url-pattern>/login</url-pattern>
     </servlet-mapping>
+    <!-- /register 注册页：GET 显示注册表单，POST 提交（ViewServlet.registerSubmit）创建 CUSTOMER 角色账号；校验失败会转发回 register.jsp 显示错误，成功则重定向到登录页。 -->
     <servlet-mapping>
         <servlet-name>viewServlet</servlet-name>
         <url-pattern>/register</url-pattern>
     </servlet-mapping>
+    <!-- /dashboard 顾客控制台：ViewServlet.customerDashboard 先校验已登录且角色为顾客，再准备订单、通知、收藏等首屏数据并转发 customer-dashboard.jsp。 -->
+    <!-- 取消订单、支付、评价、改资料、传头像由页面脚本调 /api/* 完成。 -->
     <servlet-mapping>
         <servlet-name>viewServlet</servlet-name>
         <url-pattern>/dashboard</url-pattern>
     </servlet-mapping>
+    <!-- /staff 前台工作台：ViewServlet.staffDashboard 要求已登录、角色为 STAFF 或 ADMIN，并且还要核对员工表里的角色，然后转发 staff-dashboard.jsp。 -->
+    <!-- 办理入住、退房、查询订单由页面脚本调 /api/bookings、/api/rooms 等接口完成。 -->
     <servlet-mapping>
         <servlet-name>viewServlet</servlet-name>
         <url-pattern>/staff</url-pattern>
     </servlet-mapping>
+    <!-- /admin 管理员后台：ViewServlet.adminDashboard 只允许 ADMIN，准备 KPI、营收与入住率图表数据后转发 admin-dashboard.jsp；酒店、房型、员工、优惠的增删改由 admin-dashboard.js 调对应 /api/* 接口完成。 -->
+    <!-- 顾客或员工直接输入 /admin 会被重定向回 /home 或各自控制台，真正的权限兜底在各 API Servlet 和 AuthorizationRules。 -->
     <servlet-mapping>
         <servlet-name>viewServlet</servlet-name>
         <url-pattern>/admin</url-pattern>
     </servlet-mapping>
+    <!-- /about 关于我们：纯展示页，ViewServlet.simplePage 准备公共属性后转发 about.jsp。 -->
     <servlet-mapping>
         <servlet-name>viewServlet</servlet-name>
         <url-pattern>/about</url-pattern>
     </servlet-mapping>
+    <!-- /contact 联系我们：同样是纯展示页，ViewServlet.simplePage 转发 contact.jsp，页面上的交互由脚本完成。 -->
     <servlet-mapping>
         <servlet-name>viewServlet</servlet-name>
         <url-pattern>/contact</url-pattern>
     </servlet-mapping>
+    <!-- /logout 退出登录：ViewServlet.logout 让整个 Session 失效（viewUser、viewLang 等属性全部清除），再重定向回首页；导航栏的退出链接由 app.js 拦截，同时清掉浏览器 localStorage 里的用户和 JWT。 -->
+    <!-- 如实说明：已经签发出去的 JWT 在过期前本身仍然有效，退出清除的是服务端会话和浏览器本地副本。 -->
     <servlet-mapping>
         <servlet-name>viewServlet</servlet-name>
         <url-pattern>/logout</url-pattern>
     </servlet-mapping>
 
+    <!-- 认证接口：/api/auth/* 交给 AuthServlet，通配符 * 接收 /register、/login、/refresh、/logout 等子路径，由 request.getPathInfo 区分。 -->
+    <!-- 这些接口在 AuthorizationRules 里是公开路径，但仍会经过 JwtAuthFilter（只是不拦截）；请求和响应都是 JSON，密码用 BCrypt 校验，登录成功返回一对 JWT。 -->
+    <!-- 注意：页面表单 /login、/register 走 ViewServlet，这里只服务页面脚本和外部客户端。 -->
     <servlet>
         <servlet-name>authServlet</servlet-name>
         <servlet-class>com.luxury.hotel.servlet.AuthServlet</servlet-class>
@@ -105,6 +161,8 @@
         <url-pattern>/api/auth/*</url-pattern>
     </servlet-mapping>
 
+    <!-- /api/users/* 交给 UsersServlet：个人资料读写、用户列表与删除等，具体路径在 Servlet 里按 pathInfo 和 HTTP 方法区分。 -->
+    <!-- 匹配优先级提醒：/api/users/profile-image/* 比 /api/users/* 更长，所以头像请求落到下面的 ProfileImageServlet，其余 /api/users/... 才进这里。 -->
     <servlet>
         <servlet-name>usersServlet</servlet-name>
         <servlet-class>com.luxury.hotel.servlet.UsersServlet</servlet-class>
@@ -114,6 +172,8 @@
         <url-pattern>/api/users/*</url-pattern>
     </servlet-mapping>
 
+    <!-- /api/hotels/* 交给 HotelServlet：酒店列表和详情（GET，公开）、管理员新增修改删除（POST、PUT、DELETE，需 ADMIN）。 -->
+    <!-- 返回 JSON；页面脚本用这些接口刷新列表或提交弹窗，ViewServlet 的 /home 和 /hotels/{id} 页面不经过这里。 -->
     <servlet>
         <servlet-name>hotelServlet</servlet-name>
         <servlet-class>com.luxury.hotel.servlet.HotelServlet</servlet-class>
@@ -123,6 +183,8 @@
         <url-pattern>/api/hotels/*</url-pattern>
     </servlet-mapping>
 
+    <!-- /api/rooms/* 交给 RoomServlet：房型查询（GET 公开）、管理员维护房型（POST、PUT、DELETE）、前台或管理员改房态（PATCH /{id}/status）。 -->
+    <!-- 注意 PATCH 方法：标准 HttpServlet 不认 PATCH，由父类 BaseApiServlet 重写 service 后转发给 doPatch。 -->
     <servlet>
         <servlet-name>roomServlet</servlet-name>
         <servlet-class>com.luxury.hotel.servlet.RoomServlet</servlet-class>
@@ -132,6 +194,8 @@
         <url-pattern>/api/rooms/*</url-pattern>
     </servlet-mapping>
 
+    <!-- /api/bookings/* 交给 BookingServlet：创建订单、按用户或酒店查订单、取消、改状态、单房可订检查与整店空房查询。 -->
+    <!-- 公开的只有 GET /api/bookings/check 和 GET /api/bookings/availability（AuthorizationRules 白名单），下单、取消、改状态都需要令牌和对应角色。 -->
     <servlet>
         <servlet-name>bookingServlet</servlet-name>
         <servlet-class>com.luxury.hotel.servlet.BookingServlet</servlet-class>
@@ -141,6 +205,7 @@
         <url-pattern>/api/bookings/*</url-pattern>
     </servlet-mapping>
 
+    <!-- /api/payments/* 交给 PaymentServlet：支付、按订单查支付记录等；按 AuthorizationRules，顾客和管理员可访问，前台员工被 403 拒绝。 -->
     <servlet>
         <servlet-name>paymentServlet</servlet-name>
         <servlet-class>com.luxury.hotel.servlet.PaymentServlet</servlet-class>
@@ -150,6 +215,7 @@
         <url-pattern>/api/payments/*</url-pattern>
     </servlet-mapping>
 
+    <!-- /api/reviews/* 交给 ReviewServlet：按酒店查评价（GET /api/reviews/hotel/{id} 公开）、提交评价、删除评价（删除要求管理员）。 -->
     <servlet>
         <servlet-name>reviewServlet</servlet-name>
         <servlet-class>com.luxury.hotel.servlet.ReviewServlet</servlet-class>
@@ -159,6 +225,7 @@
         <url-pattern>/api/reviews/*</url-pattern>
     </servlet-mapping>
 
+    <!-- /api/favorites/* 交给 FavoriteServlet：登录用户的收藏列表、添加收藏、取消收藏，都要求已登录。 -->
     <servlet>
         <servlet-name>favoriteServlet</servlet-name>
         <servlet-class>com.luxury.hotel.servlet.FavoriteServlet</servlet-class>
@@ -168,6 +235,7 @@
         <url-pattern>/api/favorites/*</url-pattern>
     </servlet-mapping>
 
+    <!-- /api/notifications/* 交给 NotificationServlet：查询当前用户通知、标记单条已读（PATCH）、全部已读等，要求已登录。 -->
     <servlet>
         <servlet-name>notificationServlet</servlet-name>
         <servlet-class>com.luxury.hotel.servlet.NotificationServlet</servlet-class>
@@ -177,6 +245,7 @@
         <url-pattern>/api/notifications/*</url-pattern>
     </servlet-mapping>
 
+    <!-- /api/promotions/* 交给 PromotionServlet：优惠活动列表与管理员增删改，以及预订向导里校验优惠码的接口；按角色矩阵顾客和管理员可访问，前台员工被 403。 -->
     <servlet>
         <servlet-name>promotionServlet</servlet-name>
         <servlet-class>com.luxury.hotel.servlet.PromotionServlet</servlet-class>
@@ -186,6 +255,7 @@
         <url-pattern>/api/promotions/*</url-pattern>
     </servlet-mapping>
 
+    <!-- /api/staff/* 交给 StaffServlet：员工账号与员工信息管理，仅 ADMIN 可访问（AuthorizationRules 对 STAFF 和 CUSTOMER 都返回 403）。 -->
     <servlet>
         <servlet-name>staffServlet</servlet-name>
         <servlet-class>com.luxury.hotel.servlet.StaffServlet</servlet-class>
@@ -195,6 +265,7 @@
         <url-pattern>/api/staff/*</url-pattern>
     </servlet-mapping>
 
+    <!-- /api/analytics/* 交给 AnalyticsServlet：管理员后台的 KPI、营收、入住率等统计 JSON，仅 ADMIN 可访问。 -->
     <servlet>
         <servlet-name>analyticsServlet</servlet-name>
         <servlet-class>com.luxury.hotel.servlet.AnalyticsServlet</servlet-class>
@@ -204,9 +275,14 @@
         <url-pattern>/api/analytics/*</url-pattern>
     </servlet-mapping>
 
+    <!-- 头像上传与读取：/api/users/profile-image/* 交给 ProfileImageServlet，映射比 /api/users/* 更长，所以优先进这个类。 -->
+    <!-- POST 上传头像（需登录，multipart 表单字段名 file），GET /api/users/profile-image/文件名 读取图片（公开，给 img 标签直接显示）。 -->
     <servlet>
         <servlet-name>profileImageServlet</servlet-name>
         <servlet-class>com.luxury.hotel.servlet.ProfileImageServlet</servlet-class>
+        <!-- 上传大小限制只配在这个 Servlet 上（其他 Servlet 没配，调用 getPart 会失败）。单位是字节：5242880 等于 5MB，1048576 等于 1MB。 -->
+        <!-- max-file-size 是单个文件上限，max-request-size 是整个请求上限，file-size-threshold 表示超过 1MB 的文件先写到临时目录而不是全放内存。 -->
+        <!-- 超限后果：ProfileImageServlet 调用 request.getPart 时抛出 IllegalStateException，被 catch 后返回 400，文件不会落盘；如果删掉这段配置，getPart 会抛 ServletException，头像上传直接失败。 -->
         <multipart-config>
             <max-file-size>5242880</max-file-size>
             <max-request-size>5242880</max-request-size>
@@ -218,6 +294,9 @@
         <url-pattern>/api/users/profile-image/*</url-pattern>
     </servlet-mapping>
 
+    <!-- 兜底接口：/api/* 交给 ApiNotFoundServlet。上面所有更具体的 /api/... 映射都会优先匹配，只有没人认领的 /api/xxx 才落到这里。 -->
+    <!-- 它返回 JSON 格式的 404（message 为 Resource not found），让页面脚本拿到的错误格式和正常接口一致，而不是 Tomcat 的 HTML 错误页。 -->
+    <!-- 注意顺序：请求先经过 JwtAuthFilter，未登录访问不存在的 /api/xxx 会先得到 401，登录后才看到 404。 -->
     <servlet>
         <servlet-name>apiNotFoundServlet</servlet-name>
         <servlet-class>com.luxury.hotel.servlet.ApiNotFoundServlet</servlet-class>
@@ -227,24 +306,38 @@
         <url-pattern>/api/*</url-pattern>
     </servlet-mapping>
 
+    <!-- 404 错误页：请求返回 404 时，Tomcat 在服务器内部转发到 /WEB-INF/views/error/404.jsp 显示友好页面。 -->
+    <!-- location 放在 WEB-INF 下，浏览器不能直接访问这个 JSP，只能由容器或 Servlet 转发进入；转发时响应状态码仍是 404，只是响应体换成了页面。 -->
+    <!-- 哪些情况会进来：访问未映射的地址（如 /not-exist），或 ViewServlet.doGet 的 switch 落到 default 调用 sendError(404)。/api/* 的 404 由 ApiNotFoundServlet 直接写 JSON，不会进这里。 -->
     <error-page>
         <error-code>404</error-code>
         <location>/WEB-INF/views/error/404.jsp</location>
     </error-page>
+    <!-- 500 错误页：响应状态码为 500 时转发到 500.jsp，页面上只显示“服务暂时不可用，请稍后重试”，不把异常堆栈暴露给用户。 -->
+    <!-- 例如 ViewServlet 把 SQLException 包装成 ServletException 抛出，或 JSP 执行时出错，都会走这里；堆栈只写进 Tomcat 日志。 -->
     <error-page>
         <error-code>500</error-code>
         <location>/WEB-INF/views/error/500.jsp</location>
     </error-page>
+    <!-- 按异常类型兜底：任何未被捕获的 java.lang.Throwable（包括 ServletException、RuntimeException、Error 的子类）也统一转到 500.jsp。 -->
+    <!-- 和上一条的区别：上面按状态码匹配，这条按异常类型匹配；如果某个异常没有被处理，容器根据异常类型找错误页，避免直接显示 Tomcat 默认的堆栈页。 -->
     <error-page>
         <exception-type>java.lang.Throwable</exception-type>
         <location>/WEB-INF/views/error/500.jsp</location>
     </error-page>
 
+    <!-- 欢迎页：访问应用根路径 / 时，Tomcat 自动找 index.jsp 作为入口。 -->
+    <!-- index.jsp 只有一行 jsp:forward 转发到 /home，再由 ViewServlet 渲染首页；这样根路径也能进首页，同时不会像把 / 映射给 Servlet 那样抢走 CSS、JS、图片等静态资源。 -->
     <welcome-file-list>
         <welcome-file>index.jsp</welcome-file>
     </welcome-file-list>
 
+    <!-- Session 超时：30 分钟无操作后服务器自动让会话失效，单位是分钟。 -->
+    <!-- 页面登录态存在 HttpSession 的 viewUser 属性里，浏览器靠 Cookie 里的 JSESSIONID 找回会话；超时后再访问 /dashboard、/admin 等页面会被 ViewServlet 重定向到登录页。 -->
+    <!-- ViewServlet 创建会话时也写了 setMaxInactiveInterval(30 * 60)（单位秒），和这里的配置一致；JWT 的有效期由 AppConfig 单独控制，不受这个设置影响。 -->
     <session-config>
         <session-timeout>30</session-timeout>
     </session-config>
+<!-- 收尾：web.xml 不包含数据库地址、密码等运行期配置，那些由 AppConfig 从环境变量读取；改完本文件必须重新打包部署才会生效。 -->
+<!-- 排查思路：访问页面 404 先对照本文件的 servlet-mapping 和 ViewServlet 的 switch；接口 401 或 403 看 JwtAuthFilter 与 AuthorizationRules；上传头像失败先看 ProfileImageServlet 的 multipart-config。 -->
 </web-app>

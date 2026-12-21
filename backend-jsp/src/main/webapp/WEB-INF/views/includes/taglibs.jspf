@@ -1,2 +1,8 @@
+<%-- 【文件导读】taglibs.jspf 是所有主站 JSP 的“标签库声明片段”，本身不输出任何 HTML，只负责告诉 JSP 编译器：下面要用到的 c: 和 fn: 前缀分别对应哪个标签库。 --%>
+<%-- 为什么单独抽成一个文件：每个页面都要用 JSTL，如果每页都手写 taglib 指令，漏写或 URI 写错就会编译失败；统一放在这里，页面只要一行 <%@ include file="includes/taglibs.jspf" %> 就行。 --%>
+<%-- 它是“静态包含”片段：Tomcat 在编译 JSP 前把本文件内容原样拼进去，所以 taglib 指令必须位于使用标签之前——这就是各页面都把它放在第一个 include 的原因。 --%>
+<%-- <%@ taglib prefix="c" uri="jakarta.tags.core" %> 里的 prefix 是页面上使用标签时的前缀（如 <c:if>），uri 是标签库的唯一标识；Jakarta EE 10 / Tomcat 10 起，JSTL 的命名空间从旧的 http://java.sun.com/jsp/jstl/core 改成了 jakarta.tags.core。 --%>
+<%-- 这两个标签库由 pom.xml 引入的 JSTL 依赖（jakarta.servlet.jsp.jstl）提供，Tomcat 本身不自带，缺少依赖时页面会报找不到标签库。 --%>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%-- <%@ taglib prefix="fn" uri="jakarta.tags.functions" %> 声明的是函数库：它不产生标签，而是提供 ${fn:escapeXml(...)} 这类 EL 函数，用来把用户输入或动态文本转义后再输出到 HTML 属性或文本里，防止 XSS。 --%>
 <%@ taglib prefix="fn" uri="jakarta.tags.functions" %>

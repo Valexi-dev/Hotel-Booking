@@ -1,7 +1,18 @@
+/* 【文件导读】tailwind-input.css 是 JSP 主站样式的手写源文件，经 Tailwind CLI 编译后生成 assets/app.css，页面通过 head.jspf 里的 link 标签加载 app.css。 */
+/* 为什么分两个文件：app.css 是压缩后的构建产物（一行几十万字符，不适合手改）；本文件是给人读写的源文件，包含三部分：① 三条 @tailwind 指令，告诉 Tailwind 在哪些位置插入重置样式和工具类；② @layer base 和 @layer utilities 里的自定义基础样式与工具类；③ Tailwind 不负责的滚动条、关键帧动画和减少动效适配。 */
+/* 怎么构建：在仓库根目录运行 README 的命令（node frontend/node_modules/tailwindcss/lib/cli.js -c backend-jsp/tailwind.config.cjs -i 本文件 -o backend-jsp/src/main/webapp/assets/app.css --minify）；改完本文件或页面类名后要重新生成 app.css 并提交，Docker 构建不会自动生成。 */
+/* 页面里这些类怎么用：.glass 用在导航栏和首页搜索表单做毛玻璃；.lux-hero-badge、.lux-hero-title、.lux-hero-sub、.lux-hero-form 让首页首屏元素错峰入场；.lux-shake 用于登录注册错误提示；.lux-pulse 用于头像上传中的提示；.lux-reveal 配合 app.js 的 IntersectionObserver 做酒店卡片滚动浮现；.lux-modal、.lux-scale-in、.lux-fade-in、.lux-step-next、.lux-step-prev、.lux-dropdown 分别用于弹窗、页签切换、预订向导步骤和通知下拉。 */
+/* 写错会怎样：本文件里语法错误会让 Tailwind 构建失败或丢弃后续规则；手改了 app.css 而没改本文件，下次构建会把你的修改覆盖掉；漏掉 @tailwind utilities 则所有 Tailwind 工具类都不会生成，页面布局全乱。 */
 @tailwind base;
+/* @tailwind components：插入组件类层。本项目没有引入 Tailwind 插件，这一层基本为空，但保留它是为了层的顺序正确（base 在最前、utilities 在最后），也方便以后把按钮、卡片等复用样式放到 @layer components 里。 */
 @tailwind components;
+/* @tailwind utilities：插入工具类层。tailwind.config.cjs 的 content 扫描到的所有类（如 flex、rounded-3xl、bg-primary）以及 safelist 里的类都在这里生成；它排在最后，所以同优先级的工具类能覆盖前面的基础样式。 */
 @tailwind utilities;
 
+/* @layer base：基础样式层，用来给 HTML 标签设置全站默认外观，生成的规则位置在 Tailwind 重置样式之后、工具类之前。 */
+/* 这里用 @apply 把 Tailwind 工具类写进普通 CSS 选择器：@apply bg-luxury-bg text-luxury-text 等价于把 background-color 和 color 设成 tailwind.config.cjs 里 luxury.bg 和 luxury.text 的值；好处是颜色只在配置里定义一次。 */
+/* body 的字体用 Inter，配合 head.jspf 加载的 Google Fonts；页面 body 标签上也有 bg-luxury-bg text-luxury-text 类，两边效果一致，保证即使某个页面没写类也有底色。 */
+/* h1 到 h6 统一用 Playfair Display 衬线字体，形成标题与正文的字体对比。 */
 @layer base {
   body {
     @apply bg-luxury-bg text-luxury-text;
@@ -12,6 +23,8 @@
     font-family: 'Playfair Display', serif;
   }
 
+  /* 图标默认样式：页面里的图标都是 icons.svg 里的 symbol，用 svg class='icon' 引用；这里统一设置无填充、描边用 currentColor（跟随文字颜色）、线宽 2、线帽和拐角圆润、不参与 flex 压缩（flex-shrink: 0，防止图标在窄屏被挤扁）。 */
+  /* :where(.icon) 的优先级是 0，比普通类选择器低，所以具体图标上再写 w-4 h-4、fill-accent-gold 之类的工具类可以轻松覆盖这里的默认值。 */
   svg:where(.icon) {
     fill: none;
     stroke: currentColor;
@@ -22,6 +35,9 @@
   }
 }
 
+/* @layer utilities：自定义工具类层，生成位置和 Tailwind 内置工具类相同，所以也可以被 hover:、md: 这类变体或后面的规则覆盖。 */
+/* .glass 是毛玻璃效果：半透明米白底（rgba(243, 239, 230, 0.78)）加 12px 背景模糊和一条淡白边框；用在 navbar.jspf 的导航栏和 home.jsp 的首屏搜索表单上，让背后的图片透出一点颜色但文字仍清晰。backdrop-filter 前面的 -webkit- 写法兼容 Safari。 */
+/* .dark .glass 是暗色主题下的毛玻璃（深绿底 rgba(27, 38, 33, 0.82)），靠祖先元素带 dark 类触发；当前 JSP 页面没有切换 dark 的脚本，属于和 React 对照版共用的预留样式。 */
 @layer utilities {
   .glass {
     background: rgba(243, 239, 230, 0.78);
@@ -38,10 +54,12 @@
   }
 }
 
+/* 页面级细节（不在任何 @layer 里，直接写成普通 CSS）：html 的 scroll-behavior: smooth 让锚点跳转（例如首页搜索后跳到 #hotels-section）平滑滚动而不是瞬间跳过去。 */
 html {
   scroll-behavior: smooth;
 }
 
+/* 滚动条美化：只对基于 WebKit 的浏览器（Chrome、Edge、Safari）生效；宽度 8px，轨道用米白色 #F3EFE6，滑块用古铜色 #806645 并做 4px 圆角，悬停时加深为 #665033。Firefox 会使用系统默认滚动条，这是如实存在的浏览器差异。 */
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -59,16 +77,20 @@ html {
   background: #665033;
 }
 
+/* 下面是一组关键帧动画和对应的动画类，命名都以 lux 开头（项目品牌前缀）。关键帧只定义“从什么状态变到什么状态”，真正触发要由某个类里的 animation 属性引用。 */
+/* luxIn：从透明且下移 14px 淡入到正常位置，配合 .lux-enter（0.5 秒）。 */
 @keyframes luxIn {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* luxSlideIn：从右侧 90px 处滑入，配合 .lux-toast（0.25 秒）；app.js 创建 toast 提示条时给它加 lux-toast 类，所以提示从右上角滑出。 */
 @keyframes luxSlideIn {
   from { opacity: 0; transform: translateX(90px); }
   to { opacity: 1; transform: translateX(0); }
 }
 
+/* luxShake：左右各抖动 10px 两次，配合 .lux-shake（0.4 秒）；登录页和注册页的错误提示框用它，出错时晃一下更醒目。 */
 @keyframes luxShake {
   0%, 100% { transform: translateX(0); }
   20% { transform: translateX(-10px); }
@@ -77,15 +99,19 @@ html {
   80% { transform: translateX(10px); }
 }
 
+/* luxPulse：透明度在 1 和 0.5 之间来回变化，配合 .lux-pulse（1.6 秒循环）；顾客控制台头像上传中的标签用它表示“正在处理”。 */
 @keyframes luxPulse {
   0%, 100% { opacity: 1; }
   50% { opacity: .5; }
 }
 
+/* 动画类与关键帧的对应关系：animation 简写依次是动画名、时长、缓动函数、填充模式；both 表示动画前后都保留首尾帧，延迟期间保持起始状态、播放完保持结束状态，不会闪一下。 */
+/* 这四行依次是 .lux-enter（luxIn）、.lux-toast（luxSlideIn）、.lux-shake（luxShake）、.lux-pulse（luxPulse）；其中 .lux-enter 目前页面里没有引用，属于通用入场类，保留备用。 */
 .lux-enter { animation: luxIn .5s ease both; }
 .lux-toast { animation: luxSlideIn .25s ease both; }
 .lux-shake { animation: luxShake .4s ease both; }
 .lux-pulse { animation: luxPulse 1.6s ease-in-out infinite; }
+/* 首屏大图缓慢放大：.lux-hero-img 使用 luxHero 关键帧，9 秒内从 1.0 倍缓慢放大到 1.05 倍，做出镜头轻推的效果；关键帧定义在下一行，CSS 允许先引用后定义。当前 JSP 页面里没有检索到使用 .lux-hero-img 的标记，属于预留动效类。 */
 .lux-hero-img { animation: luxHero 9s ease-out both; }
 @keyframes luxHero {
   from { transform: scale(1.0); }
@@ -93,6 +119,8 @@ html {
 }
 
 /* 与设计稿一致的动效：首屏元素渐次入场、卡片浮现、弹窗缩放、向导步骤切换。 */
+/* 首屏入场动效：luxRise 用 CSS 变量 --lux-y 控制起始下移距离（默认 20px），下面 .lux-hero-badge、.lux-hero-title、.lux-hero-sub、.lux-hero-form 分别设置 15px、20px、20px、30px 和 0、0.15s、0.3s、0.45s 的延迟，让徽章、标题、副标题、搜索表单依次浮现。 */
+/* 动画简写最后两个值依次是延迟和填充模式，both 让元素在延迟期间保持透明、播放完保持最终位置。 */
 @keyframes luxRise {
   from { opacity: 0; transform: translateY(var(--lux-y, 20px)); }
   to { opacity: 1; transform: translateY(0); }
@@ -103,6 +131,8 @@ html {
 .lux-hero-sub { --lux-y: 20px; animation: luxRise .8s ease .3s both; }
 .lux-hero-form { --lux-y: 30px; animation: luxRise .8s ease .45s both; }
 
+/* 卡片浮现动画：从透明下移 30px 到原位，时长 0.5 秒；下面两条规则组合使用，html.lux-motion 限定只有启用动效脚本时才隐藏元素，.lux-in 由 JS 添加后开始播放，--lux-delay 控制同屏多张卡片的错峰延迟。 */
+/* 渐进增强设计：app.js 在 html 上加了 lux-motion 类，隐藏规则才生效；如果浏览器禁用 JS，没有这个类，卡片直接可见，不会白屏。home.jsp 给每张卡片写 style='--lux-delay: 序号乘 100ms'，app.js 用 IntersectionObserver 在卡片进入视口时加 lux-in 类。 */
 @keyframes luxCardIn {
   from { opacity: 0; transform: translateY(30px); }
   to { opacity: 1; transform: translateY(0); }
@@ -114,6 +144,7 @@ html.lux-motion .lux-reveal.lux-in {
   animation-delay: var(--lux-delay, 0ms);
 }
 
+/* 缩放入场：luxScaleIn 从 0.95 倍放大到 1 倍并淡入；.lux-scale-in 用于登录、注册卡片的入场（0.3 秒），.lux-modal 用于控制台弹窗（0.2 秒），弹窗出现时轻微放大比直接跳出更自然。 */
 @keyframes luxScaleIn {
   from { opacity: 0; transform: scale(.95); }
   to { opacity: 1; transform: scale(1); }
@@ -122,6 +153,7 @@ html.lux-motion .lux-reveal.lux-in {
 .lux-scale-in { animation: luxScaleIn .3s ease both; }
 .lux-modal { animation: luxScaleIn .2s ease both; }
 
+/* 预订向导步骤切换：luxStepNext 从右侧 20px 滑入，luxStepPrev 从左侧 20px 滑入；booking-wizard.js 在切换到下一步或上一步时给步骤面板加对应类（先移除再加并强制重排，保证动画能重复播放）。 */
 @keyframes luxStepNext {
   from { opacity: 0; transform: translateX(20px); }
   to { opacity: 1; transform: translateX(0); }
@@ -135,6 +167,7 @@ html.lux-motion .lux-reveal.lux-in {
 .lux-step-next { animation: luxStepNext .3s ease both; }
 .lux-step-prev { animation: luxStepPrev .3s ease both; }
 
+/* 页签内容切换：luxFadeIn 只做透明度从 0 到 1 的淡入（0.25 秒），用于顾客、员工、管理员控制台切换页签面板时加 lux-fade-in 类。 */
 @keyframes luxFadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -142,6 +175,7 @@ html.lux-motion .lux-reveal.lux-in {
 
 .lux-fade-in { animation: luxFadeIn .25s ease both; }
 
+/* 下拉菜单出现：luxDropdown 从下方 10px 处淡入，配合 .lux-dropdown（0.2 秒）；app.js 打开通知铃铛下拉框时使用，关闭时移除该类，下次打开重新播放。 */
 @keyframes luxDropdown {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
@@ -149,6 +183,7 @@ html.lux-motion .lux-reveal.lux-in {
 
 .lux-dropdown { animation: luxDropdown .2s ease both; }
 
+/* 无障碍适配：如果用户操作系统里开启了“减少动态效果”（例如前庭功能敏感），媒体查询命中，下面把所有动画和过渡时长压到 0.001ms、延迟清零、滚动改回瞬间定位，并强制把 .lux-reveal 恢复成可见且不位移，保证内容一定看得到。!important 用来覆盖行内设置的 --lux-delay 和普通规则优先级。 */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .001ms !important;
