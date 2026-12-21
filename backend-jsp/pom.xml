@@ -1,9 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- 【文件导读】pom.xml 是 JSP 主站的 Maven 项目描述文件（Project Object Model），Maven 靠它下载依赖、编译 Java、打包成可部署的 WAR。 -->
+<!-- 什么时候用它：本地执行 mvn package（README 的命令会加 -Dmaven.repo.local 指向项目内的 .m2）或 Docker 构建阶段执行 mvn clean package 时读取；最终产物是 target/ROOT.war，复制到 Tomcat 的 webapps/ROOT.war 即可运行。 -->
+<!-- 坐标：groupId、artifactId、version 是 Maven 的“三坐标”，唯一标识这个构件；packaging 为 war 表示打成 Web 应用归档，里面包含 WEB-INF/classes 字节码、WEB-INF/lib 依赖 jar、JSP 页面和静态资源。 -->
+<!-- 依赖分三类：Tomcat 已提供的（servlet、jsp，scope 为 provided，不打进包）、运行必需的（HikariCP、MySQL 驱动、Jackson、JJWT、JBCrypt、SLF4J 与 Logback、JSTL）、只在测试用的（JUnit，scope 为 test）。 -->
+<!-- 构建配置：finalName 设为 ROOT，让 WAR 部署在根路径（访问 /home、/api/... 而不是带一长串项目名）；compiler 插件指定 Java 21；war 插件放宽对 web.xml 的要求；surefire 插件负责跑 JUnit 5 单元测试。 -->
+<!-- 与对照版本的区别：backend/ 的 Spring Boot 版是 jar 包内嵌 Tomcat，pom 里是 spring-boot-starter 系列；本版不依赖 Spring，只靠 Jakarta Servlet API，由外部 Tomcat 10.1 提供容器。 -->
+<!-- 版本统一：properties 里的 xxx.version 用 ${xxx.version} 引用，升级版本只改一处；但 JSTL 实现包写死了 3.0.1，没有用属性，升级时两处都要看。 -->
+<!-- 常见错误：Tomcat 10 用的是 jakarta.* 包名，如果把 servlet-api 换成 javax.servlet 旧坐标，编译出来的类在 Tomcat 10 里会报 NoClassDefFoundError；把 provided 依赖的 scope 去掉，会把 servlet-api 打进 WEB-INF/lib，与容器自带类冲突。 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
+    <!-- 三坐标与项目信息：groupId 是组织标识（反向域名），artifactId 是项目名，version 0.0.1-SNAPSHOT 表示开发快照版；packaging 写 war 是因为这是要部署到 Tomcat 的 Web 项目，不是普通 jar。 -->
+    <!-- name 和 description 只用于生成文档和显示；description 说明这是用 JSP + JavaBean + Servlet + JDBC 重写的酒店后端。 -->
     <groupId>com.luxury.hotel</groupId>
     <artifactId>resort-management-jsp</artifactId>
     <version>0.0.1-SNAPSHOT</version>
@@ -11,10 +21,14 @@
     <name>resort-management-jsp</name>
     <description>Luxury Hotel backend rewritten with JSP + JavaBean + Servlet + JDBC</description>
 
+    <!-- properties 区集中声明版本号和编译参数，下面用 ${名称} 引用；maven.compiler.release 为 21 表示按 Java 21 的 API 和字节码版本编译（release 比 source/target 更严格，会同时限制只能使用 Java 21 的 API）。 -->
+    <!-- project.build.sourceEncoding 为 UTF-8，保证源码里的中文注释和文案编译不乱码。 -->
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>21</maven.compiler.release>
 
+        <!-- 下面一组版本号各自对应一个依赖：servlet 6.0.0 对应 Tomcat 10.1 的 Jakarta Servlet 6.0；jsp 3.1.1 对应 JSP 3.1；jstl 3.0.0 是 JSTL API；jjwt 0.12.5 是 JWT 库；jackson 2.17.2 处理 JSON；hikari 5.1.0 是连接池；mysql 8.4.0 是 MySQL 驱动；slf4j 2.0.13 与 logback 1.5.6 负责日志；junit 5.10.2 用于单元测试。 -->
+        <!-- 注意：JSTL 实现包在下面写死了 3.0.1，和这里的 jstl.version 3.0.0（API 版本）不是同一个坐标，属于正常现象。 -->
         <servlet.version>6.0.0</servlet.version>
         <jsp.version>3.1.1</jsp.version>
         <jstl.version>3.0.0</jstl.version>
@@ -27,14 +41,18 @@
         <junit.version>5.10.2</junit.version>
     </properties>
 
+    <!-- 依赖区：每个 dependency 由 groupId、artifactId、version 定位一个 jar，Maven 会自动把它的传递依赖一起下载到 .m2；scope 决定它在哪些阶段可用、是否打进 WAR。 -->
     <dependencies>
         <!-- Servlet / JSP API 由 Tomcat 提供，打包时不放入 WAR -->
+        <!-- Servlet API（jakarta.servlet-api 6.0.0）：代码里 import 的 HttpServlet、HttpServletRequest、Filter 等都来自它；scope 为 provided 表示编译时用、运行时由 Tomcat 自己提供，不打进 WAR。 -->
+        <!-- 为什么不打包：容器里已经有一份实现，WAR 里再放一份会导致类加载冲突和版本不一致。 -->
         <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
             <version>${servlet.version}</version>
             <scope>provided</scope>
         </dependency>
+        <!-- JSP API（jakarta.servlet.jsp-api 3.1.1）：JSP 编译和运行需要的接口，同样由 Tomcat 提供，scope 为 provided；JSP 页面由 Tomcat 的 Jasper 编译成 Servlet，不依赖应用打包它。 -->
         <dependency>
             <groupId>jakarta.servlet.jsp</groupId>
             <artifactId>jakarta.servlet.jsp-api</artifactId>
@@ -43,6 +61,8 @@
         </dependency>
 
         <!-- JSTL（Tomcat 不自带，需要显式打包） -->
+        <!-- JSTL：JSP 标准标签库，页面里的 c:if、c:forEach、c:choose、fmt、fn 等标签和函数都靠它；Tomcat 不自带 JSTL，所以必须打进 WAR。 -->
+        <!-- jakarta.servlet.jsp.jstl-api 是标签 API，下面 org.glassfish.web 的 jakarta.servlet.jsp.jstl 是实现；只放 API 会在运行时找不到标签实现，JSP 编译报错。 -->
         <dependency>
             <groupId>jakarta.servlet.jsp.jstl</groupId>
             <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
@@ -55,11 +75,13 @@
         </dependency>
 
         <!-- JDBC 连接池与 MySQL 驱动 -->
+        <!-- 连接池：HikariCP 5.1.0，DataSourceListener 启动时用它创建全局唯一的 HikariDataSource 并放进 ServletContext 的 dataSource 属性；少了它编译就失败。 -->
         <dependency>
             <groupId>com.zaxxer</groupId>
             <artifactId>HikariCP</artifactId>
             <version>${hikari.version}</version>
         </dependency>
+        <!-- MySQL 驱动（mysql-connector-j 8.4.0）：scope 为 runtime，因为代码里只用字符串 com.mysql.cj.jdbc.Driver 指定驱动类名，编译时不需要直接引用它的类；打包时会进入 WEB-INF/lib，运行时由 DriverManager 加载。少了它，启动建连接池时报找不到驱动类。 -->
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
@@ -68,6 +90,7 @@
         </dependency>
 
         <!-- JSON 序列化 -->
+        <!-- JSON 序列化：jackson-databind 负责把 Java 对象转成 JSON、把请求体 JSON 转成 DTO（JsonUtil.MAPPER 和 BaseApiServlet 的 readJson、writeJson 都用它）；jackson-datatype-jsr310 是扩展模块，用来正确处理 LocalDate、LocalDateTime 等时间类型。 -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
@@ -80,6 +103,8 @@
         </dependency>
 
         <!-- JWT 令牌 -->
+        <!-- JWT 令牌：jjwt-api 是编译期接口，jjwt-impl 是实现，jjwt-jackson 负责把令牌载荷序列化成 JSON；后两个 scope 为 runtime，运行时由 JJWT 通过服务加载机制找到。 -->
+        <!-- 用途：AuthServlet 登录和刷新时签发令牌，ViewServlet 登录时也签发同一对令牌，JwtAuthFilter 每个 /api/* 请求校验令牌；少了 impl 或 jackson，运行时签发或解析会直接报错。 -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-api</artifactId>
@@ -99,6 +124,8 @@
         </dependency>
 
         <!-- 密码哈希（兼容已有的 BCrypt 密文） -->
+        <!-- 密码哈希：org.mindrot:jbcrypt 0.4 提供 BCrypt.hashpw 与 BCrypt.checkpw，注册时把密码加盐哈希后存 users 表，登录时用 checkpw 比对。 -->
+        <!-- 为什么要兼容：数据库里的演示账号密文和旧 Spring 版用的是同一种 BCrypt 格式，换库也能继续登录，所以没有换成 Spring Security 的 BCryptPasswordEncoder。 -->
         <dependency>
             <groupId>org.mindrot</groupId>
             <artifactId>jbcrypt</artifactId>
@@ -106,6 +133,8 @@
         </dependency>
 
         <!-- 日志 -->
+        <!-- 日志：slf4j-api 是日志门面（代码里 LoggerFactory.getLogger 和 log.info 来自它），logback-classic 是具体实现；运行时 Logback 自动读取 src/main/resources/logback.xml 决定输出位置和级别。 -->
+        <!-- 如果只有 slf4j-api 没有 logback-classic：启动时控制台会提示没有找到日志实现，所有日志都被丢弃，排查问题会很困难。 -->
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
@@ -118,6 +147,8 @@
         </dependency>
 
         <!-- 单元测试 -->
+        <!-- 单元测试：junit-jupiter 5.10.2 只在 src/test/java 下的测试类编译和运行阶段使用，scope 为 test，不会打进 WAR；目前有 DashboardChartsTest 和 BookingRulesTest 两个测试类。 -->
+        <!-- 构建时加 -DskipTests 会跳过运行测试，但仍会编译测试代码；加 -Dmaven.test.skip=true 才会连编译一起跳过。 -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -126,9 +157,12 @@
         </dependency>
     </dependencies>
 
+    <!-- 构建配置：finalName 为 ROOT，决定打出来的文件名是 target/ROOT.war；复制到 Tomcat 的 webapps 目录后，应用部署在根上下文（访问 http://主机:端口/home，而不是 /ROOT/home 或项目名）。 -->
+    <!-- plugins 里的三个插件分别负责编译、打 WAR 和运行测试，都锁定了版本号，保证不同机器上构建结果一致。 -->
     <build>
         <finalName>ROOT</finalName>
         <plugins>
+            <!-- maven-compiler-plugin 3.13.0：指定编译 Java 源码的版本，release 为 21，与 properties 里的 maven.compiler.release 一致；如果本机 JDK 低于 21 会直接编译失败，需要按 README 使用 Java 21。 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -137,6 +171,8 @@
                     <release>21</release>
                 </configuration>
             </plugin>
+            <!-- maven-war-plugin 3.4.0：负责把 classes、依赖 jar、webapp 页面和静态资源打成 WAR；failOnMissingWebXml 设为 false 表示即使没有 web.xml 也允许打包（本项目实际有 web.xml，这里是为了兼容注解式配置的写法）。 -->
+            <!-- 打包时会把 provided 依赖排除在 WEB-INF/lib 之外，所以 WAR 里不会有 servlet-api 和 jsp-api。 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-war-plugin</artifactId>
@@ -145,6 +181,8 @@
                     <failOnMissingWebXml>false</failOnMissingWebXml>
                 </configuration>
             </plugin>
+            <!-- maven-surefire-plugin 3.2.5：运行 JUnit 5 测试用例；README 和 Dockerfile 里加了 -DskipTests，所以打包时只编译不运行测试。 -->
+            <!-- 如果去掉 -DskipTests，会执行 DashboardChartsTest 和 BookingRulesTest，它们不连数据库，只验证图表刻度和预订规则的纯计算。 -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>

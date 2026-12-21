@@ -1,9 +1,15 @@
+<%-- 【文件导读】head.jspf 是每个主站页面的“头部公共片段”，被 login / register / about / contact / home 等页面通过 <%@ include file="includes/head.jspf" %> 静态包含，位置紧跟在 taglibs.jspf 之后。 --%>
+<%-- 它负责三件事：① 输出 <!DOCTYPE html>、<html>、<head>，并以 </head> 和 <body ...> 结束，页面后续内容直接接在 body 里；② 引入字体、样式表 app.css、图标符号表 icons.svg 和脚本 app.js；③ 把服务端准备好的语言文案、数据词典和登录用户信息交给浏览器脚本。 --%>
+<%-- 依赖的 request 属性：htmlLang（zh-CN 或 en）、pageTitle（浏览器标签标题）、msg（Messages 文案工具）、ctx（上下文路径）、lang（zh / en）、viewUser（当前登录用户，未登录为 null）。它们全部由 ViewServlet.prepare() 在转发前放入 request，页面自己不需要重复准备。 --%>
+<%-- 静态包含的特点：本片段不输出 </body></html>，它们由各个页面在包含 footer.jspf 之后补上；所以打开任何一个完整页面看源码时，head 的开标签和页尾的闭标签是配对的。 --%>
 <!DOCTYPE html>
+<%-- <html lang="..."> 告诉浏览器和读屏软件页面语言：ViewServlet.prepare() 把 htmlLang 设为 zh-CN 或 en，和当前语言同步，便于字体选择、翻译提示和无障碍朗读。 --%>
 <html lang="${htmlLang}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="${msg.t('brand.sub')}" />
+  <%-- 浏览器标签页标题：pageTitle 由各页面方法设置（如“登录 | 澜庭酒店”）。这里用 c:out 而不是直接 ${pageTitle}，是因为 c:out 会把 < > & 转义，防止标题里混入特殊字符破坏 title 标签。 --%>
   <title><c:out value="${pageTitle}" /></title>
   <link rel="icon" type="image/png" href="${ctx}/brand/favicon.png" />
   <link rel="apple-touch-icon" href="${ctx}/brand/app-icon.png" />
@@ -11,14 +17,24 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="${ctx}/assets/app.css" />
+  <%-- 这两行内联脚本把服务端词典“交给”浏览器：${msg.jsonAll()} 调用 Messages.jsonAll()，把当前语言的全部界面文案序列化成 JSON 赋给 window.LUX_I18N；${msg.jsonData()} 调用 jsonData()，中文界面输出数据翻译表（如 AVAILABLE 对应“可预订”），英文界面输出空对象 {}，赋给 window.LUX_DATA。 --%>
+  <%-- app.js 在开头读取这两个全局变量：LUX.t(key) 用它翻译提示文案，LUX.data(value) 用它翻译数据库里的英文枚举；这样服务端 JSP 和前端脚本用的是同一份词典，中英文表现一致。 --%>
+  <%-- Messages.json() 序列化时会把 < > & 转成 Unicode 转义，避免文案里出现 </script> 提前结束脚本块；这里直接输出 JSON 而不用引号包裹，是因为整个对象字面量本身就是合法的 JS 表达式。 --%>
   <script>
     window.LUX_I18N = ${msg.jsonAll()};
     window.LUX_DATA = ${msg.jsonData()};
   </script>
 </head>
+<%-- <body> 上挂着两类东西：class 是 Tailwind 风格的布局与主题类名（luxury 背景色、最小高度满屏、纵向 flex 布局、字体等）；下面一排 data-* 属性则是给 app.js 读的“服务端到浏览器交接单”。 --%>
+<%-- app.js 开头用 document.body.dataset.context 和 dataset.lang 取到上下文路径与语言，拼接口地址 ${ctx}/api/... 时要用；data-context 的值就是 ${ctx}。 --%>
 <body class="bg-luxury-bg text-luxury-text antialiased min-h-screen flex flex-col font-sans transition-colors duration-300"
+      <%-- data-context：应用上下文路径，app.js 里的 LUX.ctx 从这里来，LUX.api() 会把请求地址拼成 ctx + /api + path，保证部署在子路径下也能调通接口。 --%>
       data-context="${ctx}"
+      <%-- data-lang：当前语言 zh 或 en，app.js 用它判断是否要做中文翻译、金额和日期按哪种地区格式显示。 --%>
       data-lang="${lang}"
+      <%-- 从 data-user-id 到 data-refresh-token 这 9 个属性是登录用户的快照：EL 的三元运算符 ${viewUser != null ? ... : ''} 表示未登录时输出空串；文本字段再用 fn:escapeXml 转义，防止姓名里的引号截断属性。 --%>
+      <%-- app.js 加载时会检查 data-access-token 和 data-user-id：两者都有就把 userId、email、role 和 JWT 写进 localStorage 的 user 键，供后续调用 /api/* 接口时加 Authorization: Bearer 头；如果 data-user-id 为空，则清掉 localStorage 里残留的用户，保证“页面显示的状态”和“脚本手里的身份”一致。 --%>
+      <%-- 为什么要传到页面：服务端会话（Session）管页面路由和导航栏，REST 接口则靠 JWT 鉴权；把 Session 里 ViewUser 携带的令牌通过 data 属性交给浏览器脚本，两套鉴权才能共存。 --%>
       data-user-id="${viewUser != null ? viewUser.userId : ''}"
       data-role="${viewUser != null ? viewUser.role : ''}"
       data-email="${viewUser != null ? fn:escapeXml(viewUser.email) : ''}"
@@ -28,5 +44,8 @@
       data-profile-image="${viewUser != null ? fn:escapeXml(viewUser.profileImage) : ''}"
       data-access-token="${viewUser != null ? viewUser.accessToken : ''}"
       data-refresh-token="${viewUser != null ? viewUser.refreshToken : ''}">
+<%-- 静态包含 SVG 图标库：icons.svg 里是一组 <symbol id="i-..."> 图标定义，被拼进 body 开头后，页面各处就能用 <svg><use href="#i-user"/></svg> 引用同一个图标，不用每个图标都写一遍路径。注意这里的路径以 / 开头，是相对 Web 应用根目录的绝对路径。 --%>
 <%@ include file="/assets/icons.svg" %>
+<%-- 加载全站公共脚本 app.js：它定义 window.LUX 工具对象（翻译、转义、金额日期格式化、调用 REST 接口、toast 提示、按钮忙碌态），绑定移动端菜单、通知下拉、语言切换、密码显示切换、页脚订阅等事件，并在 DOMContentLoaded 后恢复语言切换前的页面现场。 --%>
+<%-- 脚本放在 body 开头同步执行：此时 body 元素已经存在，app.js 能立刻读到上面的 data-* 属性；而它对页面元素的绑定都放在 DOMContentLoaded 回调里，所以不会因为后面的 HTML 还没解析而找不到元素。 --%>
 <script src="${ctx}/assets/app.js"></script>

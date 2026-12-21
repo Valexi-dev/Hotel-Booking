@@ -1,5 +1,12 @@
+<%-- 【文件导读】navbar.jspf 是主站顶部导航栏片段，被各页面在 head.jspf 之后静态包含；它输出 <nav> 导航条和移动端折叠菜单，并在最后打开 <main class="flex-grow">，页面主体内容放在里面，由 footer.jspf 的 </main> 闭合。 --%>
+<%-- 它读取的 request 属性（都由 ViewServlet.prepare() 放入）：ctx（拼链接）、msg（取文案）、lang（语言切换按钮）、viewUser（登录用户，null 表示未登录）、notifications（通知列表）、unreadCount（未读数）。 --%>
+<%-- 登录态怎么判断：EL 表达式 ${viewUser != null} 放在 c:choose 的 c:when 里。未登录时右侧显示“登录”和“立即预订”两个按钮；登录后显示通知铃铛、带姓名的“控制台”按钮和退出图标。 --%>
+<%-- 角色菜单去哪：控制台链接是 ${ctx}${viewUser.dashboardPath}，ViewUser.getDashboardPath() 按角色返回 /admin（管理员）、/staff（前台员工）或 /dashboard（顾客），所以同一个导航栏对三种角色指向不同页面；真正的权限检查在各页面的 ViewServlet 方法里。 --%>
+<%-- 用户看到：左侧品牌标志和“澜庭酒店”，中间“首页 / 关于我们 / 联系我们”，右侧根据登录态变化的按钮、语言切换按钮（显示 EN 或 中文）和手机端汉堡菜单图标。 --%>
+<%-- 浏览器端配合：通知铃铛、下拉框、移动端菜单、语言按钮都靠 data-* 属性交给 app.js 绑定点击事件，服务端只负责渲染初始 HTML。 --%>
 <nav class="sticky top-0 z-50 w-full glass shadow-sm">
   <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+    <%-- 品牌链接指向 ${ctx}/home：点击后是浏览器发起新的 GET /home，由 ViewServlet.home() 重新查酒店列表并转发 home.jsp，不是页面内跳转。 --%>
     <a href="${ctx}/home" class="flex items-center gap-2 group">
       <img src="${ctx}/brand/logo-mark.webp" alt="" aria-hidden="true" class="w-8 h-8 object-contain transition-transform duration-300 group-hover:scale-105" />
       <div>
@@ -14,15 +21,20 @@
         <a href="${ctx}/about" class="text-sm font-semibold hover:text-primary transition">${msg.t('nav.about')}</a>
         <a href="${ctx}/contact" class="text-sm font-semibold hover:text-primary transition">${msg.t('nav.contact')}</a>
 
+        <%-- JSTL 的 c:choose / c:when / c:otherwise 相当于 Java 的 if / else if / else，同一时间只会输出其中一个分支。这里以 ${viewUser != null} 作为条件：viewUser 是 ViewServlet.prepare() 放进 request 的登录用户对象，未登录时是 null。 --%>
         <c:choose>
           <c:when test="${viewUser != null}">
             <div class="flex items-center gap-5">
               <div class="relative">
+                <%-- 通知铃铛按钮：data-notif-toggle 让 app.js 在点击时切换下面 #notif-dropdown 的 hidden 类，实现下拉框展开和收起；aria-label、aria-expanded 是给读屏软件的无障碍属性。 --%>
+                <%-- 铃铛右上角的数字来自 ${unreadCount}，由 ViewServlet.prepare() 统计当前用户未读通知数；当它为 0 时，三元表达式 ${unreadCount > 0 ? '' : 'hidden'} 会输出 hidden 类把红点藏起来。 --%>
                 <button type="button" data-notif-toggle class="relative p-2 text-gray-600 hover:text-primary transition" aria-label="${msg.t('nav.notifications')}" aria-expanded="false">
                   <svg class="icon w-5 h-5"><use href="#i-bell"/></svg>
                   <span data-notif-badge class="absolute top-1 right-1 w-4 h-4 bg-secondary text-white text-[9px] font-bold flex items-center justify-center rounded-full ${unreadCount > 0 ? '' : 'hidden'}">${unreadCount}</span>
                 </button>
 
+                <%-- 通知下拉框：初始带 hidden 类不可见，点铃铛后由 app.js 去掉；点击页面其他位置时，app.js 的 document 级监听会把它重新隐藏。 --%>
+                <%-- 头部“全部已读”按钮带 data-notif-clear 和 data-notif-mark-all，app.js 收到点击后调用 POST /api/notifications/user/{userId}/read-all，成功后重新拉取列表并弹提示；未读数大于 0 才显示它，否则显示“0 条新消息”。 --%>
                 <div id="notif-dropdown" class="hidden absolute right-0 mt-3 w-80 bg-white border border-gray-100 rounded-xl shadow-xl overflow-hidden z-[100]">
                   <div class="p-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
                     <span class="font-serif font-bold text-gray-800">${msg.t('nav.notifications')}</span>
@@ -30,15 +42,21 @@
                     <span data-notif-zero class="${unreadCount > 0 ? 'hidden' : ''} text-xs text-gray-400 font-semibold">${msg.t('nav.noNewCount')}</span>
                   </div>
                   <div class="max-h-60 overflow-y-auto" data-notif-list>
+                    <%-- 这段是服务端渲染的通知列表：先用 c:set 定义变量 freshCount 并初始化为 0，用来统计本次循环里“未读”的通知条数。c:set 默认把变量放在 page 作用域，只在本次页面渲染中有效。 --%>
                     <c:set var="freshCount" value="0" />
+                    <%-- c:forEach 相当于 Java 的 for 循环：依次取出 notifications（ViewServlet 从 notifications 表按 user_id 查出的列表，元素是 NotificationDTO），每次循环把当前元素命名为变量 n。 --%>
                     <c:forEach var="n" items="${notifications}">
+                      <%-- 只显示未读通知：n.readStatus 是 NotificationDTO 的布尔属性（对应 notifications.read_status 列），EL 的 not 取反；已读的通知不渲染到下拉框里。 --%>
                       <c:if test="${not n.readStatus}">
+                        <%-- 每遇到一条未读通知就把 freshCount 加 1；循环结束后用 ${freshCount == 0} 判断是否一条都没有，是的话显示“没有新消息”的空状态提示。 --%>
                         <c:set var="freshCount" value="${freshCount + 1}" />
                         <div class="p-4 border-b border-gray-50 text-xs flex justify-between items-center gap-3 hover:bg-luxury-bg transition bg-primary/5 font-semibold">
                           <div class="flex-1">
+                            <%-- 通知标题和正文存的是英文固定句子（如 Booking Confirmed），这里交给 Messages.notificationTitle() 和 notificationMessage() 翻译：中文界面下标题查数据词典、正文用正则匹配模板翻译，英文界面原样返回。用 c:out 输出是为了转义其中的特殊字符。 --%>
                             <div class="text-gray-800 font-bold mb-0.5"><c:out value="${msg.notificationTitle(n.title)}" /></div>
                             <div class="text-gray-500 font-normal"><c:out value="${msg.notificationMessage(n.message)}" /></div>
                           </div>
+                          <%-- 每条通知右侧的对勾按钮带 data-notif-id="通知主键"，app.js 监听点击后调用 PATCH /api/notifications/{id}/read 标记已读，再重新拉取列表刷新红点和下拉内容；接口失败会弹出错误提示。 --%>
                           <button type="button" data-notif-id="${n.notificationId}" class="p-1.5 hover:bg-primary/10 text-primary hover:text-primary-dark rounded-full transition shrink-0" title="${msg.t('nav.markAsRead')}">
                             <svg class="icon w-4 h-4"><use href="#i-check"/></svg>
                           </button>
@@ -52,16 +70,21 @@
                 </div>
               </div>
 
+              <%-- “控制台”按钮：${viewUser.dashboardPath} 调用 ViewUser.getDashboardPath()，管理员是 /admin、员工是 /staff、顾客是 /dashboard；括号里的姓名用 ${msg.name(...)} 拼接，中文按“姓 名”、英文按“名 姓”。 --%>
+              <%-- 这个按钮只是入口，真正的权限检查在各目标页面的 ViewServlet 方法里：未登录跳登录页，角色不符重定向回 /home。 --%>
               <a href="${ctx}${viewUser.dashboardPath}" class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-full text-xs font-bold hover:bg-primary-dark transition">
                 <svg class="icon w-4 h-4"><use href="#i-user"/></svg>
                 <span>${msg.t('nav.dashboard')} (<c:out value="${msg.name(viewUser.firstName, viewUser.lastName)}" />)</span>
               </a>
 
+              <%-- 退出按钮指向 ${ctx}/logout，由 ViewServlet.logout() 处理：销毁 HttpSession 后重定向回 /home。app.js 还在这条链接被点击时立即清掉 localStorage 里的 user 和 JWT，页面重新渲染为未登录后，head.jspf 的空 data-user-id 会再清一次作为兜底。 --%>
+              <%-- 如实说明：服务端销毁的是会话，已经签发出去的 JWT 在过期前本身仍然有效（REST 层无状态），退出清除的是浏览器本地保存的令牌和服务端会话。 --%>
               <a href="${ctx}/logout" class="text-gray-600 hover:text-red-500 transition p-2" title="${msg.t('nav.logout')}">
                 <svg class="icon w-5 h-5"><use href="#i-log-out"/></svg>
               </a>
             </div>
           </c:when>
+          <%-- 未登录分支：显示“登录”链接（GET /login）和“立即预订”按钮。这个按钮文案是 nav.bookNow，但链接指向 /register 注册页——因为预订必须先有账号，这里先引导注册；真正的下单入口在酒店详情页。 --%>
           <c:otherwise>
             <div class="flex items-center gap-4">
               <a href="${ctx}/login" class="text-sm font-semibold text-gray-700 hover:text-primary transition">${msg.t('nav.signIn')}</a>
@@ -72,11 +95,15 @@
       </div>
 
       <!-- 国际化切换：把当前语言取反后作为 ?lang= 参数整页跳转，跳转前由 app.js 保存并还原页面现场 -->
+      <%-- 语言切换按钮：data-lang-toggle 的值是“取反后的语言”——当前 zh 就写 en，当前 en 就写 zh，由 EL 三元表达式计算；按钮上显示的是目标语言的写法（当前中文界面显示 EN，英文界面显示 中文）。 --%>
+      <%-- 点击后由 app.js 处理：先 saveLanguageSnapshot() 把当前滚动位置、表单已填内容、激活的页签存进 sessionStorage，然后给当前地址加上 ?lang=xx 整页跳转；新请求到达 ViewServlet 后，resolveLang() 读取该参数并写进 Session 和有效期一年的 lux_lang Cookie，后续页面都保持新语言。 --%>
+      <%-- 切换语言是“重新请求当前页 + 服务端按新语言重新渲染”，不是前端替换文字；这也解释了为什么需要保存和恢复表单现场。 --%>
       <button type="button" data-lang-toggle="${lang eq 'zh' ? 'en' : 'zh'}" class="flex items-center gap-1.5 px-3 py-2 border border-gray-200 rounded-full text-xs font-bold text-gray-600 hover:text-primary hover:border-primary/30 hover:bg-primary/5 transition" title="${msg.t('nav.langSwitch')}" aria-label="${msg.t('nav.langSwitch')}">
         <svg class="icon w-4 h-4"><use href="#i-globe"/></svg>
         <span>${lang eq 'zh' ? 'EN' : msg.t('nav.langButton')}</span>
       </button>
 
+      <%-- 手机端汉堡菜单按钮：md:hidden 表示在中等以上屏幕隐藏。data-mobile-toggle 让 app.js 在点击时展开或收起 #mobile-menu，并切换里面的“打开/关闭”两个图标和 aria-expanded。 --%>
       <button type="button" data-mobile-toggle class="md:hidden p-2 text-gray-700" aria-label="Menu" aria-expanded="false">
         <svg data-icon-open class="icon w-6 h-6"><use href="#i-menu"/></svg>
         <svg data-icon-close class="icon w-6 h-6 hidden"><use href="#i-x"/></svg>
@@ -84,6 +111,8 @@
     </div>
   </div>
 
+  <%-- 移动端折叠菜单：默认 hidden；里面重复了一遍桌面端的首页、关于、联系链接，并用同样的 c:choose 区分登录态——已登录显示“控制台”和“退出登录”，未登录显示“登录”和“立即注册”。 --%>
+  <%-- 为什么要两份菜单：桌面端用 hidden md:flex 控制显示，移动端用 md:hidden 控制显示，靠 CSS 断点切换；两份内容在服务端各自渲染一次，不依赖 JS 也能看到正确的登录状态。 --%>
   <div id="mobile-menu" data-mobile-panel class="hidden md:hidden overflow-hidden max-h-0 opacity-0 transition-all duration-300 ease-out border-t border-gray-100 bg-white">
     <div class="px-6 py-4 flex flex-col gap-4">
       <a href="${ctx}/home" class="text-sm font-semibold hover:text-primary">${msg.t('nav.home')}</a>
@@ -102,4 +131,5 @@
     </div>
   </div>
 </nav>
+<%-- 这一行打开页面主体容器 <main>，flex-grow 让主体撑满剩余高度，使页脚始终在页面底部；它没有在这里闭合，要等页面末尾包含 footer.jspf 时才输出 </main>。这也是导航栏和页脚必须成对包含的原因。 --%>
 <main class="flex-grow">
