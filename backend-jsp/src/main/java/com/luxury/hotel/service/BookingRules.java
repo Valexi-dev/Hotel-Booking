@@ -142,17 +142,13 @@ public final class BookingRules {
         return !today.isBefore(checkIn) && today.isBefore(checkOut);
     }
 
-    /**
-     * 由「是否维修、是否有在住、是否有当期已确认预订」推导对外展示的房态。
-     * 维修优先级最高，其次是实际在住，然后是已确认未入住。
-     */
-    // 根据三个事实推导房间对外展示的房态字符串，返回值只会是 MAINTENANCE / OCCUPIED / BOOKED / AVAILABLE 之一，与 rooms.room_status 枚举取值一致。
-    // 参数含义：maintenance 表示房间是否被人工标记为维修；hasCheckedIn 表示该房间是否存在状态为 CHECKED_IN（已入住）的订单；
-    // hasCurrentConfirmedStay 表示是否存在「已确认 CONFIRMED 且住宿区间覆盖今天」的订单（已付款、今天确实要住）。
-    // 优先级：维修 MAINTENANCE 最高（哪怕有客人在住也先显示维修，且房态刷新不会覆盖人工维修标记）；其次是有客人在住 OCCUPIED；
-    // 再次是有今天生效的已确认订单 BOOKED；三者都没有才是可售 AVAILABLE。
-    // 谁在调用：RoomStatusService.refresh 把查询到的布尔结果传进来，算出目标房态后写回 rooms.room_status。
-    // 如实说明：只认 CHECKED_IN 和覆盖今天的 CONFIRMED，未支付的 PENDING 订单不会让房间显示为 BOOKED。
+    /** 手动占房没有自动离店日。手动可订仍需单独校验订单日期，不能放过冲突。 */
+    public static boolean blocksNewBookings(String status, String source) {
+        return "MAINTENANCE".equals(status) || (!"AUTO".equals(source)
+                && ("BOOKED".equals(status) || "OCCUPIED".equals(status)));
+    }
+
+    /** 仅在自动模式下按当日订单推导房态。 */
     public static String resolveRoomStatus(boolean maintenance, boolean hasCheckedIn, boolean hasCurrentConfirmedStay) {
         // 第一优先级：维修标记直接返回 MAINTENANCE，后面的入住和预订事实都不再考虑。
         if (maintenance) {

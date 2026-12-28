@@ -217,7 +217,7 @@ public class BookingServlet extends BaseApiServlet {
             try {
                 // 交给 Service 处理：rawStatus.toString() 先被 Service 去掉空格转大写并校验合法性，然后在事务里锁订单行和房间行、按状态机校验流转（例如 CONFIRMED → CHECKED_IN 才算入住，PENDING 不能直接变 COMPLETED）、更新订单状态、刷新房间房态，转为 CANCELLED 时还会处理支付退款或失效。
                 // 成功返回 200 和最新的 BookingDTO；staff-dashboard.jsp 收到成功后约 0.6 秒刷新页面，订单会从「入住」列表移到「退房」列表。Service 抛的 ApiException（400/404）由基类转成 JSON，message 里有具体原因，例如入住日期未到、房间维修中、房间已有在住客人。
-                BookingDTO updated = bookingService.updateBookingStatus(bookingId, rawStatus.toString());
+                BookingDTO updated = bookingService.updateBookingStatus(bookingId, rawStatus.toString(), authUser(request));
                 writeJson(response, HttpServletResponse.SC_OK, updated);
             } catch (SQLException e) {
                 throw new ServletException(e);

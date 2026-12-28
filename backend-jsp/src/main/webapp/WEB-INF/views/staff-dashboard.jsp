@@ -60,6 +60,25 @@
           </button>
         </div>
       </div>
+      <c:if test="${not empty staffHotel and not empty staffRooms}">
+        <details class="bg-white rounded-2xl border border-gray-100 p-5 mb-8 text-xs">
+          <summary class="font-bold text-primary cursor-pointer">${msg.t('staff.roomControl')}</summary>
+          <div class="flex flex-wrap gap-2 items-center mt-3">
+            <select id="staff-room" aria-label="${msg.t('staff.roomControl')}" class="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl">
+              <c:forEach var="room" items="${staffRooms}">
+                <option value="${room.roomId}" data-source="${room.roomStatusSource}" data-status="${room.roomStatus}">
+                  <c:out value="${room.roomNumber}"/> · ${room.roomStatus eq 'AVAILABLE' ? msg.t('staff.roomReady') : msg.data(room.roomStatus)}
+                  <c:if test="${room.roomStatusSource eq 'ADMIN'}"> · ${msg.t('admin.rooms.fixed')}</c:if>
+                </option>
+              </c:forEach>
+            </select>
+            <button type="button" data-room-set="AVAILABLE" class="px-4 py-2.5 bg-primary text-white rounded-xl disabled:opacity-50">${msg.t('staff.roomReady')}</button>
+            <button type="button" data-room-set="BOOKED" class="px-4 py-2.5 bg-primary text-white rounded-xl disabled:opacity-50">${msg.data('BOOKED')}</button>
+            <span id="staff-room-hint" class="text-gray-500" role="status"></span>
+          </div>
+        </details>
+      </c:if>
+
 
       <!-- 入住面板：checkInList 由服务端传入，checkInBlocked 标记不可办理的订单及原因 -->
       <%-- 入住面板：checkInList 是 ViewServlet 放进 request 的待入住订单列表（状态为 CONFIRMED）。面板里分三块：服务端空列表提示、卡片列表 data-staff-list、搜索无结果时才显示的 data-staff-empty 占位块。 --%>
@@ -99,6 +118,9 @@
                   <%-- 按钮上的 disabled 用 EL 三目运算拼出：不能办理时输出 disabled 属性让按钮变灰不可点，能办理则输出空串。 --%>
                   <span class="block font-bold text-gray-900 text-sm">¥${b.totalAmount}</span>
                   <span class="text-[10px] uppercase font-bold tracking-wider text-primary">${msg.data(b.bookingStatus)}</span>
+                  <c:if test="${staffRoomsById[b.roomId].roomStatusSource eq 'ADMIN'}">
+                    <span class="block text-[10px] text-gray-500">${msg.t('admin.rooms.fixed')} · ${msg.data(staffRoomsById[b.roomId].roomStatus)}</span>
+                  </c:if>
                   <c:if test="${not empty checkInBlock}">
                     <span class="block text-[10px] font-semibold text-red-500 mt-1">${checkInBlock}</span>
                   </c:if>
@@ -154,6 +176,9 @@
                 <div class="text-right">
                   <span class="block font-bold text-gray-900 text-sm">¥${b.totalAmount}</span>
                   <span class="text-[10px] uppercase font-bold tracking-wider text-primary">${msg.data(b.bookingStatus)}</span>
+                  <c:if test="${staffRoomsById[b.roomId].roomStatusSource eq 'ADMIN'}">
+                    <span class="block text-[10px] text-gray-500">${msg.t('admin.rooms.fixed')} · ${msg.data(staffRoomsById[b.roomId].roomStatus)}</span>
+                  </c:if>
                 </div>
                 <%-- 退房按钮的 data-next-status 是 COMPLETED，样式用次色；点击后同样由脚本发 PUT /api/bookings/{id}/status，成功刷新后订单从退房清单消失。 --%>
                 <button type="button" data-staff-action="${b.bookingId}" data-next-status="COMPLETED"
@@ -220,8 +245,38 @@
           window.location.reload();
         });
 
+        const roomPicker = document.getElementById('staff-room');
+        if (roomPicker) {
+          const hint = document.getElementById('staff-room-hint');
+          const actions = document.querySelectorAll('[data-room-set]');
+          function refreshRoomControls() {
+            const room = roomPicker.selectedOptions[0].dataset;
+            const locked = room.source === 'ADMIN';
+            const active = room.source === 'AUTO' && room.status !== 'AVAILABLE';
+            actions.forEach(function (button) {
+              button.disabled = locked || active || room.status === button.dataset.roomSet;
+            });
+            hint.textContent = locked ? LUX.t('staff.roomLocked') : (active ? LUX.t('staff.roomActive') : '');
+          }
+          roomPicker.addEventListener('change', refreshRoomControls);
+          refreshRoomControls();
+          actions.forEach(function (button) {
+            button.addEventListener('click', async function () {
+              roomPicker.disabled = true;
+              actions.forEach(function (action) { action.disabled = true; });
+              try {
+                await LUX.api('PATCH', '/rooms/' + roomPicker.value + '/status', { status: button.dataset.roomSet });
+                window.location.reload();
+              } catch (e) {
+                roomPicker.disabled = false;
+                hint.textContent = LUX.t('staff.roomConflict');
+              }
+            });
+          });
+        }
+
         <%-- 入住/退房按钮共用这段逻辑：点击后先 disabled 防重复提交；从 data-next-status 取目标状态；await LUX.api('PUT', '/bookings/' + 订单号 + '/status', {status: next})。LUX.api 会带上 localStorage 里保存的 Bearer 访问令牌，实际请求地址是 /api/bookings/{id}/status。 --%>
-        <%-- 服务端 BookingServlet.doPut 先校验必须是 ADMIN 或 STAFF，再交给 BookingService.updateBookingStatus：事务里锁订单和房间、按状态机校验（CONFIRMED 才能转 CHECKED_IN，CHECKED_IN 才能转 COMPLETED，非法流转返回 400）、刷新房间房态（在住写 OCCUPIED 等）。成功按 next 弹入住/退房成功提示，600 毫秒后 reload；失败恢复按钮并弹对应的失败提示（这里没展示后端具体 message，只用了固定文案）。 --%>
+        <%-- 服务端 BookingServlet.doPut 先校验必须是 ADMIN 或 STAFF，再交给 BookingService.updateBookingStatus：事务里锁订单和房间、按状态机校验（CONFIRMED 才能转 CHECKED_IN，CHECKED_IN 才能转 COMPLETED，非法流转返回 400）、刷新自动房态并保留管理员指定的状态。成功按 next 弹入住/退房成功提示，600 毫秒后 reload；失败恢复按钮并弹对应的失败提示（这里没展示后端具体 message，只用了固定文案）。 --%>
         <%-- 老师可能追问：按钮已经禁用了，为什么后端还要校验？——前端禁用只是体验，用户可以改请求或直接调接口；真正的状态机和日期校验必须在服务端 Service 里完成。 --%>
         document.querySelectorAll('[data-staff-action]').forEach(function (button) {
           button.addEventListener('click', async function () {

@@ -16,10 +16,10 @@ import java.util.List;
 
 /**
  * 数据库初始化器：仅在空库（users 表不存在）时执行 schema.sql 与 seed.sql。
- * 已存在数据的库会被跳过，避免重复建表或覆盖演示数据。
+ * 已有库仅做增量升级，避免重复导入演示数据。
  */
 // 【文件导读】SchemaInitializer 是数据库「自动初始化器」：只被 DataSourceListener.contextInitialized 调用（前提是 AppConfig.initSchema() 为 true，即 APP_INIT_SCHEMA 默认 true），用于在一键启动、数据库还是空库时自动建表并灌入演示数据。
-// 做什么：先用 SELECT 1 FROM users LIMIT 1 探测 users 表是否存在；已存在 → 打印日志并直接返回，不重复建表、不覆盖已有数据；不存在 → 借一条连接，关闭外键检查，依次执行 classpath 里的 schema.sql（建表 DDL）和 seed.sql（演示数据 INSERT），再恢复外键检查。
+// 以 users 表区分已有库和空库，有数据时不重复导入 seed.sql。
 // 脚本在哪：backend-jsp/src/main/resources/schema.sql 与 seed.sql，Maven 打包后位于 WAR 的 WEB-INF/classes 目录下，通过类加载器 ClassLoader.getResourceAsStream 读取（读的是 classpath 资源，不是磁盘上的绝对路径文件）。
 // 执行顺序为什么不能反：seed.sql 里全是 INSERT，表必须先由 schema.sql 建好；而且 seed.sql 是 mysqldump 按表名字母序导出的，bookings 的 INSERT 排在 rooms、users 之前，不关闭 FOREIGN_KEY_CHECKS 会因外键引用的行还不存在而失败。
 // 失败后果：脚本里单条 SQL 失败只在 executeScript 里记 warn 并继续，可能留下「部分表、部分数据」的不完整库，之后访问相关页面会 500；连接获取失败、读脚本 IO 失败则抛 IllegalStateException，经 DataSourceListener 关闭连接池并让应用启动失败。
@@ -37,7 +37,7 @@ public final class SchemaInitializer {
 
     // 初始化数据库：唯一对外方法；参数 dataSource 是 DataSourceListener 刚创建好、已放进 ServletContext 的 HikariCP 连接池。
     // 返回值 void；失败时抛 IllegalStateException（运行时异常），会被 DataSourceListener 的 catch 捕获，关闭连接池并让应用启动失败。
-    // 步骤：① schemaExists 探测 users 表，已存在就记日志返回；② 借一条连接和 Statement；③ SET FOREIGN_KEY_CHECKS=0 临时关闭外键检查；④ 先执行 schema.sql 建表，再执行 seed.sql 灌数据；⑤ SET FOREIGN_KEY_CHECKS=1 恢复；⑥ 打印执行的语句条数。
+    // 已有库只检查新增字段，空库才运行建表和演示数据脚本。
     // 举例：第一次启动空库 → users 不存在 → 建 13 张表并导入 8 家酒店、房型、账号、订单等演示数据；第二次启动 → users 已存在 → 打印 Database schema already present; skipping schema.sql and seed.sql. 后直接返回。
     // 注意：整个初始化没有显式事务（连接默认自动提交），每条语句独立生效；中途个别语句失败不会整体回滚。
     // 老师可能追问：如果脚本执行到一半失败了怎么办？→ 初始化没有显式事务，已执行成功的语句不会回滚；单条失败会被 executeScript 记 warn 后跳过，可能留下不完整的库；只有连接级或读脚本级异常才会抛 IllegalStateException 让应用启动失败。
@@ -45,6 +45,7 @@ public final class SchemaInitializer {
         // 探测是否已初始化：users 表存在就跳过。为什么以 users 表为准：它是账号体系的核心表，被很多表的外键引用；但这也意味着如果上次初始化只建好了 users 而其他表缺失，下次启动会误判为「已初始化」而跳过——这是当前启发式判断的局限。
         // 跳过时打印一条 info 日志，方便确认启动时到底有没有执行建表。
         if (schemaExists(dataSource)) {
+            ensureRoomStatusSource(dataSource);
             log.info("Database schema already present; skipping schema.sql and seed.sql.");
             return;
         }
@@ -127,6 +128,26 @@ public final class SchemaInitializer {
         // 读脚本时的 IO 异常（流读取失败等）包成 IllegalStateException 抛出，消息 Failed to read 脚本名；这是运行时异常，会沿 initialize → DataSourceListener 传播，最终关闭连接池并让应用启动失败。
         } catch (IOException e) {
             throw new IllegalStateException("Failed to read " + resource, e);
+        }
+    }
+
+    // 已有库不重跑 seed。默认 AUTO，历史订单缓存不会被误当成管理员指令。
+    private static void ensureRoomStatusSource(DataSource dataSource) {
+        try (Connection connection = dataSource.getConnection();
+             Statement statement = connection.createStatement()) {
+            try (ResultSet columns = statement.executeQuery(
+                    "SELECT 1 FROM information_schema.columns WHERE table_schema = DATABASE() "
+                    + "AND table_name = 'rooms' AND column_name = 'room_status_source'")) {
+                if (columns.next()) return;
+            }
+            try {
+                statement.executeUpdate("ALTER TABLE rooms ADD COLUMN room_status_source "
+                        + "ENUM('AUTO','ADMIN','STAFF') NOT NULL DEFAULT 'AUTO'");
+            } catch (SQLException e) {
+                if (e.getErrorCode() != 1060) throw e; // 另一实例已并发补齐同一列。
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Cannot upgrade rooms.room_status_source", e);
         }
     }
 

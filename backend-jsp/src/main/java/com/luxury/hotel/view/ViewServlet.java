@@ -518,12 +518,15 @@ public class ViewServlet extends HttpServlet {
             }
         }
 
-        // 一次查出所有房间，把“房间 id → 房态（AVAILABLE/BOOKED/OCCUPIED/MAINTENANCE）”放进 HashMap，
-        // 后面判断每条订单的房间是否在维护中时直接 get，不用在循环里反复查库。
-        Map<Long, String> roomStatuses = new HashMap<>();
-        for (RoomDTO room : roomDao.findAll()) {
-            roomStatuses.put(room.getRoomId(), room.getRoomStatus());
+        // 管理员可查看所有订单。前台只加载所属酒店的房间，接口写入时另行校验。
+        List<RoomDTO> staffRooms = user.isAdmin() ? roomDao.findAll()
+                : (staffHotel == null ? List.of() : roomDao.findByHotelId(staffHotel.getHotelId()));
+        Map<Long, RoomDTO> staffRoomsById = new HashMap<>();
+        for (RoomDTO room : staffRooms) {
+            staffRoomsById.put(room.getRoomId(), room);
         }
+        request.setAttribute("staffRooms", staffRooms);
+        request.setAttribute("staffRoomsById", staffRoomsById);
         LocalDate today = LocalDate.now();
         // checkInBlocked 记录“哪条订单不能办入住、原因是什么”，页面用它禁用按钮并显示提示；能办的订单不在这个 Map 里。
         // 判断规则（按顺序命中第一条）：①房间房态是 MAINTENANCE（维护中）；②今天早于入住日期（还没到入住日，不能提前办）；
@@ -535,8 +538,12 @@ public class ViewServlet extends HttpServlet {
             // reason 为 null 表示可办理；下面用 if / else if 链按优先级找第一条不满足的规则，命中就赋值并停止判断。
             // 文案 key 都是 staff.checkInBlockedXxx，由 Messages 翻译成当前语言后存进 Map。
             String reason = null;
-            if ("MAINTENANCE".equals(roomStatuses.get(booking.getRoomId()))) {
+            RoomDTO room = staffRoomsById.get(booking.getRoomId());
+            if (room != null && "MAINTENANCE".equals(room.getRoomStatus())) {
                 reason = msg.t("staff.checkInBlockedMaintenance");
+            } else if (room != null && "ADMIN".equals(room.getRoomStatusSource())
+                    && "OCCUPIED".equals(room.getRoomStatus())) {
+                reason = msg.t("staff.checkInBlockedAdmin");
             } else if (booking.getCheckInDate() != null && today.isBefore(booking.getCheckInDate())) {
                 reason = msg.t("staff.checkInBlockedEarly");
             } else if (booking.getCheckOutDate() != null && !today.isBefore(booking.getCheckOutDate())) {

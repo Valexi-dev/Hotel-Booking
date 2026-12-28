@@ -26,7 +26,7 @@
 <%-- XSS 防护：来自数据库或用户输入的内容（酒店名、地址、评价昵称、评论正文）都用 <c:out> 输出，属性值里的动态内容用 fn:escapeXml()，避免文本里的脚本标签或引号被浏览器当成 HTML/JS 执行； --%>
 <%-- msg.t(...) 来自内置词典，是可信固定文案。 --%>
 <%-- 老师可能追问：为什么 id 不存在页面不报 404？——hotelDetail() 里 parseId 失败或 findById 为空时 hotel 保持 null，Servlet 仍然转发本页，由页面第一个 c:choose 显示“未找到酒店”并提供返回首页链接； --%>
-<%-- 另外房态 roomStatus 不是直接读 rooms.room_status，而是 RoomDao 查询时按订单实时推导（维修优先，其次在住、已确认覆盖今天、否则可订）。 --%>
+<%-- 人工指定的房态优先。自动模式按订单推导，查房时另行核对日期和人数。 --%>
 <%@ include file="includes/taglibs.jspf" %>
 <%-- 静态包含公共头部：输出 <head>、标题 <title><c:out value="${pageTitle}"/></title>（本页 pageTitle 是“酒店名 | 品牌名”，酒店不存在时是“未找到 | 品牌名”）、样式 app.css，注入 LUX_I18N / LUX_DATA，打开 <body> 并写入登录用户与 JWT 的 data-* 属性，再加载 icons.svg 与 app.js（全局对象 window.LUX 就来自 app.js）。 --%>
 <%@ include file="includes/head.jspf" %>
@@ -181,25 +181,22 @@
 
                       <div class="flex justify-between items-center border-t border-gray-50 pt-4">
                         <%-- 房态标签（标签跨多行）。 --%>
-                        <%-- data-room-status-label 和 data-initial-status 是给脚本用的定位锚点与初始值：room.roomStatus 由 RoomDao 的 CASE 表达式实时推导（rooms.room_status 存的是 MAINTENANCE 就是维修中； --%>
-                        <%-- 否则有在住订单为 OCCUPIED； --%>
-                        <%-- 有覆盖今天的已确认订单为 BOOKED； --%>
-                        <%-- 否则 AVAILABLE），不是直接读存储列。 --%>
+                        <%-- 初始状态来自 RoomDao。按日期查询时仍须校验真实订单冲突。 --%>
                         <%-- EL 三元 ${room.roomStatus eq 'AVAILABLE' ? 'text-primary' : 'text-amber-500'} 让可预订显示主题色、其他状态显示琥珀色； --%>
                         <%-- 初始文字是 msg.data(room.roomStatus) 翻译后的状态名。 --%>
                         <%-- 等用户点了右侧查询空房，脚本才会根据所选日期改写这个标签。 --%>
-                        <span data-room-status-label="${room.roomId}" data-initial-status="${room.roomStatus}"
+                        <span data-room-status-label="${room.roomId}" data-initial-status="${room.roomStatus}" data-blocked="${room.bookingBlocked}"
                               class="text-[10px] font-bold uppercase tracking-wider ${room.roomStatus eq 'AVAILABLE' ? 'text-primary' : 'text-amber-500'}">${msg.data(room.roomStatus)}</span>
                         <%-- 预订按钮（标签跨多行）。 --%>
-                        <%-- data-book-room 存 roomId，data-maintenance 把是否维修中输出成 true/false，维修中的按钮直接输出 disabled 属性不可点（EL 三元条件 ? 'disabled' : ''）。 --%>
+                        <%-- data-book-room 存 roomId，data-booking-blocked 表示是否暂停销售，手动占房、预留或维修时直接输出 disabled 属性不可点（EL 三元条件 ? 'disabled' : ''）。 --%>
                         <%-- data-room-capacity 只是把 capacity 带到 DOM 上，当前页面脚本并没有读取它，人数上限真正生效在 ViewServlet.book() 的夹取和数据库容量校验； --%>
                         <%-- 按钮里的 span[data-room-button-label] 让脚本能只改文字不重建按钮。 --%>
                         <%-- 点击后的跳转逻辑在页面底部脚本里。 --%>
                         <button type="button" data-book-room="${room.roomId}" data-room-capacity="${room.capacity}"
-                                data-maintenance="${room.roomStatus eq 'MAINTENANCE'}"
-                                ${room.roomStatus eq 'MAINTENANCE' ? 'disabled' : ''}
+                                data-booking-blocked="${room.bookingBlocked}"
+                                ${room.bookingBlocked ? 'disabled' : ''}
                                 class="px-6 py-2 bg-secondary hover:bg-secondary-dark disabled:bg-gray-200 text-white rounded-full text-xs font-bold transition shadow-sm">
-                          <span data-room-button-label="${room.roomId}">${room.roomStatus eq 'MAINTENANCE' ? msg.t('detail.unavailable') : msg.t('detail.bookRoom')}</span>
+                          <span data-room-button-label="${room.roomId}">${room.bookingBlocked ? msg.t('detail.unavailable') : msg.t('detail.bookRoom')}</span>
                         </button>
                       </div>
                     </div>
@@ -502,9 +499,9 @@
           result.innerHTML = html;
         }
 
-        <%-- 把接口返回的不可订原因翻译成当前语言：MAINTENANCE 是维修中、CAPACITY 是人数超限，其它（BOOKED 或未知）一律显示已被预订。 --%>
-        <%-- 服务端保证 reason 只可能是这三个值之一或 null。 --%>
+        <%-- 入住、维护、超员和日期冲突分别显示对应原因。 --%>
         function reasonLabel(reason) {
+          if (reason === 'OCCUPIED') return LUX.data('OCCUPIED');
           if (reason === 'MAINTENANCE') return LUX.t('detail.reasonMaintenance');
           if (reason === 'CAPACITY') return LUX.t('detail.reasonCapacity');
           return LUX.t('detail.reasonBooked');
@@ -533,7 +530,7 @@
         }
 
         <%-- 把房态恢复成服务器刚渲染时的初始样子：标签文字取 data-initial-status 经 LUX.data 翻译，AVAILABLE 用主题色、其他用琥珀色； --%>
-        <%-- 按钮是否禁用取 data-maintenance（维修中禁用）。 --%>
+        <%-- 恢复查询前的状态，人工占房和维护中仍然禁用。 --%>
         <%-- 用户一改日期或人数就调用它，避免旧查询结果误导用户。 --%>
         function resetRooms() {
           document.querySelectorAll('[data-room-status-label]').forEach(function (label) {
@@ -543,21 +540,21 @@
               (initial === 'AVAILABLE' ? 'text-primary' : 'text-amber-500');
           });
           document.querySelectorAll('[data-book-room]').forEach(function (bookButton) {
-            const maintenance = bookButton.dataset.maintenance === 'true';
-            bookButton.disabled = maintenance;
+            const blocked = bookButton.dataset.bookingBlocked === 'true';
+            bookButton.disabled = blocked;
             const text = bookButton.querySelector('[data-room-button-label]');
-            if (text) text.textContent = LUX.t(maintenance ? 'detail.unavailable' : 'detail.bookRoom');
+            if (text) text.textContent = LUX.t(blocked ? 'detail.unavailable' : 'detail.bookRoom');
           });
         }
 
         // 请求失败时不能显示成「有房」，必须标记为可订状态未知。
         <%-- 接口请求失败时的兜底：不能把房间显示成可预订，也不能保留旧结果； --%>
-        <%-- 维修中的房间仍显示维修状态，其余显示可订状态未知的灰色标签，按钮按 data-maintenance 恢复初始可用状态。 --%>
+        <%-- 人工占房和维护中保留原有标签，其余提示本次查询失败。 --%>
         <%-- 这样用户知道这次没查成功，可以重试。 --%>
         function markRoomsUnknown() {
           document.querySelectorAll('[data-room-status-label]').forEach(function (label) {
-            if (label.dataset.initialStatus === 'MAINTENANCE') {
-              label.textContent = LUX.data('MAINTENANCE');
+            if (label.dataset.blocked === 'true') {
+              label.textContent = LUX.data(label.dataset.initialStatus);
               label.className = 'text-[10px] font-bold uppercase tracking-wider text-amber-500';
             } else {
               label.textContent = LUX.t('detail.availabilityUnknown');
@@ -565,10 +562,10 @@
             }
           });
           document.querySelectorAll('[data-book-room]').forEach(function (bookButton) {
-            const maintenance = bookButton.dataset.maintenance === 'true';
-            bookButton.disabled = maintenance;
+            const blocked = bookButton.dataset.bookingBlocked === 'true';
+            bookButton.disabled = blocked;
             const text = bookButton.querySelector('[data-room-button-label]');
-            if (text) text.textContent = LUX.t(maintenance ? 'detail.unavailable' : 'detail.bookRoom');
+            if (text) text.textContent = LUX.t(blocked ? 'detail.unavailable' : 'detail.bookRoom');
           });
         }
 

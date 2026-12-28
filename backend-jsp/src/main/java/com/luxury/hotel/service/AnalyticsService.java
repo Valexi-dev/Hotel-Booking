@@ -1,6 +1,8 @@
 package com.luxury.hotel.service;
 
+import com.luxury.hotel.dao.RoomDao;
 import com.luxury.hotel.dto.DashboardAnalyticsDTO;
+import java.time.LocalDate;
 
 import javax.sql.DataSource;
 import java.math.BigDecimal;
@@ -141,8 +143,7 @@ public class AnalyticsService {
         return revenueByMonth;
     }
 
-    // 当前房态分布：统计 rooms 表每个 room_status 有多少间房，返回 Map，键为房态、值为房间数量。
-    // 先把四种合法房态都预置为 0，再用 GROUP BY room_status 的查询结果逐行覆盖；
+    // 概览和列表都使用有效房态，未出现的类别也显示为 0。
     // 这样即使某种状态一间房都没有（例如没有维修中的房间），Map 里仍有这个键，环图和图例不会缺项。
     // 注意：这里用的是 HashMap，不保证保持预置顺序；而 DashboardCharts.occupancyRows 是按 Map 的遍历顺序依次分配颜色的，
     // 严格来说改成 LinkedHashMap 更能保证颜色与分类顺序稳定；实际展示时由于字符串键的哈希固定，同一 JDK 下顺序是确定的。
@@ -155,16 +156,7 @@ public class AnalyticsService {
         occupancyRates.put("OCCUPIED", 0L);
         occupancyRates.put("MAINTENANCE", 0L);
 
-        try (Connection connection = dataSource.getConnection();
-             PreparedStatement statement = connection.prepareStatement(
-                     "SELECT room_status, COUNT(*) FROM rooms GROUP BY room_status");
-             ResultSet rs = statement.executeQuery()) {
-            while (rs.next()) {
-                // 逐行读取 GROUP BY 的结果：第 1 列是 room_status 字符串，第 2 列是该状态的房间数。
-                // rooms.room_status 是枚举类型，只会出现 AVAILABLE、BOOKED、OCCUPIED、MAINTENANCE 四种值，所以不会往 Map 里加出第五个键。
-                occupancyRates.put(rs.getString(1), rs.getLong(2));
-            }
-        }
+        occupancyRates.putAll(new RoomDao(dataSource).countByStatus(LocalDate.now()));
         return occupancyRates;
     }
 }
