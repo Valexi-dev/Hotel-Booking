@@ -272,7 +272,7 @@ CREATE TABLE IF NOT EXISTS `room_categories` (
 -- 外键：hotel_id → hotels.hotel_id（所属酒店）；category_id → room_categories.category_id（房型分类）；KEY FKs3ya1bmk1lymqudi59qf826vl(category_id) 给 category_id 外键用。
 -- 字段：room_id 房间编号；hotel_id 所属酒店；category_id 房型分类；room_number（varchar(20)）房号；floor_number（int）楼层；capacity（int）可住人数；price_per_night（decimal(10,2)）每晚房价；room_size（int）房间面积数值；image（varchar(255)）房间图片地址；room_status 房态枚举。
 -- 枚举 room_status 的 4 个取值：AVAILABLE 可预订、BOOKED 已预订、MAINTENANCE 维修中、OCCUPIED 已占用。
--- 重要：room_status 是存储的房态（人工维修标记也存这里），但页面展示时 RoomDao 会用 CASE 表达式结合 bookings 实时推导：维修优先 → 有 CHECKED_IN 订单则 OCCUPIED → 有覆盖今天的 CONFIRMED 订单则 BOOKED → 否则 AVAILABLE；所以不能只看这一列就断定房间今天能不能订。
+-- 房态来源 room_status_source 区分自动计算、管理员指定和前台设置。人工指定不改动原有订单，查房仍检查日期冲突。
 -- 业务数据例子：20 间房 room_id 1~20，覆盖 8 家酒店——hotel 1 有 4 间（room 1~4）；hotel 2 有 3 间（5、6、17）；hotel 3 有 2 间（7、18）；hotel 4 有 2 间（8、19）；hotel 5 有 2 间（9、20）；hotel 6 有 3 间（10~12）；hotel 7 有 2 间（13、14）；hotel 8 有 2 间（15、16）。价格 280.00~1300.00，容量 2~4 人，楼层 1~5，面积数值 360~1500。
 -- 房态数据：只有 room 1（未名颂 101）是 OCCUPIED，对应 booking 7 已入住；其余 19 间都是 AVAILABLE；没有 BOOKED 或 MAINTENANCE 的种子房间，方便演示时自己下单或改维修。
 -- 表间关联：被 bookings.room_id 与 room_amenities.room_id 引用；image 列一部分是 Unsplash 外链，一部分是本地路径（/rooms/room-201.jpg、/hotels/jiwusuo-w102.jpg 等）。
@@ -288,8 +288,9 @@ CREATE TABLE IF NOT EXISTS `rooms` (
   -- room_number：房号（如 101、303、PH-1、SIG-201、W-102）；与 hotel_id 一起组成唯一约束，同一家酒店内不能重号。
   `room_number` varchar(20) NOT NULL,
   `room_size` int(11) NOT NULL,
-  -- room_status：存储的房态枚举，AVAILABLE 可订、BOOKED 已预订、MAINTENANCE 维修中、OCCUPIED 已占用；查询展示时还会结合 bookings 实时推导，维修标记优先级最高。
+  -- 房态来源为 AUTO 时按订单推导，人工指定值和维护状态优先。
   `room_status` enum('AVAILABLE','BOOKED','MAINTENANCE','OCCUPIED') NOT NULL,
+  `room_status_source` enum('AUTO','ADMIN','STAFF') NOT NULL DEFAULT 'AUTO',
   `category_id` bigint(20) NOT NULL,
   `hotel_id` bigint(20) NOT NULL,
   PRIMARY KEY (`room_id`),

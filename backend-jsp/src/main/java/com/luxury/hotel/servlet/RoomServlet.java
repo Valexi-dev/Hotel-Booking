@@ -26,15 +26,15 @@ import java.util.Set;
 // 调用链：admin-dashboard.js 的房型表单用 LUX.api('POST'/'PUT'/'DELETE', '/rooms...') 发请求 → JwtAuthFilter 解析 Authorization: Bearer 令牌得到 AuthUser → AuthorizationRules 放行 GET /api/rooms*（公开）并对写操作要求已登录 → BaseApiServlet.service() 特别把 PATCH 转给 doPatch → 本类按 pathInfo 分发 → RoomDao / HotelDao 用 JDBC 读写 rooms、room_categories、hotels、room_amenities、amenities 表 → 父类 writeJson 写回 JSON，页面弹 toast 后 600ms 整页刷新。
 // 为什么 GET 是公开的：AuthorizationRules 把 GET /api/rooms 列为公开路径，因为首页/酒店详情页/预订页展示房型时不需要登录；写操作仍要求 JWT 且在本类里二次校验角色，防止越权。
 // PATCH 分发说明：标准 HttpServlet 没有 doPatch 方法，父类 BaseApiServlet 重写了 service()，检测到请求方法是 PATCH 时手动调用本类重写的 doPatch；所以 PATCH /api/rooms/{id}/status 才能走到下面第 5 个方法。
-// 房态口径提醒：本类校验的 roomStatus 只是写入 rooms.room_status 的存储值（AVAILABLE/BOOKED/OCCUPIED/MAINTENANCE 四选一）；RoomDao 查询返回的 roomStatus 是按 bookings 表实时推导的展示值，只有 MAINTENANCE 一定生效，其它状态在没有对应订单时页面可能仍显示 AVAILABLE，答辩被问到要如实说明。
+// roomStatus 控制房态。来源由服务端根据登录身份决定，前台不能清除管理员指定状态。
 // 返回给谁：List<RoomDTO> / RoomDTO / 空响应；页面侧 ViewServlet.adminDashboard 和 ViewServlet.hotelDetail 也会直接用 RoomDao 取数给 JSP 渲染，不经过本类。异常口径：DAO 抛 SQLException 被本类包成 ServletException，最终 500；参数/权限问题由本类直接写 4xx JSON。
 // 阅读建议：先看 init() 与字段，再依次看 doGet、doPost、doPut、doDelete、doPatch，最后看 normalizeStatus 与两个权限检查工具方法。
 public class RoomServlet extends BaseApiServlet {
 
     // 合法房态白名单：Set 是「元素不重复」的集合，Set.of(...) 创建一个不可变集合（不能增删改）；contains 判断传入值是否在白名单里。
-    // 四个值与数据库 rooms.room_status 的枚举列 enum('AVAILABLE','BOOKED','MAINTENANCE','OCCUPIED') 完全对应，提前在这里拦成 400，比让 INSERT/UPDATE 撞枚举约束抛 SQL 异常（变成 500）更友好。
+    // AUTO 是解除手动状态的命令，数据库仍只保存四种具体房态。
     // static final：static 表示属于类、所有实例共用一份；final 表示引用不能再换。private 表示只有本类内部使用。
-    private static final Set<String> ROOM_STATUSES = Set.of("AVAILABLE", "BOOKED", "OCCUPIED", "MAINTENANCE");
+    private static final Set<String> ROOM_STATUSES = Set.of("AUTO", "AVAILABLE", "BOOKED", "OCCUPIED", "MAINTENANCE");
 
     // roomDao：房间数据访问对象，在 init() 里用连接池创建一次；它负责查询房间（含 JOIN 酒店名、房型名、设施，以及按今天实时推导的房态）、插入、更新、改房态、删除。
     // hotelDao：酒店数据访问对象，本类只用它的 existsById() 做「新增/修改房间前先确认酒店存在」的前置校验，避免撞 rooms.hotel_id 的外键约束。
@@ -97,7 +97,7 @@ public class RoomServlet extends BaseApiServlet {
     // doPost 处理 POST /api/rooms 新增房间（仅 ADMIN）。请求体是 admin-dashboard.js 房型表单提交的 JSON：hotelId、categoryId、roomNumber、floorNumber、capacity、pricePerNight、roomSize、image、roomStatus。
     // 完整校验顺序：路径必须是 / 或空（否则 404）→ 必须 ADMIN（未登录 401、非管理员 403）→ 请求体不能为空（400）→ roomStatus 必填且在白名单（400）→ hotelId、categoryId 必填（400）→ 酒店存在、房型分类存在（404）→ RoomDao.insert（事务写房间和设施）→ 201 + 新房间 JSON。
     // 为什么先做权限再做参数校验：没权限的人不应该有机会探测参数规则；而且权限失败返回 401/403，与参数错误 400 语义不同。
-    // 页面效果：管理员在 /admin 的「房型」面板点新增、保存成功后，弹「房间已创建」toast、弹窗关闭，约 0.6 秒后整页刷新，表格多出一行；新房间的 roomStatus 返回的是按今天实时推导的值。
+    // 新建表单默认 AUTO。明确选择四个具体房态时，由管理员指定。
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
         String path = request.getPathInfo();
@@ -140,7 +140,7 @@ public class RoomServlet extends BaseApiServlet {
                         "Hotel not found with id: " + body.getHotelId());
                 return;
             }
-            // categoryId 不存在 → 404 "Category not found with id: ..."。校验通过后才把规范化后的状态写回 DTO（body.setRoomStatus(status)），保证入库的一定是四个标准大写值之一。
+            // 先校验房型。AUTO 是操作指令，由 DAO 将其转换成具体房态和来源。
             if (!roomDao.categoryExists(body.getCategoryId())) {
                 writeErrorBody(response, HttpServletResponse.SC_NOT_FOUND, "Not Found",
                         "Category not found with id: " + body.getCategoryId());
@@ -155,8 +155,7 @@ public class RoomServlet extends BaseApiServlet {
         }
     }
 
-    // doPut 处理 PUT /api/rooms/{id} 整体更新房间（仅 ADMIN）。请求体字段与新增相同，是「整体替换」语义：前端会把表单里所有字段都传上来。
-    // 校验顺序：先解析路径 id（非法 400）→ 再 requireAdmin（401/403）→ 请求体非空、roomStatus/hotelId/categoryId 必填（400）→ 房间存在（404）、酒店存在（404）、房型分类存在（404）→ RoomDao.update（返回 false 说明房间不存在，404）→ 重新查出最新房间 200 返回。
+    // PUT 是管理员的资料表单。未提交房态或设施时，保留数据库中现有设置。
     // 为什么先解析 id 再验权限：这是代码当前顺序，非法 id 会先得到 400；正常前端只会对合法 id 发请求，实际影响很小。
     // 页面效果：管理员编辑房型保存成功后弹「房间已更新」toast、关闭弹窗并刷新页面，表格该行显示新值。
     @Override
@@ -177,10 +176,10 @@ public class RoomServlet extends BaseApiServlet {
             writeValidationError(response, java.util.Map.of("request", "Request body is required"));
             return;
         }
-        // 修改时同样先规范化并校验 roomStatus；缺失或不在白名单返回 400 Validation Failed（errors.roomStatus）。
+        // 只修改房价、图片等资料时，不重放旧页面上的房态。
         String status = normalizeStatus(body.getRoomStatus());
-        if (status == null) {
-            writeValidationError(response, java.util.Map.of("roomStatus", "roomStatus is required"));
+        if (body.getRoomStatus() != null && status == null) {
+            writeValidationError(response, java.util.Map.of("roomStatus", "Invalid room status"));
             return;
         }
         // 修改后的房间仍必须指定所属酒店，缺失返回 400；下面 categoryId 同理。
@@ -259,7 +258,7 @@ public class RoomServlet extends BaseApiServlet {
     // doPatch 处理 PATCH /api/rooms/{id}/status：只改房态，是管理员和前台员工（STAFF）都能做的日常操作。它能被调用是因为父类 BaseApiServlet.service() 检测到 PATCH 后手动分发到 doPatch（标准 HttpServlet 没有这个方法）。
     // 路由校验：路径必须以 /status 结尾，否则 404；把末尾的 /status 截掉后剩下的部分交给 parseSingleId 解析房间 id，非法则 400 Invalid room id。例如 PATCH /api/rooms/7/status → pathInfo=/7/status → 截掉后 /7 → id=7。
     // 请求体：{"status":"MAINTENANCE"}（大小写、前后空格会被 normalizeStatus 规范化）。成功 200 返回更新后的 RoomDTO；缺少 status 字段返回 400 空响应体（只 setStatus，不写 JSON）；状态值不在白名单返回 400 {"message":"Invalid room status: 原值"}；房间不存在 404。
-    // 重要口径：RoomDao.updateStatus 写的是 rooms.room_status 存储列，随后 findById 返回的 roomStatus 却是按 bookings 表实时推导的展示值；所以设成 BOOKED/OCCUPIED/AVAILABLE 而库中没有对应订单时，返回和页面可能仍显示 AVAILABLE；只有 MAINTENANCE 维修标记优先级最高，一定生效。后续预订/支付触发的 RoomStatusService.refresh 也可能把非维修状态改回按订单推导的结果。
+    // STAFF 只能操作本店未被管理员指定的可入住、已预订状态。ADMIN 可选 AUTO 解除指定。
     @Override
     protected void doPatch(HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
         // PATCH 的路径判断：必须非空且以 /status 结尾；像 PATCH /api/rooms/7 或 /api/rooms/7/name 都返回 404 Resource not found。
@@ -274,7 +273,7 @@ public class RoomServlet extends BaseApiServlet {
             writeError(response, HttpServletResponse.SC_BAD_REQUEST, "Invalid room id");
             return;
         }
-        // 房态修改允许 ADMIN 和 STAFF 两种角色（requireStaffOrAdmin 校验），CUSTOMER 会得到 403；未登录 401。为什么放宽给 STAFF：前台员工需要把房间标成维修或恢复可订，但不需要改价格、房号或删房间。
+        // 接口允许管理员和员工进入。业务层会核对前台岗位、本店范围、可选状态及管理员锁定。
         if (!requireStaffOrAdmin(request, response)) {
             return;
         }
@@ -294,8 +293,8 @@ public class RoomServlet extends BaseApiServlet {
             return;
         }
         try {
-            // RoomDao.updateStatus 先 UPDATE rooms SET room_status = ? WHERE room_id = ?，影响行数为 0 时返回 Optional.empty()（房间不存在）；否则再 findById 返回最新 RoomDTO。
-            Optional<RoomDTO> updated = roomDao.updateStatus(roomId, status);
+            // 在锁住房间后校验前台所属酒店与管理员指定状态。
+            Optional<RoomDTO> updated = roomDao.updateStatus(roomId, status, authUser(request));
             // 房间不存在 → 404 "Room not found with id: ..."；否则 200 写回更新后的房间 JSON。
             if (updated.isEmpty()) {
                 writeErrorBody(response, HttpServletResponse.SC_NOT_FOUND, "Not Found",

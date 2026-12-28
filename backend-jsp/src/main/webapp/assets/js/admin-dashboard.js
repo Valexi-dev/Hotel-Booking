@@ -388,7 +388,11 @@
     setValue('room-price', entity ? entity.pricePerNight : 300);
     setValue('room-capacity', entity ? entity.capacity : 2);
     setValue('room-size', entity ? entity.roomSize : 300);
-    setValue('room-status', entity ? entity.roomStatus : 'AVAILABLE');
+    const source = entity ? entity.roomStatusSource : 'AUTO';
+    document.getElementById('keep-staff-status').hidden = source !== 'STAFF';
+    const mode = source === 'ADMIN' ? entity.roomStatus : (source === 'STAFF' ? 'KEEP' : 'AUTO');
+    setValue('room-status', mode);
+    document.getElementById('room-status').dataset.initial = mode;
     setValue('room-image', entity ? (entity.image || '') : '');
     show('room');
   }
@@ -506,9 +510,13 @@
       capacity: Number(value('room-capacity')),
       pricePerNight: Number(value('room-price')),
       roomSize: Number(value('room-size')),
-      image: value('room-image'),
-      roomStatus: value('room-status')
+      image: value('room-image')
     };
+    // 不提交未改动的房态，防止仅编辑价格时把自动房锁死或覆盖别人刚保存的状态。
+    const status = document.getElementById('room-status');
+    if (!editingId || status.value !== status.dataset.initial) {
+      if (status.value !== 'KEEP') payload.roomStatus = status.value;
+    }
     try {
       await submitEntity(
         { method: editingId ? 'PUT' : 'POST', url: '/rooms' + (editingId ? '/' + editingId : '') },

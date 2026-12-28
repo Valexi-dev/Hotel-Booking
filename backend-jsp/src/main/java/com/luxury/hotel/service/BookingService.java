@@ -93,7 +93,7 @@ public class BookingService {
      *
      * <p>校验顺序：先校验日期与人数——入住、离店都不能为空，离店必须晚于入住，
      * 入住日不早于今天，人数至少 1 人；再要求 roomId、userId 非空。之后在同一事务内
-     * 先锁定房间行（{@code SELECT ... FOR UPDATE}），再依次确认房间存在、非维修中、
+     * 先锁定房间行（{@code SELECT ... FOR UPDATE}），再依次确认房间存在、未被人工停售、
      * 人数不超过容量、所选区间没有重叠订单、下单用户存在。先锁房间再查冲突，
      * 是为了让同一房间的并发请求串行执行，避免两个请求同时通过冲突校验而重复预订。</p>
      *
@@ -154,11 +154,11 @@ public class BookingService {
                 if (room == null) {
                     throw new ApiException(404, "Room not found with id: " + request.getRoomId());
                 }
-                // 维修中的房间不能下单，抛 400。常量写在 equalsIgnoreCase 前面是为了防止 roomStatus 为 null 时出现空指针（常量.equals(变量) 的常见写法），忽略大小写更稳妥。
-                // 如实说明：这里只拦 MAINTENANCE，不拦数据库里显示的 BOOKED / OCCUPIED；因为「某个日期区间能不能订」以 bookings 表的日期重叠为准，
-                // 而不是看 rooms.room_status 这个可能过期的存储值（它可能只反映今天的状态）。
-                if ("MAINTENANCE".equalsIgnoreCase(room.roomStatus())) {
-                    throw new ApiException(400, "Room is under maintenance and cannot be booked.");
+                // 人工占房和维修没有自动离店日。自动房态继续按客人选择的日期判断。
+                if (BookingRules.blocksNewBookings(room.roomStatus(), room.source())) {
+                    throw new ApiException(400, "MAINTENANCE".equals(room.roomStatus())
+                            ? "Room is under maintenance and cannot be booked."
+                            : "Room is not available for new bookings.");
                 }
                 // 第三步：人数不能超过房间容量（rooms.capacity）。room.capacity() 可能为 null，所以先判断非空；guestCount 是 Integer，与 int 比较时会自动拆箱成基本类型。
                 // 超员就抛 400，错误信息里带上房间容量；不过 book.jsp 的支付向导在创建订单失败时统一提示用户去订单页处理，并不直接展示这条英文 message。
@@ -282,21 +282,11 @@ public class BookingService {
         if (!"STAFF".equalsIgnoreCase(authUser.getRole())) {
             throw new ApiException(403, "Forbidden");
         }
-        // 普通 STAFF 分支：用登录邮箱去 staff 员工表查档案，拿到员工的 role（岗位）和 assigned_hotel（所属酒店）。
-        // 为什么查表而不是直接用 JWT 里的 role：users 表里的角色只有 ADMIN / CUSTOMER / STAFF 三种，前台接待、经理等具体岗位记录在 staff 表里，所以要再查一次。
-        // staff == null 说明这个账号虽然有 STAFF 角色，但员工表里没有对应档案，返回 403 拒绝访问。
-        StaffRow staff = findStaffByEmail(authUser.getEmail());
-        if (staff == null) {
-            throw new ApiException(403, "Access Denied: Only registered staff members are authorized.");
+        long hotelId;
+        try (Connection connection = dataSource.getConnection()) {
+            hotelId = StaffService.requireFrontDeskHotel(connection, authUser.getEmail());
         }
-        // 岗位校验：把 staff.role 转成小写（Locale.ROOT 表示不依赖系统语言环境，避免土耳其语等地区大小写转换出问题），再判断是否包含 receptionist。
-        // 用 contains 而不是 equals，是为了兼容类似 Front Desk Receptionist 这样的岗位写法；其他岗位（例如 Manager）会被 403 拒绝，提示只有前台接待员能访问前台操作面板。
-        if (!staff.role().toLowerCase(Locale.ROOT).contains("receptionist")) {
-            throw new ApiException(403,
-                    "Access Denied: Only Receptionists are authorized to access the front-desk operations dashboard.");
-        }
-        // 校验通过后只返回该员工所属酒店的订单，实现「前台只看自己酒店」的数据隔离。
-        return findBookingsByHotelId(staff.hotelId());
+        return findBookingsByHotelId(hotelId);
     }
 
     // 查询系统里的全部订单，按 booking_id 升序。调用方：ViewServlet 的管理员/前台面板（/dashboard）、以及 getAllBookingsForUser 的管理员分支。
@@ -329,7 +319,7 @@ public class BookingService {
      * 查询指定房间在给定住宿区间内是否可订。
      *
      * <p>出现以下任一情况返回 false：日期为空或离店不晚于入住；房间不存在；
-     * 房间处于维修状态；入住人数超过容量；存在状态为 PENDING、CONFIRMED 或 CHECKED_IN
+     * 人工占房或维修；入住人数超过容量；存在状态为 PENDING、CONFIRMED 或 CHECKED_IN
      * 的重叠订单。重叠按左闭右开判断——已有订单的入住日早于本次离店日，且其离店日
      * 晚于本次入住日，因此「上一单当天离店、下一单当天入住」不算冲突。</p>
      *
@@ -339,7 +329,7 @@ public class BookingService {
      */
     // 查询单间房在指定日期和人数下是否可订，是「只读预检」：只查不改、不加锁、不预留房间，结果只代表这一瞬间的快照。
     // 入口：BookingServlet 的 GET /api/bookings/check?roomId=&checkIn=&checkOut=&guests=，返回 true/false 的 JSON。
-    // 判断顺序：日期是否合法 → 房间是否存在且非维修 → 人数是否超容量 → 有没有重叠订单；任一不满足返回 false，全部通过才返回 true。
+    // 判断顺序：日期、人工停售、容量、冲突订单。
     // 和 createBooking 的区别：这里不加 FOR UPDATE 行锁，也不真正写订单；查询通过不代表随后一定订得到，因为两次操作之间可能被别人抢先下单。
     // 所以页面展示可订只是提示，最终能不能订到以 createBooking 加锁后的复核为准；另外本方法只返回 true/false，不说明不可订的原因（酒店维度的批量接口才会给原因）。
     // 如实说明：本方法不校验 guestCount 是否小于 1、也不校验入住日是否早于今天，这两项由 BookingServlet 在调用前校验（parseGuestCount 与 validateStayDates）。
@@ -354,8 +344,8 @@ public class BookingService {
         // loadRoom 执行的是不带 FOR UPDATE 的普通 SELECT，只读取房间信息；同一次查询里后续的冲突检查也复用这条连接。
         try (Connection connection = dataSource.getConnection()) {
             RoomRow room = loadRoom(connection, roomId);
-            // 房间不存在或者处于维修状态，都视为不可订，返回 false。
-            if (room == null || "MAINTENANCE".equalsIgnoreCase(room.roomStatus())) {
+            // 房间不存在、人工占房或维修时都不可订，返回 false。
+            if (room == null || BookingRules.blocksNewBookings(room.roomStatus(), room.source())) {
                 return false;
             }
             // 人数超过房间容量返回 false；容量为 null 时跳过比较。与 createBooking 不同，这里用返回 false 表示失败，而不是抛异常。
@@ -376,7 +366,7 @@ public class BookingService {
      * 因此参数绑定顺序是「离店日、入住日、hotelId」，分别对应 SQL 中的
      * {@code check_in_date < ?}、{@code check_out_date > ?} 与 {@code r.hotel_id = ?}。</p>
      *
-     * <p>每间房的原因按优先级取第一条：维修、超容量、已被预订，三者皆无才算可订，
+     * <p>按人工停售、容量、日期冲突的顺序判断，
      * 只有可订的房间计入 availableRooms。capacity 在表中为 NOT NULL，代码仍用
      * {@code wasNull} 防御性区分 SQL NULL 与 0，容量为空时跳过人数比较。
      * 结果用于列表展示，同样不锁定房间行，最终能否下单仍以 {@link #createBooking}
@@ -385,7 +375,7 @@ public class BookingService {
     // 批量查询某家酒店所有房间在指定日期区间、指定人数下的可订情况，一次返回每间房的结果和汇总数字。
     // 入口：hotel-detail.jsp 的「查询空房」表单 → GET /api/bookings/availability?hotelId=&checkIn=&checkOut=&guests= → BookingServlet → 本方法；
     // 返回 HotelAvailabilityDTO 由 Servlet 转成 JSON，页面脚本 applyRoomState 根据每间房的 available 和 reason 更新房态标签与「预订」按钮：
-    // reason 为 MAINTENANCE 显示维修中、CAPACITY 显示人数超限、BOOKED 显示已被预订，按钮置灰不可点；availableRooms 为 0 时显示无房提示。
+    // reason 为 OCCUPIED 显示已入住、MAINTENANCE 显示维护中、CAPACITY 显示人数超限、BOOKED 显示已被预订，按钮置灰不可点；availableRooms 为 0 时显示无房提示。
     // 数据来源：rooms 表查该酒店所有房间，再用相关子查询统计 bookings 表里每间房的冲突订单数；同样是只读快照，不锁房，最终能否下单仍以 createBooking 为准。
     // 如实说明：本方法假设调用方已经校验过日期合法（BookingServlet 的 validateStayDates 会检查离店晚于入住且入住日不早于今天），方法内部没有再校验日期顺序。
     public HotelAvailabilityDTO checkHotelAvailability(long hotelId, LocalDate checkIn, LocalDate checkOut,
@@ -401,7 +391,7 @@ public class BookingService {
         // 占位符顺序要特别小心：第 1 个 ? 在 check_in_date < ?，应绑定「新订单的离店日 checkOut」；第 2 个 ? 在 check_out_date > ?，应绑定「新订单的入住日 checkIn」；第 3 个是酒店 id。
         // 为什么这么对应：已有订单的入住日要早于新订单的离店日，已有订单的离店日要晚于新订单的入住日，两个条件同时成立才算重叠。
         // ORDER BY r.room_id 保证返回顺序稳定，页面房间列表不会每次乱跳。
-        String sql = "SELECT r.room_id, r.room_number, r.capacity, r.room_status, "
+        String sql = "SELECT r.room_id, r.room_number, r.capacity, r.room_status, r.room_status_source, "
                 + "(SELECT COUNT(*) FROM bookings b WHERE b.room_id = r.room_id "
                 + "AND b.booking_status IN (" + OVERLAP_STATUS_FILTER + ") "
                 + "AND b.check_in_date < ? AND b.check_out_date > ?) AS conflicts "
@@ -430,13 +420,11 @@ public class BookingService {
                     // wasNull() 为 true 就把容量设为 null，后续比较时跳过人数检查；表结构里 capacity 是 NOT NULL，这里属于防御性处理。
                     int capacity = rs.getInt("capacity");
                     room.setCapacity(rs.wasNull() ? null : capacity);
-                    // reason 记录不可订的原因，为空表示可订。原因按固定优先级只取第一条：先看维修 MAINTENANCE，再看人数超容量 CAPACITY，最后看是否有冲突订单 BOOKED。
-                    // 为什么要有优先级：一间维修房即使人数也超了，页面更应该提示「维修中」；按顺序判断能让提示稳定、可预期。
+                    // 人工占房和维修优先。自动模式按所选日期判断，不影响未来的空档。
                     String reason = null;
-                    // 优先级 1：读取 rooms.room_status 存储值，为 MAINTENANCE 就标维修，不再看后面条件。
-                    // 这里只关心存储值是不是维修标记，其他房态（BOOKED/OCCUPIED 等）不参与判断，是否被订走以子查询 conflicts 的日期冲突结果为准。
-                    if ("MAINTENANCE".equalsIgnoreCase(rs.getString("room_status"))) {
-                        reason = "MAINTENANCE";
+                    String status = rs.getString("room_status");
+                    if (BookingRules.blocksNewBookings(status, rs.getString("room_status_source"))) {
+                        reason = status;
                     } else if (room.getCapacity() != null && guestCount > room.getCapacity()) {
                         reason = "CAPACITY";
                     } else if (rs.getLong("conflicts") > 0) {
@@ -461,35 +449,19 @@ public class BookingService {
     }
 
     /**
-     * 变更订单状态，并同步房间状态与支付记录。
-     *
-     * <p>入参先 trim 再转大写，校验是否属于系统认可的状态。整个变更在一个事务内完成：
-     * 先对订单行加锁（{@code FOR UPDATE}），读不到则 404；若新状态与当前状态相同，
-     * 只补发通知，不重复走流转。状态确有变化时先按状态机校验
-     * （PENDING → CONFIRMED/CANCELLED，CONFIRMED → CHECKED_IN/CANCELLED，
-     * CHECKED_IN → COMPLETED），再锁定所属房间行，使同一房间的房态变更串行执行。</p>
-     *
-     * <p>两把锁之后会重新读取一次订单：这一步普通查询的快照建立在加锁之后，
-     * 因而能看到等待锁期间其他请求已提交的结果，避免拿旧数据做后续校验。
-     * 转为 CHECKED_IN 时额外校验入住窗口（不早于入住日、且未到离店日）、房间非维修，
-     * 并且同房间没有其他在住订单。写回状态后调用 {@link RoomStatusService#refresh}
-     * 依据当前预订情况刷新房态；转为 CANCELLED 时还会处理支付：已完成的支付改为
-     * REFUNDED 并通知用户，仍待支付的改为 FAILED，没有支付记录则跳过。</p>
-     *
-     * <p>状态更新与用户通知在同一事务中提交，SQL 异常或业务异常都会整体回滚；
-     * 发给管理员/员工的通知由 {@link #safeNotifyAdminsAndStaff} 发出，其异常只记日志、不影响本事务。
-     * 维修中的房间不会被房态刷新改回，这个人工标记是刻意保留的。</p>
+     * 前台和管理员变更订单状态。先锁订单、再锁客房，在同一事务中校验并更新。
+     * 顾客取消走 cancelBooking 自己的归属校验，之后共用 changeBookingStatus。
+     * 管理员指定房态不改变订单、支付或退款记录。
      */
-    // 变更订单状态，并在同一事务里同步房态和支付记录；是前台「办理入住/办理退房」和用户「取消预订」共同走的核心方法。
-    // 入口：staff-dashboard.jsp 按钮发 PUT /api/bookings/{id}/status（请求体 {status: 'CHECKED_IN'} 或 {status: 'COMPLETED'}）→ BookingServlet.doPut → 本方法；
-    // cancelBooking 内部也会调用本方法并传 'CANCELLED'；管理员通过状态接口也可以改状态。权限校验在 Servlet 层（需要 STAFF 或 ADMIN），本方法不判断调用者。
-    // 参数 bookingId 是订单号；rawStatus 是前端传来的原始状态字符串，可能带空格或小写，所以先规范化。返回更新后重新查库得到的 BookingDTO。
-    // 合法状态流转（状态机）：PENDING 待支付 → CONFIRMED 已确认 / CANCELLED 已取消；CONFIRMED → CHECKED_IN 已入住 / CANCELLED；
-    // CHECKED_IN → COMPLETED 已完成；CANCELLED 和 COMPLETED 是终点。支付成功由 PaymentService 负责把 PENDING 改成 CONFIRMED，不走本方法。
-    // 例子：订单 #12 当前 CONFIRMED，前台点「办理入住」传 CHECKED_IN：校验在入住日期窗口内、房间非维修、同房间没有其他在住客人后改为 CHECKED_IN，房间刷新为 OCCUPIED。
-    // 老师可能追问：为什么更新状态要先锁订单再锁房间？答：同一订单的并发修改先在订单行上排队；同一房间的不同订单要改房态时在房间行上排队，
-    // 统一按「订单 → 房间」顺序加锁，避免同一房间两个订单同时被置为在住。
-    public BookingDTO updateBookingStatus(long bookingId, String rawStatus) throws SQLException {
+    public BookingDTO updateBookingStatus(long bookingId, String rawStatus, AuthUser actor) throws SQLException {
+        if (actor == null) throw new ApiException(401, "Unauthorized");
+        if (!"STAFF".equalsIgnoreCase(actor.getRole()) && !"ADMIN".equalsIgnoreCase(actor.getRole())) {
+            throw new ApiException(403, "Forbidden");
+        }
+        return changeBookingStatus(bookingId, rawStatus, actor);
+    }
+
+    private BookingDTO changeBookingStatus(long bookingId, String rawStatus, AuthUser actor) throws SQLException {
         // 先规范化输入：null 保持 null；否则去掉首尾空格并转成大写（Locale.ROOT 不依赖系统语言）。例如 " confirmed " 会变成 "CONFIRMED"。
         // 后面数据库比较和状态机判断都用规范化后的 status；但通知文案里仍然用了原始 rawStatus，属于当前实现的小细节。
         String status = rawStatus == null ? null : rawStatus.trim().toUpperCase(Locale.ROOT);
@@ -509,16 +481,21 @@ public class BookingService {
                 if (locked == null) {
                     throw new ApiException(404, "Booking not found with id: " + bookingId);
                 }
+                LockedRoom room = lockRoom(connection, locked.roomId());
+                if (room == null) throw new ApiException(404, "Room not found.");
+                if ("STAFF".equalsIgnoreCase(actor.getRole())
+                        && StaffService.requireFrontDeskHotel(connection, actor.getEmail()) != room.hotelId()) {
+                    throw new ApiException(403, "This room is assigned to a different hotel.");
+                }
                 BookingDTO booking;
                 // 分支判断：新状态和当前状态不同才执行流转；相同则走 else 分支，只重新读订单并补发通知，不重复校验状态机、不刷新房态、不处理退款。
                 // 这样重复提交同一个状态不会报错（幂等），比如网络重试再次把 CONFIRMED 订单设为 CONFIRMED 仍然成功。
                 if (!status.equals(locked.status())) {
                     // 第二步：按状态机校验能否从 locked.status() 变成 status，不合法抛 400，例如不能从 PENDING 直接变成 COMPLETED，也不能把 COMPLETED 改成 CANCELLED。
                     validateTransition(locked.status(), status);
-                    // 按房间串行化房态流转，避免同一房间的两个订单同时被置为在住。
-                    // 第三步：锁定该订单所属的房间行（SELECT room_status FROM rooms WHERE room_id = ? FOR UPDATE），并拿到房间当前存储的房态。
-                    // 锁房间是为了让同一房间的房态变更串行执行，避免两个订单同时被办理入住；返回的 roomStatus 后面用于入住校验（是否维修）。
-                    String roomStatus = lockRoom(connection, locked.roomId());
+                    if ("CONFIRMED".equals(status) && BookingRules.blocksNewBookings(room.status(), room.source())) {
+                        throw new ApiException(409, "Room is not available for confirmation.");
+                    }
                     // 这次普通查询发生在两把锁之后，快照已包含「等待锁期间」其他请求提交的入住结果。
                     // 第四步：在两把锁都拿到之后，用普通查询重新读取完整订单信息（入住/离店日期、用户 id、房号、酒店 id 等，供后续校验和通知使用）。
                     // 为什么不用 locked 里的数据：locked 只有 room_id 和 status 两列，不够用；而且重新查询发生在加锁之后，
@@ -526,15 +503,15 @@ public class BookingService {
                     booking = findById(connection, bookingId)
                             .orElseThrow(() -> new ApiException(404,
                                     "Booking not found with id: " + bookingId));
-                    // 只有转为已入住 CHECKED_IN 时才做额外校验：房间存在且非维修、入住/离店日期存在、今天在入住窗口内、同房间没有其他在住订单。
+                    // 只有转为已入住 CHECKED_IN 时才做额外校验：房间未维修且未被管理员标为已入住、入住/离店日期存在、今天在入住窗口内、同房间没有其他在住订单。
                     // 转为 COMPLETED（退房）或 CANCELLED（取消）不走这里；如实说明：退房在 Service 里除状态机外没有再校验日期，前台在客人实际离店时点击即可。
                     if ("CHECKED_IN".equals(status)) {
-                        validateCheckIn(connection, booking, roomStatus);
+                        validateCheckIn(connection, booking, room);
                     }
                     // 第五步：执行 UPDATE bookings SET booking_status = ? WHERE booking_id = ?，把新状态写进数据库（还在事务里，未提交）。
                     updateBookingStatus(connection, bookingId, status);
                     // 第六步：在同一事务、同一条连接里刷新房间存储状态：有 CHECKED_IN 订单写 OCCUPIED，有覆盖今天的 CONFIRMED 订单写 BOOKED，否则写 AVAILABLE；
-                    // 维修中的房间不会被改动。因为用的是同一个 connection，刷新时能读到刚才还没提交的订单状态变化。
+                    // 管理员指定或维修中的房间不会被改动。因为用的是同一个 connection，刷新时能读到刚才还没提交的订单状态变化。
                     RoomStatusService.refresh(connection, booking.getRoomId());
                     // 第七步：只有转为已取消 CANCELLED 才处理支付记录：已支付的改 REFUNDED 并通知用户，待支付的改 FAILED，没有支付记录则跳过。
                     // 放在状态更新和房态刷新之后、同一事务里执行，保证「订单取消」和「退款/支付失效」要么一起成功、要么一起回滚。
@@ -578,7 +555,7 @@ public class BookingService {
      * 由后者在事务中重新加锁，执行状态流转、房态刷新以及退款或支付失效处理。</p>
      *
      * <p>因此这里的读取与判断不在事务内，只起快速失败的作用；
-     * 真正的状态约束与并发控制仍然发生在 updateBookingStatus 里。</p>
+     * 状态校验和并发控制由 changeBookingStatus 处理。</p>
      */
     // 用户本人取消自己的订单。入口：customer-dashboard.jsp 订单卡片上的「取消预订」按钮（只对 PENDING 和 CONFIRMED 显示），
     // 点击后浏览器先弹确认框，再发 PUT /api/bookings/{id}/cancel → BookingServlet → 本方法；返回取消后的 BookingDTO。
@@ -600,7 +577,7 @@ public class BookingService {
             throw new ApiException(400, "Booking cannot be cancelled");
         }
         // 委托给 updateBookingStatus：重新在事务中锁订单和房间、按状态机校验、写 CANCELLED、刷新房态，并按支付情况把已支付改成 REFUNDED 或把待支付改成 FAILED，最后返回最新订单。
-        return updateBookingStatus(bookingId, "CANCELLED");
+        return changeBookingStatus(bookingId, "CANCELLED", authUser);
     }
 
     // 私有查询方法：自己借连接按订单号查订单。返回 Optional<BookingDTO>——Optional 是 Java 用来表达「可能有值，也可能没有」的容器，
@@ -635,36 +612,29 @@ public class BookingService {
         }
     }
 
-    // 对房间行加排他锁并返回当前存储的 room_status：SELECT room_status FROM rooms WHERE room_id = ? FOR UPDATE。
-    // 房间不存在时返回 null（调用方在入住校验里会转成 404）；锁同样持续到事务结束。用于让同一房间的房态变更串行执行。
-    private String lockRoom(Connection connection, long roomId) throws SQLException {
+    // 在同一次加锁读取中核对当前房态、来源与所属酒店。
+    private record LockedRoom(String status, String source, long hotelId) {
+    }
+
+    private LockedRoom lockRoom(Connection connection, long roomId) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
-                "SELECT room_status FROM rooms WHERE room_id = ? FOR UPDATE")) {
+                "SELECT room_status, room_status_source, hotel_id FROM rooms WHERE room_id = ? FOR UPDATE")) {
             statement.setLong(1, roomId);
             try (ResultSet rs = statement.executeQuery()) {
-                return rs.next() ? rs.getString(1) : null;
+                return rs.next() ? new LockedRoom(rs.getString(1), rs.getString(2), rs.getLong(3)) : null;
             }
         }
     }
 
-    /**
-     * 办理入住的业务校验：只能在入住日到离店日之间办理，房间不能处于维修状态，
-     * 且同一房间不能已有其他在住客人。
-     */
-    // 办理入住前的业务校验，只在订单转为 CHECKED_IN 时由 updateBookingStatus 调用（private 表示仅供本类内部使用）。
-    // 参数：connection 是当前事务连接；booking 是加锁后重新读出的完整订单（取入住/离店日、房间 id、订单 id）；roomStatus 是 lockRoom 读到的房间存储房态。
-    // 没有返回值；任何一项不满足就抛 ApiException（400 或 404），异常会让 updateBookingStatus 回滚整个事务，前台页面弹出失败提示且订单状态不变。
-    // 检查顺序：房间存在 → 非维修 → 入住/离店日期存在 → 今天在入住窗口内 → 同房间没有其他在住客人。
-    // 日期例子：订单 12-06 入住、12-09 离店。12-05 办理 → 报「不能早于入住日」；12-06 到 12-08 办理 → 允许；12-09 办理 → 报「已过离店日」。
-    private void validateCheckIn(Connection connection, BookingDTO booking, String roomStatus)
+    /** 已锁房后，校验管理员限制、入住日期和同房在住订单。 */
+    private void validateCheckIn(Connection connection, BookingDTO booking, LockedRoom room)
             throws SQLException {
-        // roomStatus 为 null 说明 lockRoom 没查到房间行（例如房间被删除），抛 404。
-        if (roomStatus == null) {
-            throw new ApiException(404, "Room not found with id: " + booking.getRoomId());
-        }
         // 房间处于维修状态时不能办理入住，抛 400；即使订单已确认付款也一样，需要先把房间从维修改回正常。
-        if ("MAINTENANCE".equalsIgnoreCase(roomStatus)) {
+        if ("MAINTENANCE".equals(room.status())) {
             throw new ApiException(400, "Room is under maintenance and cannot be checked in.");
+        }
+        if ("ADMIN".equals(room.source()) && "OCCUPIED".equals(room.status())) {
+            throw new ApiException(409, "Room is marked occupied by the administrator.");
         }
         // 取服务器当前日期（不带时分秒）作为「今天」；判断能否入住只比较日期，不比较具体钟点。
         LocalDate today = LocalDate.now();
@@ -834,7 +804,7 @@ public class BookingService {
         // SQL 由固定前缀拼接 (forUpdate ? " FOR UPDATE" : "") 组成：需要锁时变成 SELECT ... FOR UPDATE，不需要锁时就是普通查询。
         // 这是本文件里两种「读房间」共用同一段 SQL 的原因，避免加锁版和不加锁版字段不一致。
         String sql = "SELECT r.room_id, r.room_number, r.price_per_night, r.capacity, r.room_status, "
-                + "h.hotel_name, h.hotel_id "
+                + "r.room_status_source, h.hotel_name, h.hotel_id "
                 + "FROM rooms r JOIN hotels h ON r.hotel_id = h.hotel_id WHERE r.room_id = ?"
                 + (forUpdate ? " FOR UPDATE" : "");
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -851,7 +821,8 @@ public class BookingService {
                 String hotelName = rs.getString("hotel_name");
                 long hotelId = rs.getLong("hotel_id");
                 return new RoomRow(rs.getLong("room_id"), rs.getString("room_number"),
-                        rs.getBigDecimal("price_per_night"), capacityValue, roomStatus, hotelName, hotelId);
+                            rs.getBigDecimal("price_per_night"), capacityValue, roomStatus,
+                            rs.getString("room_status_source"), hotelName, hotelId);
             }
         }
     }
@@ -922,7 +893,7 @@ public class BookingService {
 
     // 真正执行状态更新的私有方法：UPDATE bookings SET booking_status = ? WHERE booking_id = ?。
     // 这里不再加 AND booking_status = 旧状态 之类的条件，因为调用前已经在行锁保护下用状态机校验过；订单必然存在（lockBooking 已确认），所以也不检查影响行数。
-    // 与公有方法 updateBookingStatus(long, String) 同名但参数不同，属于方法重载，靠参数列表区分。
+    // 与公有方法 updateBookingStatus(long, String, AuthUser) 同名但参数不同，属于方法重载，靠参数列表区分。
     private void updateBookingStatus(Connection connection, long bookingId, String status) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "UPDATE bookings SET booking_status = ? WHERE booking_id = ?")) {
@@ -978,23 +949,6 @@ public class BookingService {
         }
     }
 
-    // 按邮箱查询 staff 员工表里的岗位和所属酒店，供 getAllBookingsForUser 判断 STAFF 账号是不是前台接待员、属于哪家酒店。
-    // 注意它自己向连接池借了一条连接（不在调用方事务里），用完自动归还；SQL 只查 role 和 assigned_hotel 两列。
-    // 查不到返回 null（调用方转 403）；查到返回 StaffRow 小对象。
-    private StaffRow findStaffByEmail(String email) throws SQLException {
-        try (Connection connection = dataSource.getConnection();
-             PreparedStatement statement = connection.prepareStatement(
-                     "SELECT role, assigned_hotel FROM staff WHERE email = ?")) {
-            statement.setString(1, email);
-            try (ResultSet rs = statement.executeQuery()) {
-                if (!rs.next()) {
-                    return null;
-                }
-                return new StaffRow(rs.getString("role"), rs.getLong("assigned_hotel"));
-            }
-        }
-    }
-
     // 给管理员和指定酒店的员工批量写站内通知。参数：事务连接、酒店 id、通知标题、通知正文。
     // 名字里的 safe 表示「安全调用、不向外抛 SQLException」：内部用 try/catch 包住，失败只通过 SLF4J 记录错误日志，不让预订或状态变更主流程失败。
     // 做法：先查所有管理员（users 表 role = 'ADMIN' 的 id），逐个插入通知；再查该酒店员工对应的用户 id（staff 表按 assigned_hotel 过滤后按邮箱关联 users），逐个插入。
@@ -1038,14 +992,10 @@ public class BookingService {
 
     // RoomRow 装 loadRoom 查出的房间与酒店信息：房间 id、房号、每晚价格、容量（可能为 null）、存储房态、酒店英文名、酒店 id；用 room.pricePerNight() 这种访问器取值。
     private record RoomRow(long roomId, String roomNumber, BigDecimal pricePerNight, Integer capacity,
-                           String roomStatus, String hotelName, long hotelId) {
+                           String roomStatus, String source, String hotelName, long hotelId) {
     }
 
     // UserRow 装 loadUser 查出的下单用户信息：用户 id、邮箱、名、姓，用于写订单外键和拼通知文案。
     private record UserRow(long id, String email, String firstName, String lastName) {
-    }
-
-    // StaffRow 装 findStaffByEmail 查出的员工档案：岗位字符串 role（判断是否包含 receptionist）和所属酒店 id（过滤订单范围）。
-    private record StaffRow(String role, long hotelId) {
     }
 }

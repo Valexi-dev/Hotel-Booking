@@ -364,11 +364,8 @@ CREATE TABLE IF NOT EXISTS `room_categories` (
 -- 【表 rooms：房间表】一行是一间可以预订的实体房间（不是房型）：有房号、楼层、面积、最多住几人、每晚价格、所属酒店和所属房型。
 -- 外键：hotel_id → hotels.hotel_id（属于哪家酒店）、category_id → room_categories.category_id（属于哪种房型）。
 -- 唯一索引 UKs0ru...（hotel_id, room_number）：同一家酒店内房号不能重复，但不同酒店可以都叫 101（seed 里酒店 1 和酒店 2 都有 101，酒店 2/3/4 都有 303）。
--- room_status 枚举（4 选 1、必填）：AVAILABLE 可订、BOOKED 已预订（已付款且今天在住宿期内）、OCCUPIED 已入住（有 CHECKED_IN 订单）、MAINTENANCE 维修中（管理员人工设置，优先级最高，任何订单/支付操作都不会覆盖它）。
--- 重要：这一列存的是「存储房态」，页面显示时 RoomDao.ROOM_STATUS_COLUMN 会按今天和 bookings 实时推导（维修 > 有 CHECKED_IN 订单 > 覆盖今天的 CONFIRMED 订单 > 可订）；
--- RoomStatusService.refresh 在下单支付、改状态、取消退款时按同一套规则把推导结果写回这一列。所以 seed 里只有房间 1 是 OCCUPIED（因为订单 7 是 CHECKED_IN），其余都是 AVAILABLE。
--- 注意 PENDING（待支付）订单不会让房间变成 BOOKED；能否在某个日期区间预订，以 bookings 表的日期重叠判断为准，不只看这一列。
--- 业务入口：酒店详情页房型列表（RoomDao.findByHotelId）、/book 预订页按 roomId 查房间（RoomDao.findById）、管理员后台房间增删改（/api/rooms）、前台改房态（PUT /api/rooms/{id}/status）。
+-- 只有自动模式按当天订单计算房态。手动可预订仍须通过住宿日期冲突检查。
+-- 管理员 PUT /api/rooms/{id}，单独调整房态使用 PATCH /api/rooms/{id}/status。
 CREATE TABLE IF NOT EXISTS `rooms` (
   -- room_id：房间主键，自增；bookings.room_id、room_amenities.room_id 引用它。
   `room_id` bigint(20) NOT NULL AUTO_INCREMENT,
@@ -384,8 +381,9 @@ CREATE TABLE IF NOT EXISTS `rooms` (
   `room_number` varchar(20) NOT NULL,
   -- room_size：房间面积，int 必填；页面按平方英尺显示（detail.sqft 模板 {size} sq ft），seed 范围 360~1500。
   `room_size` int(11) NOT NULL,
-  -- room_status：存储房态枚举 AVAILABLE/BOOKED/MAINTENANCE/OCCUPIED，必填；页面展示会用实时推导值覆盖它，维修标记是唯一不会被自动改写的状态。
+  -- 手动状态由来源区分，AUTO 按订单计算，ADMIN 只允许管理员解除，STAFF 随订单变化恢复自动。
   `room_status` enum('AVAILABLE','BOOKED','MAINTENANCE','OCCUPIED') NOT NULL,
+  `room_status_source` enum('AUTO','ADMIN','STAFF') NOT NULL DEFAULT 'AUTO',
   -- category_id：外键 → room_categories.category_id，必填，房间所属房型；普通索引（FKs3ya...）加速按房型查房间。
   `category_id` bigint(20) NOT NULL,
   -- hotel_id：外键 → hotels.hotel_id，必填，房间所属酒店；联合唯一索引 (hotel_id, room_number) 的第一列，也是按酒店查房的主要条件。

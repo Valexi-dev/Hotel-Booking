@@ -124,6 +124,16 @@ mysql -u root -p --default-character-set=utf8mb4 < database\luxury_resort_db.sql
 
 脚本会自动创建数据库 `luxury_resort_db`（字符集 `utf8mb4`）并切换到该库，导入后即可直接启动应用。
 
+### JSP 主站房态与旧库升级
+
+- **管理员**进入「客房」编辑套房，选「可预订」「已入住」「已预订」或「维护中」并保存。列表出现「管理员指定」后，前台改房态会被拒绝，订单变化也不会覆盖该设置。选「自动跟随订单」并保存即可解除，系统立即按现有订单重新计算。只改价格、房号等资料时保留原规则。
+- **前台**在「客房状态」中为本店客房选择「可入住」或「已预订」。已有在住客人或当天已确认的订单时，通过订单办理入住或退房。前台的临时设置可被管理员接管，后续订单触发房态刷新时恢复自动。
+- **客户**按日期和人数查房。手动标记「已入住」「已预订」或「维护中」会暂停这间房所有日期的新预订和待付订单的付款。手动标记「可预订」会保留原订单，仍要核对日期冲突和容量。修改房态不会代替退房、取消或退款。
+- **升级**部署前备份现有数据库和上传文件。项目默认的 Docker Compose 没有为头像目录挂载数据卷，重建容器前请先保存该目录。默认 `APP_INIT_SCHEMA=true`，启动时给已有的 `rooms` 表补上 `room_status_source` 列，保留订单和客房数据。若关闭自动初始化或应用账号无 `ALTER` 权限，请先用有权限的账号选中主站正在使用的数据库，执行 [增量脚本](database/room-status-source.sql)。升级已有库无需导入全量建库脚本。
+- **部署验证**独立 Tomcat 使用 `backend-jsp/target/ROOT.war` 替换原主站包后重启。使用项目自带 Docker Compose 时，将新版 `backend-jsp` 同步到服务器，在项目根目录运行 `docker compose up -d --build backend`。刷新管理员和前台页面后，用同一家酒店同一间房验证。原有维护中的房间继续受保护，其他旧房按订单计算，需要固定的房间请重新指定一次。
+
+`PATCH /api/rooms/{id}/status` 的请求字段为 `status`。管理员可传 `AUTO`、`AVAILABLE`、`BOOKED`、`OCCUPIED` 或 `MAINTENANCE`，前台仅可传 `AVAILABLE` 或 `BOOKED`。管理员编辑资料的 `PUT /api/rooms/{id}` 使用 `roomStatus`，省略时保留房态。返回的 `roomStatusSource` 由服务端判定，取值为 `AUTO`、`STAFF` 或 `ADMIN`。
+
 ### JSP 页面路由
 
 | 路径 | 页面 | 访问要求 |

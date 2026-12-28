@@ -204,6 +204,9 @@
               <td class="p-4">
                 <%-- 徽章样式用 EL 三目运算在两组 CSS 类之间选择；文字用 msg.data 把英文枚举翻译成中文（如 AVAILABLE→可预订、BOOKED→已预订、OCCUPIED→已入住、MAINTENANCE→维护中）。 --%>
                 <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${r.roomStatus eq 'AVAILABLE' ? 'bg-primary/10 text-primary' : 'bg-amber-100 text-amber-600'}">${msg.data(r.roomStatus)}</span>
+                <c:if test="${r.roomStatusSource ne 'AUTO'}">
+                  <span class="text-[10px] text-gray-500">${r.roomStatusSource eq 'ADMIN' ? msg.t('admin.rooms.fixed') : msg.t('admin.rooms.staff')}</span>
+                </c:if>
               </td>
               <td class="p-4 text-right">
                 <div class="flex justify-end gap-2">
@@ -464,10 +467,14 @@
       <div class="flex flex-col gap-1">
         <label class="text-[9px] uppercase font-bold text-gray-400">${msg.t('admin.form.roomStatus')}</label>
         <select id="room-status" required class="px-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl">
+          <option value="AUTO">${msg.t('admin.form.roomAuto')}</option>
+          <option id="keep-staff-status" value="KEEP" hidden>${msg.t('admin.form.roomKeepStaff')}</option>
           <option value="AVAILABLE">${msg.data('AVAILABLE')}</option>
+          <option value="OCCUPIED">${msg.data('OCCUPIED')}</option>
           <option value="BOOKED">${msg.data('BOOKED')}</option>
           <option value="MAINTENANCE">${msg.data('MAINTENANCE')}</option>
         </select>
+        <p class="text-[10px] text-gray-500">${msg.t('admin.form.roomStatusHint')}</p>
       </div>
       <div class="flex flex-col gap-1">
         <label class="text-[9px] uppercase font-bold text-gray-400">${msg.t('admin.form.imageUrl')}</label>
@@ -558,7 +565,7 @@
 <%-- 在页面末尾才引入外部脚本 admin-dashboard.js：此时上面的面板、JSON 数据块和弹窗都已经在 DOM 里，脚本立即执行时能拿到所有节点；${ctx} 是应用上下文路径，浏览器随后向服务器请求这个静态 JS 文件。 --%>
 <%-- 该脚本负责：读取 JSON 块并用 SVG 画营收折线图（含 ResizeObserver 自适应重绘）、给入住率环图绑定悬浮提示、五个标签切换、实体弹窗的打开/回填/提交、删除确认与请求。脚本里调用的 LUX 来自 head.jspf 引入的 app.js。 --%>
 <%-- 删除逻辑在脚本的 deleteConfig 里按类型映射路径和文案：hotel→/hotels/、room→/rooms/、staff→/staff/、promo→/promotions/，确认后发 DELETE 请求，成功提示并 600 毫秒后刷新；如果后端因外键约束拒绝删除（例如酒店下还有房间），页面只显示通用的删除失败提示。 --%>
-<script src="${ctx}/assets/js/admin-dashboard.js"></script>
+<script src="${ctx}/assets/js/admin-dashboard.js?v=room-status-2"></script>
 
 <%-- footer.jspf 关闭 navbar 打开的 main 并输出页脚与订阅表单，最后 </body></html>。服务器把所有 EL、JSTL 求值完，连同内联 JSON 和脚本引用一起发给浏览器。 --%>
 <%@ include file="includes/footer.jspf" %>

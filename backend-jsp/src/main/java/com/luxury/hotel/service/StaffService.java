@@ -32,6 +32,18 @@ import java.util.Optional;
 // 读代码建议：先看 createStaff（最完整，涉及两张表和事务），再看 updateStaff、deleteStaff，最后看 query、findById、map 等私有方法。
 public class StaffService {
 
+    /** 对写操作复用当前事务的连接，按已认证邮箱核对前台岗位及所属酒店。 */
+    public static long requireFrontDeskHotel(Connection connection, String email) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(
+                "SELECT assigned_hotel FROM staff WHERE email = ? AND LOWER(role) LIKE '%receptionist%'")) {
+            statement.setString(1, email);
+            try (ResultSet rs = statement.executeQuery()) {
+                if (!rs.next()) throw new ApiException(403, "Only registered receptionists may perform this action.");
+                return rs.getLong("assigned_hotel");
+            }
+        }
+    }
+
     // static final 常量：static 属于类、final 不可改；这里存「员工 + 所属酒店名」的公共查询语句。
     // SELECT 里取 s.staff_id、s.first_name、s.last_name、s.email、s.role、s.salary、s.assigned_hotel，并用 JOIN hotels h ON s.assigned_hotel = h.hotel_id 多带出 h.hotel_name。
     // 为什么要 JOIN：staff 表只存所属酒店的 id，而管理员后台表格要显示酒店名；getAllStaff、getStaffByHotelId、findById 三处共用这段列清单，只在后面拼不同的 WHERE / ORDER BY。

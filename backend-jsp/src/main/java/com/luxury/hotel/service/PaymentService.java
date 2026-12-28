@@ -131,10 +131,11 @@ public class PaymentService {
                     throw new ApiException(400,
                             "Payment amount does not match booking total amount of: " + booking.totalAmount());
                 }
-                // 维修校验：房间被管理员标成 MAINTENANCE（维修中）时不允许支付，400。用 equalsIgnoreCase 是为了兼容大小写差异。
-                // 房态刷新（RoomStatusService.refresh）永远不会覆盖 MAINTENANCE，所以维修标记必须在这里显式拦住。
-                if ("MAINTENANCE".equalsIgnoreCase(booking.roomStatus())) {
-                    throw new ApiException(400, "Room is under maintenance and cannot be paid for.");
+                // 支付前再次检查人工占房及维修，避免先下单、后锁房的旧订单继续付款。
+                if (BookingRules.blocksNewBookings(booking.roomStatus(), booking.source())) {
+                    throw new ApiException(400, "MAINTENANCE".equals(booking.roomStatus())
+                            ? "Room is under maintenance and cannot be paid for."
+                            : "Room is no longer available for the selected dates.");
                 }
                 // 最后一道日期冲突检查：订单可能是几天前创建的 PENDING 单，期间同一房间的同一日期段可能被别的订单占用了，支付前再查一次。
                 // 具体 SQL 和例子见下面的 hasConflictingBooking；不冲突才继续。
@@ -182,7 +183,7 @@ public class PaymentService {
                 }
 
                 // 刷新房态：RoomStatusService 会按当前预订情况重新推导这个房间该显示什么状态并写回 rooms.room_status。
-                // 规则：维修中不动；有 CHECKED_IN 在住 → OCCUPIED；有覆盖今天的 CONFIRMED 订单 → BOOKED；否则 AVAILABLE。
+                // 规则：管理员指定或维修中的房间不动；有 CHECKED_IN 在住 → OCCUPIED；有覆盖今天的 CONFIRMED 订单 → BOOKED；否则 AVAILABLE。
                 // 因为传的是同一个 connection，房态更新也在本事务内，订单确认和房态变化不会一个成功一个失败。
                 RoomStatusService.refresh(connection, booking.roomId());
 
@@ -352,7 +353,7 @@ public class PaymentService {
     private BookingPaymentRow loadBookingForPayment(Connection connection, long bookingId, boolean forUpdate)
             throws SQLException {
         String sql = "SELECT b.booking_id, b.booking_status, b.total_amount, b.user_id, "
-                + "b.check_in_date, b.check_out_date, r.room_id, r.room_number, r.room_status, h.hotel_name "
+                + "b.check_in_date, b.check_out_date, r.room_id, r.room_number, r.room_status, r.room_status_source, h.hotel_name "
                 + "FROM bookings b JOIN rooms r ON b.room_id = r.room_id "
                 + "JOIN hotels h ON r.hotel_id = h.hotel_id WHERE b.booking_id = ?"
                 + (forUpdate ? " FOR UPDATE" : "");
@@ -364,7 +365,8 @@ public class PaymentService {
                 }
                 return new BookingPaymentRow(rs.getLong("booking_id"), rs.getString("booking_status"),
                         rs.getBigDecimal("total_amount"), rs.getLong("user_id"), rs.getLong("room_id"),
-                        rs.getString("room_number"), rs.getString("room_status"), rs.getString("hotel_name"),
+                        rs.getString("room_number"), rs.getString("room_status"), rs.getString("room_status_source"),
+                        rs.getString("hotel_name"),
                         rs.getDate("check_in_date").toLocalDate(), rs.getDate("check_out_date").toLocalDate());
             }
         }
@@ -490,7 +492,7 @@ public class PaymentService {
     // Java record（记录类）：Java 16 起支持的简化不可变数据类，一行声明字段，编译器自动生成构造器、访问方法（如 booking.userId()）、equals、hashCode、toString。
     // BookingPaymentRow 把 loadBookingForPayment 查到的订单、房间、酒店字段打包在一起，避免方法返回一堆零散值。
     private record BookingPaymentRow(long bookingId, String status, BigDecimal totalAmount, long userId,
-                                     long roomId, String roomNumber, String roomStatus, String hotelName,
+                                     long roomId, String roomNumber, String roomStatus, String source, String hotelName,
                                      LocalDate checkInDate, LocalDate checkOutDate) {
     }
 

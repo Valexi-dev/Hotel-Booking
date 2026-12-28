@@ -134,4 +134,14 @@ class BookingRulesTest {
         assertEquals("BOOKED", BookingRules.resolveRoomStatus(false, false, true));
         assertEquals("AVAILABLE", BookingRules.resolveRoomStatus(false, false, false));
     }
+
+    @Test
+    void manualBlocksHaveNoImplicitDepartureButAutomaticStatesDo() {
+        assertTrue(BookingRules.blocksNewBookings("MAINTENANCE", "AUTO"));
+        assertTrue(BookingRules.blocksNewBookings("OCCUPIED", "ADMIN"));
+        assertTrue(BookingRules.blocksNewBookings("BOOKED", "STAFF"));
+        assertFalse(BookingRules.blocksNewBookings("OCCUPIED", "AUTO"));
+        assertFalse(BookingRules.blocksNewBookings("BOOKED", "AUTO"));
+        assertFalse(BookingRules.blocksNewBookings("AVAILABLE", "ADMIN"));
+    }
 }
